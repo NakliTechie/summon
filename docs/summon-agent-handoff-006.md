@@ -247,10 +247,10 @@ what "local" means for each runtime — the egress-honesty rule, stated plainly)
 Extension migration note, agent-face quickstart, screenshot. No architecture
 essays, no model names, no line counts.
 
-## 14. Portfolio integration
+## 14. Project list entry
 
-After first release: portfolio + profile entry with a plain what-it-does-for-
-a-user description; `NAKLITECHIE-PROJECT-STATE.md` updated at every checkpoint
+After first release: an entry on the NakliTechie project list with a plain
+what-it-does-for-a-user description; `NAKLITECHIE-PROJECT-STATE.md` updated at every checkpoint
 and park-wall event (this is the resumability spine — every run writes it).
 
 ## 15. ATTEST-100
