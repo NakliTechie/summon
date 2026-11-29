@@ -25,6 +25,7 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
     private let webLifecycle: WebSearchLifecycleController?
     private let shortcutHost: ShortcutHost?
     private var shortcutsView: ShortcutsSettingsView?
+    private var webProviderView: WebProviderSettingsView?
     private var closeObserver: NSObjectProtocol?
 
     public init(
@@ -138,6 +139,7 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
             withTitle: Self.defaultActionTitle(for: settingString("search.defaultAction") ?? "auto")
         )
         webURLField.stringValue = core.webConfig.baseURL
+        webProviderView?.refresh()
         webLifecycle?.refreshStatus()
         agentToggle.state = settingBool("agent.socket.enabled") ? .on : .off
         let appearance = settingString("theme.appearance") ?? "system"
@@ -173,10 +175,11 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
         )
         let webDetails = label(
             "Web search is on by default. A question can be answered on-device or by "
-                + "searching the web; your query goes only to the provider below (the "
-                + "keyless Wikipedia floor, or your SearXNG if set), the answer is composed "
-                + "on this Mac, and the first web search always asks permission."
+                + "searching the web; your query goes only to the provider below, the answer "
+                + "is composed on this Mac, and the first web search always asks permission."
         )
+        let providerView = WebProviderSettingsView(core: core) { [weak self] in self?.showError($0) }
+        webProviderView = providerView
         defaultActionPopup.addItems(
             withTitles: ["Automatic", "Local answer first", "Web search first"]
         )
@@ -207,7 +210,7 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
             section: .search,
             views: [
                 heading("Search and indexing"), ftsDetails, ftsToggle, separator(),
-                webDetails, webToggle, defaultRow, urlRow,
+                webDetails, webToggle, defaultRow, providerView, urlRow,
                 separator(), setupDetails, webSetupButton, webSetupStatus,
                 backendDetails, webBackendStatus, webRemoveButton,
             ]

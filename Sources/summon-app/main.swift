@@ -490,14 +490,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 // port right now; else the keyless Wikipedia floor (with a note).
                 let verified: (provider: any AuthorizedWebSearchProvider, note: String?)
                 let providerSpan = UsageLog.span("web.provider")
-                if let backend = await MainActor.run(body: { self?.webLifecycle?.backend }) {
+                let remote = service.chosenRemoteProvider()
+                if let remote {
+                    // Exa, chosen in Settings: never the local backend, never a SearXNG restart.
+                    verified = (remote, nil)
+                } else if let backend = await MainActor.run(body: { self?.webLifecycle?.backend }) {
                     verified = await backend.verifiedProvider(webConfig: core.webConfig)
                 } else {
                     verified = (WebSearchProviderResolver.resolve(webConfig: core.webConfig), nil)
                 }
                 providerSpan.end(["host": verified.provider.host, "note": verified.note ?? ""])
                 let provider = verified.provider
-                guard allowOnce || service.webSearchConsentGranted() else {
+                guard allowOnce || service.webSearchConsentGranted(host: provider.host) else {
                     return .needsConsent(host: provider.host.isEmpty ? "en.wikipedia.org" : provider.host)
                 }
                 if !core.webConfig.enabled {
@@ -507,7 +511,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 // Summon's own SearXNG was found stopped, or failed this query: bring it back for the
                 // next one, whatever this query's outcome (answer, no results, or an error).
                 let recover: @Sendable (Bool) async -> Void = { providerFailed in
-                    if WebSearchBackend.shouldRecover(
+                    if remote == nil, WebSearchBackend.shouldRecover(
                         configuredBaseURL: core.webConfig.baseURL,
                         recordedURL: SearXNGDiscovery.discoveredBaseURL(),
                         providerFailed: providerFailed,
@@ -546,11 +550,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     return .unavailable
                 }
             },
+            // Consent belongs to the chosen provider: a yes for the local one never covers Exa.
             consentGranter: { [weak service] always in
-                if always { try? service?.grantWebSearchConsentAlways() }
+                if always { try? service?.grantWebSearchConsentAlways(host: service?.chosenProviderConsentHost()) }
             },
             consentIsSticky: { [weak service] in
-                service?.webSearchConsentGranted() ?? false
+                service?.webSearchConsentGranted(host: service?.chosenProviderConsentHost()) ?? false
             },
             searchDefaultIsPrimary: { [weak service] in
                 service?.searchDefaultIsPrimary() ?? nil

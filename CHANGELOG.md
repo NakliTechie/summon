@@ -3,6 +3,18 @@
 Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
 ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
+## Unreleased (0.9.6)
+
+### Added
+- **Exa as an opt-in web search provider.** Settings › Search › Web search provider offers
+  "On this Mac (private)", the default (your own SearXNG, or Wikipedia when none is set up),
+  and "Exa (sends your queries to Exa)". Exa searches the whole web and returns page text, so
+  answers have more to work from; its privacy policy says it uses queries to train its models,
+  and Settings and the consent prompt say so. Exa asks its own permission: an earlier "Always
+  Allow" for the local provider never covers it. Exa works with no key at a free rate limit; an
+  optional Exa API key, kept only in Keychain, raises the limit. `summon web search` and
+  `summon web answer` follow the same choice and say when a query goes to Exa.
+
 ## 0.9.5 — 2026-11-29
 
 ### Changed

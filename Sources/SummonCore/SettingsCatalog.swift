@@ -59,6 +59,12 @@ public enum SettingsCatalog {
             section: .search
         ),
         PreferenceDescriptor(
+            key: WebSearchProviderChoice.settingsKey,
+            title: "Web search provider",
+            subtitle: "On this Mac (default) or Exa, opt-in",
+            section: .search
+        ),
+        PreferenceDescriptor(
             key: "web.search.baseURL",
             title: "SearXNG base URL",
             subtitle: "Defaults to http://127.0.0.1:8080",

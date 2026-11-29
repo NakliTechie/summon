@@ -220,6 +220,7 @@ extension LauncherPanelController {
         alert.messageText = "Search the web?"
         alert.informativeText = "Your query will be sent to \(host). "
             + "The answer is composed on this Mac — nothing else leaves."
+            + (WebSearchProviderChoice.disclosure(forHost: host).map { "\n\n" + $0 } ?? "")
         alert.addButton(withTitle: "Always Allow")
         alert.addButton(withTitle: "Allow Once")
         alert.addButton(withTitle: "Don't Allow")

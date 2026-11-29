@@ -538,7 +538,7 @@ struct SummonCLI {
             // Same provider resolution as `web answer` and the launcher (harden F-3):
             // the configured URL, else the recorded app-owned backend — only while it
             // is verifiably running on that port — else the floor.
-            let verified = try awaitOrRun { await webBackend(core: core).verifiedProvider(webConfig: core.webConfig) }
+            let verified = try webProvider(core: core)
             if let note = verified.note { fputs("note: \(note)\n", stderr) }
             let provider = verified.provider
             let providerHost = provider.host.lowercased()
@@ -568,7 +568,7 @@ struct SummonCLI {
             print(WebEnrich.formatHitsOnly(hits))
             if enrich {
                 let service = SummonAIService.production(core: core)
-                let prompt = WebEnrich.enrichPrompt(question: q, hits: hits)
+                let prompt = WebEnrich.enrichPrompt(question: q, hits: hits, snippetCharacters: provider.promptSnippetCharacters)
                 let proposal = try awaitOrRun {
                     try await service.completeAndStage(prompt: prompt, actor: cliActor)
                 }
@@ -584,7 +584,7 @@ struct SummonCLI {
                 fputs("error: web search off — run: summon web enable\n", stderr); exit(1)
             }
             let service = SummonAIService.production(core: core)
-            let verified = try awaitOrRun { await webBackend(core: core).verifiedProvider(webConfig: core.webConfig) }
+            let verified = try webProvider(core: core)
             if let note = verified.note { print("note: \(note)") }
             let outcome = try awaitOrRun {
                 try await service.searchAndAnswer(

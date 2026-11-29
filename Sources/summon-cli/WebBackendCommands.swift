@@ -1,10 +1,20 @@
 import Foundation
+import SummonAI
 import SummonCore
 
 /// `summon web remove|status`: the app-owned SearXNG lifecycle verbs that go
 /// beyond the preference flip. Both run through `WebSearchBackend`, so the CLI
 /// and the Preferences pane share one implementation and one vocabulary.
 extension SummonCLI {
+    /// The provider a CLI web query uses: Exa only when chosen in Settings (and it says so),
+    /// else the same local resolution as the launcher.
+    static func webProvider(core: SummonCore) throws -> (provider: any AuthorizedWebSearchProvider, note: String?) {
+        if let remote = SummonAIService(core: core).chosenRemoteProvider() {
+            return (remote, "query sent to Exa (\(remote.host)), chosen in Settings")
+        }
+        return try awaitOrRun { await webBackend(core: core).verifiedProvider(webConfig: core.webConfig) }
+    }
+
     /// The production backend, with its health probe journaled through this core.
     static func webBackend(core: SummonCore) -> WebSearchBackend {
         WebSearchBackend.production(healthCheck: { url in

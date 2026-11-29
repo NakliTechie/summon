@@ -477,19 +477,36 @@ public final class SummonAIService: @unchecked Sendable {
         await ladder.prewarm()
     }
 
-    public func webSearchConsentGranted() -> Bool {
+    /// "Always Allow" for the provider at `host`. Exa keeps its own consent, so a yes given
+    /// for the local provider never sends a query to Exa.
+    public func webSearchConsentGranted(host: String? = nil) -> Bool {
         guard let core,
-              let value = (try? core.settings.get("web.search.consentAlways")) ?? nil
+              let value = (try? core.settings.get(WebSearchProviderChoice.consentKey(forHost: host))) ?? nil
         else { return false }
         return value.boolValue == true
     }
 
-    public func grantWebSearchConsentAlways(actor: ActorTag = .user) throws {
+    public func grantWebSearchConsentAlways(host: String? = nil, actor: ActorTag = .user) throws {
         guard let core else { return }
         _ = try core.dispatch(
-            action: .settingsSet(key: "web.search.consentAlways", value: .bool(true)),
+            action: .settingsSet(key: WebSearchProviderChoice.consentKey(forHost: host), value: .bool(true)),
             actor: actor
         )
+    }
+
+    /// The provider the user chose in Settings: Exa only on an explicit opt-in, else nil
+    /// (the caller resolves the local SearXNG or the Wikipedia floor).
+    public func chosenRemoteProvider() -> (any AuthorizedWebSearchProvider)? {
+        guard chosenProviderConsentHost() != nil else { return nil }
+        return ExaSearchClient(apiKey: KeychainSecret.exaAPIKey.read())
+    }
+
+    /// The host whose consent applies to the chosen provider, from settings alone (no
+    /// Keychain read, so it is cheap enough to ask on every keystroke): Exa's, or nil for local.
+    public func chosenProviderConsentHost() -> String? {
+        guard let core else { return nil }
+        let setting = ((try? core.settings.get(WebSearchProviderChoice.settingsKey)) ?? nil)?.stringValue
+        return WebSearchProviderChoice(setting: setting) == .exa ? WebSearchProviderChoice.exaKeylessHost : nil
     }
 
     /// Answer a query by searching the web and synthesizing on-device (the
@@ -503,7 +520,7 @@ public final class SummonAIService: @unchecked Sendable {
         actor: ActorTag = .user
     ) async throws -> WebSearchOutcome {
         guard let core, core.webConfig.enabled else { return .disabled }
-        guard allowOnce || webSearchConsentGranted() else {
+        guard allowOnce || webSearchConsentGranted(host: provider.host) else {
             return .needsConsent(host: provider.host)
         }
         let host = provider.host.lowercased()
@@ -548,7 +565,10 @@ public final class SummonAIService: @unchecked Sendable {
         // the results themselves so web search still works without Apple Intelligence
         // (the on-device model is optional — the fetch already succeeded).
         if let completion = try? await ladder.complete(
-            prompt: WebEnrich.enrichPrompt(question: query, hits: hits)
+            prompt: WebEnrich.enrichPrompt(
+                question: query, hits: hits,
+                snippetCharacters: note == nil ? provider.promptSnippetCharacters : fallbackProvider.promptSnippetCharacters
+            )
         ) {
             // Name the result the answer came from, checked on the Mac; the model is not trusted to cite.
             let source = WebAnswerSource.line(answer: completion.text, question: query, hits: hits)

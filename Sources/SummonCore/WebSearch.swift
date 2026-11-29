@@ -70,7 +70,49 @@ public enum WebSearchError: Error, Equatable, LocalizedError {
 /// the journaled `.userWeb` authorization the sovereignty gate requires.
 public protocol AuthorizedWebSearchProvider: Sendable {
     var host: String { get }
+    /// How much of each hit's text the answer prompt keeps. SearXNG and Wikipedia return
+    /// one-line snippets; Exa returns page text, so it gets a longer share.
+    var promptSnippetCharacters: Int { get }
     func search(query: String, limit: Int, authorization: EgressAuthorization?) async throws -> [WebHit]
+}
+
+extension AuthorizedWebSearchProvider {
+    public var promptSnippetCharacters: Int { 200 }
+}
+
+/// Which web search provider the user chose. Privacy is the default: `.local` keeps the
+/// user's own SearXNG (or the keyless Wikipedia floor). `.exa` is an explicit opt-in that
+/// sends queries to Exa, a search company, and asks its own consent.
+public enum WebSearchProviderChoice: String, Sendable, CaseIterable {
+    case local
+    case exa
+
+    public static let settingsKey = "web.search.provider"
+    public static let exaKeylessHost = "mcp.exa.ai"
+    public static let exaKeyedHost = "api.exa.ai"
+
+    public init(setting: String?) {
+        self = Self(rawValue: setting ?? "") ?? .local
+    }
+
+    public static func isExaHost(_ host: String) -> Bool {
+        let lowered = host.lowercased()
+        return lowered == exaKeylessHost || lowered == exaKeyedHost
+    }
+
+    /// Each provider keeps its own "Always Allow", so a yes for the local provider never
+    /// covers Exa.
+    public static func consentKey(forHost host: String?) -> String {
+        isExaHost(host ?? "") ? "web.search.exa.consentAlways" : "web.search.consentAlways"
+    }
+
+    /// The line the consent prompt adds for a provider that keeps or reuses queries.
+    /// Source: Exa's privacy policy (updated 29 June 2026), read 29 November 2026.
+    public static func disclosure(forHost host: String) -> String? {
+        guard isExaHost(host) else { return nil }
+        return "Exa is a search company. Its privacy policy says it uses queries to improve "
+            + "its products and train its models."
+    }
 }
 
 /// SearXNG JSON API client (`/search?q=&format=json`).
@@ -237,6 +279,134 @@ public struct WikipediaSearchClient: AuthorizedWebSearchProvider, Sendable {
     }
 }
 
+/// Exa's web search, used only when the user picks Exa (`WebSearchProviderChoice.exa`).
+/// Keyless by default: one JSON-RPC `tools/call` of `web_search_exa` to Exa's hosted MCP
+/// endpoint, which needs no account and has a free rate limit. With the user's API key
+/// (kept in Keychain) it calls Exa's search API instead, which allows more searches.
+/// Exa returns page text, not one-line snippets, so the answer has more to work from.
+public struct ExaSearchClient: AuthorizedWebSearchProvider, Sendable {
+    public let apiKey: String?
+    public var session: URLSession
+
+    public init(apiKey: String? = nil, session: URLSession = .shared) {
+        let trimmed = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.apiKey = (trimmed?.isEmpty ?? true) ? nil : trimmed
+        self.session = session
+    }
+
+    public var host: String {
+        apiKey == nil ? WebSearchProviderChoice.exaKeylessHost : WebSearchProviderChoice.exaKeyedHost
+    }
+
+    public var promptSnippetCharacters: Int { 1_000 }
+
+    public func search(
+        query: String,
+        limit: Int = 5,
+        authorization: EgressAuthorization? = nil
+    ) async throws -> [WebHit] {
+        let count = max(1, min(limit, 10))
+        let url: URL
+        let body: [String: Any]
+        if apiKey == nil {
+            url = URL(string: "https://\(WebSearchProviderChoice.exaKeylessHost)/mcp")!
+            body = [
+                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": ["name": "web_search_exa", "arguments": ["query": query, "numResults": count]],
+            ]
+        } else {
+            url = URL(string: "https://\(WebSearchProviderChoice.exaKeyedHost)/search")!
+            body = ["query": query, "numResults": count, "contents": ["text": ["maxCharacters": 3_000]]]
+        }
+        guard authorization?.permits(url: url, purpose: .userWeb) == true else {
+            throw WebSearchError.network("web request lacks matching journaled egress authorization")
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 30
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
+        if let apiKey { request.setValue(apiKey, forHTTPHeaderField: "x-api-key") }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+        let (data, response): (Data, URLResponse)
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw WebSearchError.network(error.localizedDescription)
+        }
+        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            throw WebSearchError.network(Self.statusMessage(http.statusCode, keyed: apiKey != nil))
+        }
+        return apiKey == nil ? try Self.parseKeyless(data, limit: count) : try Self.parseKeyed(data, limit: count)
+    }
+
+    static func statusMessage(_ status: Int, keyed: Bool) -> String {
+        switch status {
+        case 429:
+            return keyed
+                ? "Exa: the search limit for this API key is used up (HTTP 429)"
+                : "Exa: the free search limit is used up; add an Exa API key in Settings or try later (HTTP 429)"
+        case 401, 403:
+            return keyed
+                ? "Exa refused the API key (HTTP \(status))"
+                : "Exa refused the keyless request (HTTP \(status)); its keyless search needs a direct IPv4 connection"
+        default:
+            return "Exa: HTTP \(status)"
+        }
+    }
+
+    /// The hosted endpoint answers as server-sent events (`data: {json}` lines) or plain JSON.
+    /// The tool's text holds one block per result, split by `---` lines, each starting with
+    /// `Title:`, `URL:`, `Published:` and `Author:` lines.
+    static func parseKeyless(_ data: Data, limit: Int) throws -> [WebHit] {
+        guard let raw = String(bytes: data, encoding: .utf8) else { throw WebSearchError.decode }
+        let dataLines = raw.split(separator: "\n").filter { $0.hasPrefix("data:") }
+        let payload = dataLines.isEmpty ? raw : dataLines.map { $0.dropFirst(5).trimmingCharacters(in: .whitespaces) }
+            .joined()
+        guard let object = try? JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [String: Any] else {
+            throw WebSearchError.decode
+        }
+        if let error = object["error"] as? [String: Any] {
+            throw WebSearchError.network("Exa: \((error["message"] as? String) ?? "request failed")")
+        }
+        guard let result = object["result"] as? [String: Any],
+              let content = result["content"] as? [[String: Any]] else { throw WebSearchError.decode }
+        let text = content.compactMap { $0["text"] as? String }.joined(separator: "\n\n---\n\n")
+        if result["isError"] as? Bool == true { throw WebSearchError.network("Exa: \(text.prefix(200))") }
+        let hits = text.components(separatedBy: "\n\n---\n\n").compactMap(Self.hit(fromBlock:))
+        return Array(hits.prefix(limit))
+    }
+
+    static func hit(fromBlock block: String) -> WebHit? {
+        var title: String?
+        var url: String?
+        var body: [Substring] = []
+        for line in block.split(separator: "\n", omittingEmptySubsequences: false) {
+            if title == nil, line.hasPrefix("Title: ") { title = String(line.dropFirst(7)); continue }
+            if url == nil, line.hasPrefix("URL: ") { url = String(line.dropFirst(5)); continue }
+            if body.isEmpty, line.hasPrefix("Published: ") || line.hasPrefix("Author: ") || line == "Highlights:" {
+                continue
+            }
+            body.append(line)
+        }
+        guard let title, let url, !url.isEmpty else { return nil }
+        let snippet = body.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return WebHit(title: title, url: url, snippet: snippet)
+    }
+
+    /// Exa's search API: `{"results": [{"title", "url", "text"}]}`.
+    static func parseKeyed(_ data: Data, limit: Int) throws -> [WebHit] {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let results = object["results"] as? [[String: Any]] else { throw WebSearchError.decode }
+        return results.prefix(limit).compactMap { row in
+            guard let url = row["url"] as? String else { return nil }
+            let title = (row["title"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? url
+            return WebHit(title: title, url: url, snippet: (row["text"] as? String) ?? "")
+        }
+    }
+}
+
 /// Test double — no network.
 public struct FakeWebSearchProvider: WebSearchProviding, Sendable {
     public var hits: [WebHit]
@@ -307,7 +477,7 @@ public enum WebEnrich {
     }
 
     /// Build a prompt for L1/L0 from hits + question.
-    public static func enrichPrompt(question: String, hits: [WebHit]) -> String {
+    public static func enrichPrompt(question: String, hits: [WebHit], snippetCharacters: Int = 200) -> String {
         var lines = [
             "Answer the question using only the sources below. Be concise.",
             "If a source says the answer depends on how something is counted (an acting or interim "
@@ -320,7 +490,7 @@ public enum WebEnrich {
             "Sources:",
         ]
         for (i, h) in hits.enumerated() {
-            lines.append("\(i + 1). \(h.title) — \(h.url)\n   \(h.snippet.prefix(200))")
+            lines.append("\(i + 1). \(h.title) — \(h.url)\n   \(h.snippet.prefix(snippetCharacters))")
         }
         return lines.joined(separator: "\n")
     }
