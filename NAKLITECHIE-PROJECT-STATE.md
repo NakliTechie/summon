@@ -13,13 +13,13 @@
 **2026-10-31** — CPU-only batch on `main` (`17efbb2`..`f9dcddd`), `make verify` passed (exit 0; lint 0 violations in 218 files; live-Spotlight p95 451 ms on the first sample):
 
 - Smart Paste extractor experiment: Apple FM filling the form directly 84/99 against 36/99 for the deterministic floor (`93ab18d`); Apple FM is the form filler (decision below).
-- File-index recall against `rg` ground truth (`scripts/file-index-recall.py`) with fff scored beside it (`bench/fff-harness`, tooling only): on `~/Code`, in-scope recall 1.000 on 5 of 6 queries and 0.998 on the sixth.
+- File-index recall against `rg` ground truth (`scripts/file-index-recall.py`) with fff scored beside it (`bench/fff-harness`, tooling only): on a large source tree, in-scope recall 1.000 on 5 of 6 queries and 0.998 on the sixth.
 - File index skips Chromium/Electron `Cache_Data` and logs each save's lock wait, compaction and write times; `web status` names runtimes found empty; `latency-hard` retries a Spotlight miss after the load settles; the flaky clipboard UI test waits for loaded rows; README re-grant note.
 - Contacts edit cards read through Accessibility: phone and email fields carry only a "mobile"/"home" row label, so the floor fills the phone and leaves "home" empty.
 
 **2026-10-30** — `main` = 0.8.2 plus the unreleased 2026-10-30 commits, `make verify` passed per batch (`latency-hard` run alone after post-build load):
 
-- Swift file-name index, layer 1 (opt-in), merged from the 2026-10-11 branch. The first live app pass deadlocked (`apply()` held the service lock across a blocking `open()`); fixed in `f6ebb23` (no I/O under the lock, 5 s time limit per rescan listing, bounded Quit). Second live pass on the real home folder passed: autosave, Quit in 1.8–1.9 s with a save, FSEvents replay at relaunch. The blocking folder was `~/Library/Application Support/Claude/Cache/Cache_Data` (skipped and logged). Lifecycle logging under `tech.nakli.Summon` / `fileindex`.
+- Swift file-name index, layer 1 (opt-in), merged from the 2026-10-11 branch. The first live app pass deadlocked (`apply()` held the service lock across a blocking `open()`); fixed in `f6ebb23` (no I/O under the lock, 5 s time limit per rescan listing, bounded Quit). Second live pass on the real home folder passed: autosave, Quit in 1.8–1.9 s with a save, FSEvents replay at relaunch. The blocking folder was an Electron app's `Cache/Cache_Data` under `~/Library/Application Support` (skipped and logged). Lifecycle logging under `tech.nakli.Summon` / `fileindex`.
 - Every agent write stages (A9/A10); missing-key settings deletes are rejected (B15). Extensions keep the elevated-only rule.
 - Apple Foundation Models answers first; rung names `apple-fm` / `local-server` / `mlx` with a staged-proposal migration (checked on a copy of a real store). Meta-queries get a fixed, true answer before generation; verified live on Apple FM.
 - `searxng-up.sh` no longer re-downloads the ~700 MB container kernel on every cold start; the Apple `container` web lifecycle passed live on this Mac (container 1.6.1).
@@ -28,12 +28,12 @@
 
 **2026-09-22** — **Smart paste** (entity-and-target-aware clipboard fill) + **Apple-container default**, on `main`, `make verify` green:
 
-- Smart paste, ⌥⌘V: reads the clipboard, enumerates the frontmost app's fields via Accessibility, routes each value to a field, stages an amber proposal, and writes accepted fills back via AX on explicit confirm — no auto-fill. Router is verdict-first (`~/Code/verdict` loopback typed-decision daemon, `POST /v1/systemone`, journaled `.localModel` egress through the declared `VerdictClient`) with a deterministic NSDataDetector floor as the removable-AI fallback. Live benchmark: verdict-fm 8/8 vs deterministic 3/8 on ambiguously-labelled fields; verdict-fm is the default (Laya deprioritized — consistent underperformance, possibly misconfig, a later session).
-- `/harden-nt` (record: `plan/harden-2026-09-22.md`, 2 rounds, homogeneous-but-isolated): one real defect found and hardened — duplicate field ids trapped the review label map (`Dictionary(uniqueKeysWithValues:)`), fixed with `SmartPasteService.fieldLabels`, check proven red (`Fatal error: Duplicate values for key`); the accept/reject actor gate's check proven to bite. X2 (verdict field-limit fallback) and X3 (injection-in-state) parked untested.
+- Smart paste, ⌥⌘V: reads the clipboard, enumerates the frontmost app's fields via Accessibility, routes each value to a field, stages an amber proposal, and writes accepted fills back via AX on explicit confirm — no auto-fill. Router is verdict-first (the separate `verdict` loopback typed-decision daemon, NakliTechie/verdict, `POST /v1/systemone`, journaled `.localModel` egress through the declared `VerdictClient`) with a deterministic NSDataDetector floor as the removable-AI fallback. Live benchmark: verdict-fm 8/8 vs deterministic 3/8 on ambiguously-labelled fields; verdict-fm is the default; another local router was deprioritised after it underperformed.
+- `/harden-nt` (local record, 2 rounds, homogeneous-but-isolated): one real defect found and hardened — duplicate field ids trapped the review label map (`Dictionary(uniqueKeysWithValues:)`), fixed with `SmartPasteService.fieldLabels`, check proven red (`Fatal error: Duplicate values for key`); the accept/reject actor gate's check proven to bite. X2 (verdict field-limit fallback) and X3 (injection-in-state) parked untested.
 - Web-search runtime default switched to Apple `container`, Docker fallback — coherent across `WebSearchBackend.inspect`, `searxng-up.sh`, and the already-container-first `searxng-down.sh`; locked by a test. Only activates where `container` is installed (unchanged on this Docker-only host).
 - Owed before ship: gate-host `/live-check-nt` (AX read/write + verdict live path + the container default, on a container-capable Mac with Accessibility granted); name/org extraction so the real flow reaches verdict's lift; a drawn review panel replacing the NSAlert.
 
-**2026-09-12** — **0.7.0** released: the web-search backend lifecycle after `/harden-nt` (record: `plan/harden-2026-09-10.md`, 3 rounds, 9 isolated agents, 44-path map grown to 62):
+**2026-09-12** — **0.7.0** released: the web-search backend lifecycle after `/harden-nt` (local record, 3 rounds, 9 isolated agents, 44-path map grown to 62):
 
 - Every claim the surface makes about the app-owned SearXNG container is verified before it is said: live port binding + journaled loopback health probe before "restored at"; a search uses the recorded backend only while it is running on that port right now; fallback answers name the failed provider.
 - Ownership by evidence, not by name: the recorded URL written by Summon's own setup gates enable / disable / remove; another profile sees `owned=no` and is refused. Found the hard way — two isolated runs (an agent's, then `make cli-e2e`'s) deleted the live container mid-test.
@@ -117,7 +117,7 @@
 - [~] R0 image/rich clipboard code paths have automated coverage. Residual verifier: real-Mac screenshot, rapid-copy, target-app paste, broad RTF, rendered-error, and VoiceOver walkthrough.
 - [ ] Phase H notarization, public cask, and Developer ID remain a stop-line requiring explicit approval.
 
-Inventory: local `plan/pending.md` · `plan/workplan.md` (gitignored).
+Working notes (pending list, workplan) are kept outside the repository.
 
 ## Decisions
 
