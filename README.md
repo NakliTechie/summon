@@ -54,6 +54,10 @@ Nothing goes to the web until you allow the first search. By default Summon sear
 
 Files come from Spotlight. An opt-in file-name index adds typo tolerance (`mian` finds `main.rs`) and matches words against the folders above a file. It reads names only, never file contents, and skips `.git`, caches, other apps' sandbox data and anything a repository's `.gitignore` excludes.
 
+## Screenshots name themselves
+
+Take a screenshot and Summon reads it on your Mac with Apple Vision, then renames it from what it shows, keeping the capture time: `indigo flight confirmation 2026-11-29 at 18.40.12.png`. A name keeps only words the screenshot shows. Summon also adds Finder tags such as `receipt`, so Spotlight and Summon find it. Undo on the notice puts the old name back, and Settings › General turns it off.
+
 ## Keys and commands
 
 ```

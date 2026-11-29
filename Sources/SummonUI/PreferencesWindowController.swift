@@ -11,6 +11,7 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
     private let tabs = NSTabViewController()
 
     private let loginToggle = NSButton(checkboxWithTitle: "Keep Summon ready at login", target: nil, action: nil)
+    private let screenshotToggle = NSButton(checkboxWithTitle: "Name and tag new screenshots", target: nil, action: nil)
     private let ftsToggle = NSButton(checkboxWithTitle: "Index local content for full-text search", target: nil, action: nil)
     private let webToggle = NSButton(checkboxWithTitle: "Search the web", target: nil, action: nil)
     private let defaultActionPopup = NSPopUpButton(frame: .zero, pullsDown: false)
@@ -92,6 +93,8 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
     private func configureActions() {
         loginToggle.target = self
         loginToggle.action = #selector(changeLoginItem)
+        screenshotToggle.target = self
+        screenshotToggle.action = #selector(changeScreenshotNaming)
         ftsToggle.target = self
         ftsToggle.action = #selector(changeFTS)
         webToggle.target = self
@@ -133,6 +136,9 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
     private func refresh() {
         shortcutsView?.refresh(errors: shortcutHost?.current() ?? [:])
         loginToggle.state = LoginItemService.isEnabled ? .on : .off
+        screenshotToggle.state = ScreenshotNaming.isEnabled(
+            (try? core.settings.get(ScreenshotNaming.settingsKey)) ?? nil
+        ) ? .on : .off
         ftsToggle.state = core.search.ftsEnabled ? .on : .off
         webToggle.state = core.webConfig.enabled ? .on : .off
         defaultActionPopup.selectItem(
@@ -165,6 +171,11 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
             views.append(label("Launcher: \(ShortcutCatalog.launcher)\nClipboard history: \(ShortcutCatalog.clipboardHistory)"))
         }
         views.append(windowShortcuts)
+        views.append(contentsOf: [separator(), screenshotToggle, label(
+            "Summon reads each new screenshot with Apple Vision and the AI on this Mac, renames it from what it shows "
+                + "(the capture time stays in the name) and adds Finder tags that Spotlight and Summon search. "
+                + "Nothing leaves this Mac, and the notice after each rename offers Undo."
+        )])
         return tab(section: .general, views: views)
     }
 
@@ -379,6 +390,18 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
                 self.webSetupButton.isEnabled = true
                 if case .enabled = phase { self.refresh() }
             }
+        }
+    }
+
+    @objc private func changeScreenshotNaming() {
+        do {
+            _ = try core.dispatch(
+                action: .settingsSet(key: ScreenshotNaming.settingsKey, value: .bool(screenshotToggle.state == .on)),
+                actor: .user
+            )
+        } catch {
+            refresh()
+            showError(error.localizedDescription)
         }
     }
 

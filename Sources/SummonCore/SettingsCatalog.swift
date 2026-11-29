@@ -47,6 +47,12 @@ public enum SettingsCatalog {
             section: .general
         ),
         PreferenceDescriptor(
+            key: ScreenshotNaming.settingsKey,
+            title: "Name and tag new screenshots",
+            subtitle: "On this Mac, with Undo — on by default",
+            section: .general
+        ),
+        PreferenceDescriptor(
             key: "search.fts.enabled",
             title: "Content search",
             subtitle: "Local FTS5 index — explicit consent required",

@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var hotkey: GlobalHotkey?
     var clipboardHotkey: GlobalHotkey?
     var smartPasteController: SmartPasteController!
+    var screenshotNaming: ScreenshotNamingController?
     var smartPasteHotkey: GlobalHotkey?
     var voiceHotkey: GlobalHotkey?
     /// The running `VoiceTranscriber` (macOS 26), typed loosely so this file builds on macOS 14.
@@ -76,6 +77,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             )
             clipboardHistory = ClipboardHistoryController(core: core)
             smartPasteController = SmartPasteController(core: core)
+            let naming = ScreenshotNamingController(core: core, service: service)
+            naming.start()
+            screenshotNaming = naming
             core.setExecutor(
                 ProcessModuleExecutor(
                     pasteboardWriter: { text in

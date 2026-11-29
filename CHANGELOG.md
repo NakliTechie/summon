@@ -3,6 +3,18 @@
 Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
 ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
+## Unreleased (0.9.6)
+
+### Added
+- **Screenshots name and tag themselves.** Each new screenshot is read on this Mac with Apple
+  Vision (its text and image labels), the local AI proposes a short title, and Summon renames the
+  file, keeping the capture time ("indigo flight confirmation 2026-11-29 at 18.40.12.png"), and
+  adds Finder tags that Spotlight and Summon search. A title keeps only words the screenshot
+  shows, so it never names something that is not there. On by default; Settings › General turns
+  it off, and the notice after each rename offers Undo. Every rename is logged in Summon's data
+  folder (`screenshot-renames.jsonl`). macOS asks once for access to the folder screenshots are
+  saved to.
+
 ## 0.9.5 — 2026-11-29
 
 ### Added

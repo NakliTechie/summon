@@ -20,6 +20,12 @@
 	<string>APPL</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Summon asks Finder and System Events to bring a window forward, show Get Info, switch dark mode or empty the Trash, only when you run one of those actions.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Summon reads new screenshots saved to your Desktop to name and tag them on this Mac. Settings › General turns this off.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Summon reads new screenshots saved to your Documents folder to name and tag them on this Mac. Settings › General turns this off.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Summon reads new screenshots saved to your Downloads folder to name and tag them on this Mac. Settings › General turns this off.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Summon listens only while voice input is on: while you hold the voice shortcut, or until you press it again, for at most 60 seconds. What you say becomes text in the launcher on this Mac.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
