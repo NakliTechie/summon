@@ -250,6 +250,8 @@ public final class SummonAIService: @unchecked Sendable {
     /// Keyless floor used when the configured provider fails. Injectable so tests
     /// never reach the network; production keeps the Wikipedia client.
     public var fallbackProvider: any AuthorizedWebSearchProvider = WikipediaSearchClient()
+    /// Where the optional Exa API key lives; tests point it at an item that never exists.
+    public var exaKeychain = KeychainSecret.exaAPIKey
 
     public init(
         ladder: AILadder = AILadder(),
@@ -502,7 +504,7 @@ public final class SummonAIService: @unchecked Sendable {
         guard chosenProviderConsentHost() != nil else { return nil }
         let key: String?
         do {
-            key = try KeychainSecret.exaAPIKey.read()
+            key = try exaKeychain.read()
         } catch {
             throw WebSearchError.network("Exa: Summon could not read the Exa API key from Keychain (\(error.localizedDescription))")
         }
@@ -516,7 +518,7 @@ public final class SummonAIService: @unchecked Sendable {
         guard let core else { return nil }
         let setting = ((try? core.settings.get(WebSearchProviderChoice.settingsKey)) ?? nil)?.stringValue
         guard WebSearchProviderChoice(setting: setting) == .exa else { return nil }
-        return (try? KeychainSecret.exaAPIKey.exists()) == true
+        return (try? exaKeychain.exists()) == true
             ? WebSearchProviderChoice.exaKeyedHost : WebSearchProviderChoice.exaKeylessHost
     }
 

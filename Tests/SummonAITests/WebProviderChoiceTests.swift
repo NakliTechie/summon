@@ -8,6 +8,8 @@ final class WebProviderChoiceTests: XCTestCase {
         let core = try SummonCore.inMemory(appSearchPaths: [])
         core.webConfig.enabled = true
         let service = SummonAIService(ladder: .testing(fake: FakeModelRung(cannedText: "ANSWER")), core: core)
+        // Never the real Exa key: the test must not depend on this Mac's Keychain (Codex review of 4226abf).
+        service.exaKeychain = KeychainSecret(service: "tech.nakli.Summon.tests", account: "absent-\(UUID().uuidString)")
         return (core, service)
     }
 

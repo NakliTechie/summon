@@ -39,10 +39,12 @@ public struct KeychainSecret: Sendable {
         return value.isEmpty ? nil : value
     }
 
-    /// Whether the secret is stored, without reading its value (so Keychain never asks for access).
+    /// Whether the secret is stored, without reading its value and without any Keychain prompt
+    /// (it runs while the user types); a lookup that would need a prompt throws instead.
     public func exists() throws -> Bool {
         var lookup = query
         lookup[kSecMatchLimit as String] = kSecMatchLimitOne
+        lookup[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
         let status = SecItemCopyMatching(lookup as CFDictionary, nil)
         if status == errSecItemNotFound { return false }
         guard status == errSecSuccess else { throw CoreError.store("Keychain lookup failed (\(status))") }
