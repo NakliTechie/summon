@@ -183,3 +183,11 @@ swift test --filter HarnessTruthfulnessTests
   datetime) exists for grounding answers only — those readers are zero-egress and
   cannot mutate anything ([`SummonToolbox`](../Sources/SummonAI/SummonToolbox.swift)).
   No mutating capability is ever placed behind a model tool call.
+- Smart Paste (⌥⌘V) is a separate path and outside this harness. There the model
+  does propose the text that goes into form fields, after you press the key.
+  [`SmartPasteGrounding`](../Sources/SummonCore/SmartPaste/SmartPasteGrounding.swift)
+  keeps a value only when the copied text states it, secure fields are never
+  filled, and Undo reverses the fill.
+- A web answer's source line ("From: <title> (<site>)") is chosen by
+  [`WebAnswerSource`](../Sources/SummonCore/Search/WebAnswerSource.swift), which
+  checks which result states the answer. The model is not trusted to cite.
