@@ -25,11 +25,12 @@ public enum ScreenshotReader {
 
 extension SummonAIService {
     /// Names one screenshot: Vision's facts, a title from the local model (Apple FM first), and
-    /// the grounding check. With no model, the title falls back to the top tags.
+    /// the grounding check. With no model, or no grounded title, only the tags are kept.
     public func planScreenshotName(facts: ScreenshotNaming.Facts) async -> ScreenshotNaming.Plan {
         guard !facts.isEmpty else { return ScreenshotNaming.Plan(title: nil, tags: []) }
         let span = UsageLog.span("screenshot.name", ["textChars": String(facts.text.count), "labels": String(facts.labels.count)])
-        let proposal = try? await ladder.complete(prompt: ScreenshotNaming.prompt(for: facts)).text
+        // What a screenshot shows never reaches the usage log (Codex review of badc748).
+        let proposal = try? await ladder.complete(prompt: ScreenshotNaming.prompt(for: facts), logContent: false).text
         let plan = ScreenshotNaming.plan(proposal: proposal, facts: facts)
         span.end(["modelAnswered": String(proposal != nil), "titled": String(plan.title != nil), "tags": String(plan.tags.count)])
         return plan

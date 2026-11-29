@@ -136,9 +136,8 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
     private func refresh() {
         shortcutsView?.refresh(errors: shortcutHost?.current() ?? [:])
         loginToggle.state = LoginItemService.isEnabled ? .on : .off
-        screenshotToggle.state = ScreenshotNaming.isEnabled(
-            (try? core.settings.get(ScreenshotNaming.settingsKey)) ?? nil
-        ) ? .on : .off
+        screenshotToggle.state = ScreenshotNaming.isEnabled { try core.settings.get(ScreenshotNaming.settingsKey) }
+            ? .on : .off
         ftsToggle.state = core.search.ftsEnabled ? .on : .off
         webToggle.state = core.webConfig.enabled ? .on : .off
         defaultActionPopup.selectItem(
@@ -394,11 +393,11 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
     }
 
     @objc private func changeScreenshotNaming() {
+        let on = screenshotToggle.state == .on
+        // Tell the watcher first, so turning it off stops queued work even if saving fails.
+        NotificationCenter.default.post(name: ScreenshotNaming.settingChanged, object: nil, userInfo: ["enabled": on])
         do {
-            _ = try core.dispatch(
-                action: .settingsSet(key: ScreenshotNaming.settingsKey, value: .bool(screenshotToggle.state == .on)),
-                actor: .user
-            )
+            _ = try core.dispatch(action: .settingsSet(key: ScreenshotNaming.settingsKey, value: .bool(on)), actor: .user)
         } catch {
             refresh()
             showError(error.localizedDescription)

@@ -51,14 +51,15 @@ final class ScreenshotReaderTests: XCTestCase {
         let facts = ScreenshotNaming.Facts(
             text: "Zomato order receipt\nPaneer tikka 450", labels: [.init(identifier: "receipt", confidence: 0.8)]
         )
-        let grounded = SummonAIService(ladder: AILadder(rungs: [ExactRung(text: "Zomato paneer receipt")]))
+        let grounded = SummonAIService(ladder: AILadder(rungs: [ExactRung(text: "Zomato order receipt")]))
         let kept = await grounded.planScreenshotName(facts: facts)
-        XCTAssertEqual(kept.title, "zomato paneer receipt")
+        XCTAssertEqual(kept.title, "zomato order receipt")
         XCTAssertEqual(kept.tags, ["receipt"])
 
         let madeUp = SummonAIService(ladder: AILadder(rungs: [ExactRung(text: "Swiggy dinner bill")]))
         let dropped = await madeUp.planScreenshotName(facts: facts)
-        XCTAssertEqual(dropped.title, "receipt", "falls back to the tags when the model adds words")
+        XCTAssertNil(dropped.title, "a title with words the screenshot does not show is dropped")
+        XCTAssertEqual(dropped.tags, ["receipt"], "the tags still apply")
 
         let empty = await grounded.planScreenshotName(facts: ScreenshotNaming.Facts(text: " ", labels: []))
         XCTAssertEqual(empty, ScreenshotNaming.Plan(title: nil, tags: []), "nothing to read: leave the file alone")

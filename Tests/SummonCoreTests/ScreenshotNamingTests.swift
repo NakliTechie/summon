@@ -2,7 +2,8 @@ import XCTest
 @testable import SummonCore
 
 /// Screenshot naming (decided 2026-11-29: automatic, on by default). A name is kept only when
-/// every word appears in the screenshot; the capture time always stays in the file name.
+/// every word is in the screenshot's text and no negation between them is lost; Vision's labels
+/// become tags, never names; the capture time always stays in the file name.
 final class ScreenshotNamingTests: XCTestCase {
     private let facts = ScreenshotNaming.Facts(
         text: "Zomato\nOrder #4521\nPaneer tikka ₹450\nTotal ₹450",
@@ -12,10 +13,12 @@ final class ScreenshotNamingTests: XCTestCase {
         ]
     )
 
-    func testOnByDefaultAndOffOnlyWhenTurnedOff() {
-        XCTAssertTrue(ScreenshotNaming.isEnabled(nil))
-        XCTAssertTrue(ScreenshotNaming.isEnabled(.bool(true)))
-        XCTAssertFalse(ScreenshotNaming.isEnabled(.bool(false)))
+    func testOnByDefaultOffWhenTurnedOffAndOffWhenTheStoreFails() {
+        struct Broken: Error {}
+        XCTAssertTrue(ScreenshotNaming.isEnabled { nil })
+        XCTAssertTrue(ScreenshotNaming.isEnabled { .bool(true) })
+        XCTAssertFalse(ScreenshotNaming.isEnabled { .bool(false) })
+        XCTAssertFalse(ScreenshotNaming.isEnabled { throw Broken() }, "an unreadable store never renames")
     }
 
     func testTagsAreConfidentReadableAndNotGeneric() {
@@ -23,44 +26,42 @@ final class ScreenshotNamingTests: XCTestCase {
         let many = (1...6).map { ScreenshotNaming.Label(identifier: "label_\($0)", confidence: 0.9) }
         XCTAssertEqual(ScreenshotNaming.tags(from: many).count, 3)
         XCTAssertEqual(ScreenshotNaming.tags(from: many).first, "label 1")
+        let page = [ScreenshotNaming.Label(identifier: "printed_page", confidence: 0.9)]
+        XCTAssertEqual(ScreenshotNaming.tags(from: page), [])
     }
 
-    func testATitleIsKeptOnlyWhenTheScreenshotSaysIt() {
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("Zomato paneer tikka receipt.", facts: facts), "zomato paneer tikka receipt")
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("Zomato dinner order", facts: facts), "zomato order",
-                       "a word the screenshot does not show is dropped")
-        XCTAssertNil(ScreenshotNaming.groundedTitle("Swiggy receipt", facts: facts), "one grounded word is not a title")
-        XCTAssertNil(ScreenshotNaming.groundedTitle("Swiggy dinner party zomato", facts: facts), "less than half grounded")
-        XCTAssertNil(ScreenshotNaming.groundedTitle("", facts: facts))
-        XCTAssertNil(ScreenshotNaming.groundedTitle("zomato order paneer tikka total receipt food", facts: facts), "over six words")
+    func testATitleIsKeptOnlyWhenEveryWordIsInTheText() {
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("Zomato paneer tikka.", facts: facts), "zomato paneer tikka")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Zomato dinner order", facts: facts), "one word not shown sinks the title")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("zomato receipt", facts: facts), "labels are not text")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("zomato", facts: facts), "one word is not a title")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("zomato order paneer tikka total 4521 450", facts: facts), "over six words")
         XCTAssertNil(ScreenshotNaming.groundedTitle(nil, facts: facts))
     }
 
-    func testTheTitleFallsBackToTheTopTagsThenToNone() {
+    func testATitleNeverDropsANegation() {
+        let notice = ScreenshotNaming.Facts(text: "Payment not received\nInvoice 2291", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("payment received", facts: notice))
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("payment not received", facts: notice), "payment not received")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("invoice 2291", facts: notice), "invoice 2291")
+        let hindi = ScreenshotNaming.Facts(text: "भुगतान नहीं मिला", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("भुगतान मिला", facts: hindi))
+    }
+
+    func testLabelsTagButNeverName() {
         XCTAssertEqual(ScreenshotNaming.plan(proposal: "Swiggy bill", facts: facts),
-                       ScreenshotNaming.Plan(title: "receipt food", tags: ["receipt", "food"]))
-        let bare = ScreenshotNaming.Facts(text: "", labels: [.init(identifier: "screenshot", confidence: 0.9)])
-        XCTAssertEqual(ScreenshotNaming.plan(proposal: nil, facts: bare), ScreenshotNaming.Plan(title: nil, tags: []))
+                       ScreenshotNaming.Plan(title: nil, tags: ["receipt", "food"]))
+        XCTAssertFalse(ScreenshotNaming.prompt(for: facts).contains("receipt"), "labels stay out of the prompt")
     }
 
-    func testGenericLabelsNeverNameOrTagAFile() {
-        let page = ScreenshotNaming.Facts(text: "", labels: [
-            .init(identifier: "document", confidence: 0.9), .init(identifier: "printed_page", confidence: 0.8),
-        ])
-        XCTAssertEqual(ScreenshotNaming.plan(proposal: "document printed page", facts: page), ScreenshotNaming.Plan(title: nil, tags: []))
-        XCTAssertNil(ScreenshotNaming.groundedTitle("order screenshot", facts: facts), "\"screenshot\" is a generic label")
-        XCTAssertFalse(ScreenshotNaming.prompt(for: facts).contains("screenshot,"))
-    }
-
-    func testAnIdentifierInCodeGroundsItsWords() {
+    func testAnIdentifierInCodeGroundsItsWordsAndABrandStaysWhole() {
         let code = ScreenshotNaming.Facts(text: "func testLoginRejectsEmptyPassword() {", labels: [])
         XCTAssertEqual(ScreenshotNaming.groundedTitle("login rejects empty password test", facts: code),
                        "login rejects empty password test")
         XCTAssertEqual(ScreenshotNaming.groundedTitle("testLoginRejectsEmptyPassword", facts: code),
                        "test login rejects empty password")
         let flight = ScreenshotNaming.Facts(text: "IndiGo 6E 2134\nFlight confirmation", labels: [])
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("IndiGo flight confirmation", facts: flight), "indigo flight confirmation",
-                       "a brand on the screenshot stays one word")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("IndiGo flight confirmation", facts: flight), "indigo flight confirmation")
     }
 
     func testWordsInOtherScriptsAreGroundedToo() {
@@ -73,8 +74,7 @@ final class ScreenshotNamingTests: XCTestCase {
                        "2026-11-29 at 18.40.12")
         XCTAssertEqual(ScreenshotNaming.stamp(originalName: "Screenshot 2026-11-29 at 6.40.12 PM.png", created: Date()),
                        "2026-11-29 at 6.40.12 PM")
-        let date = Date(timeIntervalSince1970: 0)
-        let made = ScreenshotNaming.stamp(originalName: "Bildschirmfoto.png", created: date)
+        let made = ScreenshotNaming.stamp(originalName: "Bildschirmfoto.png", created: Date(timeIntervalSince1970: 0))
         XCTAssertTrue(made.range(of: #"^\d{4}-\d{2}-\d{2} at \d{2}\.\d{2}\.\d{2}$"#, options: .regularExpression) != nil, made)
     }
 
@@ -83,10 +83,37 @@ final class ScreenshotNamingTests: XCTestCase {
                        "a-b. c 2026-11-29 at 18.40.12.png")
     }
 
-    func testThePromptAsksForTheScreenshotsOwnWords() {
-        let prompt = ScreenshotNaming.prompt(for: facts)
-        XCTAssertTrue(prompt.contains("only words"))
-        XCTAssertTrue(prompt.contains("Paneer tikka"))
-        XCTAssertTrue(prompt.contains("receipt"))
+    /// Codex review of badc748: a file is followed by identity, not path.
+    func testAFileKeepsItsIdentityAcrossARenameAndAnotherFileDoesNot() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("summon-identity-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let first = folder.appendingPathComponent("a.png")
+        try Data("a".utf8).write(to: first)
+        let identity = try XCTUnwrap(ScreenshotNaming.FileIdentity.of(first))
+        let renamed = folder.appendingPathComponent("b.png")
+        try FileManager.default.moveItem(at: first, to: renamed)
+        XCTAssertEqual(ScreenshotNaming.FileIdentity.of(renamed), identity)
+        try Data("other".utf8).write(to: first)
+        XCTAssertNotEqual(ScreenshotNaming.FileIdentity.of(first), identity, "a new file at the old path is another file")
+        XCTAssertNil(ScreenshotNaming.FileIdentity.of(folder), "a folder is not a screenshot")
+    }
+
+    /// Codex review of badc748: the rename log keeps 30 days and at most 300 entries.
+    func testTheRenameLogStaysSmall() throws {
+        let identity = ScreenshotNaming.FileIdentity(device: 1, inode: 2)
+        let now = Date()
+        func entry(_ age: TimeInterval) -> ScreenshotNaming.Rename {
+            .init(from: "/a", to: "/b", tags: [], identity: identity, at: now.addingTimeInterval(-age))
+        }
+        var log = Data()
+        log = ScreenshotNaming.trimmedLog(log, adding: entry(40 * 24 * 3600), now: now.addingTimeInterval(-40 * 24 * 3600))
+        for _ in 0..<310 { log = ScreenshotNaming.trimmedLog(log, adding: entry(60), now: now) }
+        let lines = log.split(separator: 0x0A)
+        XCTAssertEqual(lines.count, 300)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let oldest = try decoder.decode(ScreenshotNaming.Rename.self, from: Data(try XCTUnwrap(lines.first)))
+        XCTAssertGreaterThan(oldest.at, now.addingTimeInterval(-24 * 3600), "the 40-day-old entry is gone")
     }
 }

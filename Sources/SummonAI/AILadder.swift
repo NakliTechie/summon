@@ -90,12 +90,16 @@ public final class AILadder: @unchecked Sendable {
         return nil
     }
 
-    public func complete(prompt: String) async throws -> ModelCompletion {
+    /// `logContent: false` keeps the prompt and the answer out of the usage log (only their
+    /// lengths go in), for calls built from what is on screen, such as screenshot naming.
+    public func complete(prompt: String, logContent: Bool = true) async throws -> ModelCompletion {
         guard let rung = await preferredRung() else {
             UsageLog.record("ai.complete.norung")
             throw ModelRungError.unavailable(.appleFM, "no AI rung available (the MLX rung needs consent and weights)")
         }
-        let span = UsageLog.span("ai.complete", ["rung": rung.id.rawValue, "prompt": prompt])
+        let span = UsageLog.span(
+            "ai.complete", ["rung": rung.id.rawValue, "prompt": logContent ? prompt : "(\(prompt.count) characters)"]
+        )
         do {
             // Apple FM shares the system's model service, so a busy Mac can leave a call
             // waiting for a minute or more (2026-11-02: 46 s with the spinner turning).
@@ -108,7 +112,7 @@ public final class AILadder: @unchecked Sendable {
                     )
                 ) { try await rung.complete(prompt: prompt) }
                 : try await rung.complete(prompt: prompt)
-            span.end(["answer": completion.text])
+            span.end(["answer": logContent ? completion.text : "(\(completion.text.count) characters)"])
             return completion
         } catch {
             span.fail(error)

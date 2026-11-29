@@ -9,11 +9,13 @@ ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 - **Screenshots name and tag themselves.** Each new screenshot is read on this Mac with Apple
   Vision (its text and image labels), the local AI proposes a short title, and Summon renames the
   file, keeping the capture time ("indigo flight confirmation 2026-11-29 at 18.40.12.png"), and
-  adds Finder tags that Spotlight and Summon search. A title keeps only words the screenshot
-  shows, so it never names something that is not there. On by default; Settings › General turns
-  it off, and the notice after each rename offers Undo. Every rename is logged in Summon's data
-  folder (`screenshot-renames.jsonl`). macOS asks once for access to the folder screenshots are
-  saved to.
+  adds Finder tags that Spotlight and Summon search. A name uses only words in the screenshot's
+  own text and never drops a "not" between them; Vision's image labels become tags, never names.
+  On by default; Settings › General turns it off, and the notice after each rename offers Undo.
+  Summon follows each screenshot by its file identity, waits until macOS has finished writing it,
+  and never overwrites another file or another app's tags. The last 30 days of renames (at most
+  300) are logged in Summon's data folder (`screenshot-renames.jsonl`); screenshot text never
+  goes into the usage log. macOS asks once for access to the folder screenshots are saved to.
 
 ## 0.9.5 — 2026-11-29
 
