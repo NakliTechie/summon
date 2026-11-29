@@ -12,14 +12,18 @@ extension SummonCLI {
         core: SummonCore, allowExa: Bool
     ) throws -> (provider: any AuthorizedWebSearchProvider, note: String?) {
         let service = SummonAIService(core: core)
-        if let remote = try service.chosenRemoteProvider() {
-            guard allowExa || service.webSearchConsentGranted(host: remote.host) else {
+        // Consent first, from settings and a prompt-free Keychain lookup; the key itself is read
+        // only once the query may go to Exa (Codex review of 8e2ac48).
+        if let host = service.chosenProviderConsentHost() {
+            guard allowExa || service.webSearchConsentGranted(host: host) else {
                 throw CoreError.store(
                     "Exa is the web search provider in Settings and has no permission yet; "
                         + "add --allow-exa to send this one query to Exa, or allow Exa in the launcher"
                 )
             }
-            return (remote, "query sent to Exa (\(remote.host)), chosen in Settings")
+            if let remote = try service.chosenRemoteProvider() {
+                return (remote, "query sent to Exa (\(remote.host)), chosen in Settings")
+            }
         }
         return try awaitOrRun { await webBackend(core: core).verifiedProvider(webConfig: core.webConfig) }
     }

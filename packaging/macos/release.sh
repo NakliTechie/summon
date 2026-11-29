@@ -42,9 +42,11 @@ finish() {
 	[ -f "$RECORD" ] || { echo "release: no $RECORD; run make release first" >&2; exit 1; }
 	# shellcheck source=/dev/null
 	. "$RECORD"
-	for field in SUBMITTED_VERSION SUBMITTED_CDHASH SUBMISSION_ID; do
+	for field in SUBMITTED_VERSION SUBMITTED_CDHASH SUBMITTED_IDENTITY SUBMISSION_ID; do
 		[ -n "${!field:-}" ] || { echo "release: $RECORD has no $field; run make release again" >&2; exit 1; }
 	done
+	[ "$IDENTITY" = "$SUBMITTED_IDENTITY" ] || {
+		echo "release: the app was signed as '$SUBMITTED_IDENTITY', not '$IDENTITY'; run make release again" >&2; exit 1; }
 	[ "$VERSION" = "$SUBMITTED_VERSION" ] || {
 		echo "release: VERSION is $VERSION but $SUBMITTED_VERSION was submitted; run make release again" >&2; exit 1; }
 	CURRENT="$(cdhash)" || exit 1
