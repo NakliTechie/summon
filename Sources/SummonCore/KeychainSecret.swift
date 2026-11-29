@@ -23,16 +23,20 @@ public struct KeychainSecret: Sendable {
         ]
     }
 
-    /// The stored value, or nil when none is stored or Keychain refuses the read.
-    public func read() -> String? {
+    /// The stored value, or nil when none is stored. Any other Keychain answer (locked, access
+    /// denied, unreadable data) throws, so a caller never mistakes a failed read for "no key".
+    public func read() throws -> String? {
         var lookup = query
         lookup[kSecReturnData as String] = true
         lookup[kSecMatchLimit as String] = kSecMatchLimitOne
         var item: CFTypeRef?
-        guard SecItemCopyMatching(lookup as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data, let value = String(data: data, encoding: .utf8),
-              !value.isEmpty else { return nil }
-        return value
+        let status = SecItemCopyMatching(lookup as CFDictionary, &item)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess else { throw CoreError.store("Keychain read failed (\(status))") }
+        guard let data = item as? Data, let value = String(data: data, encoding: .utf8) else {
+            throw CoreError.store("Keychain item \(account) is not readable text")
+        }
+        return value.isEmpty ? nil : value
     }
 
     /// Stores `value`, replacing any earlier one; an empty value deletes the secret.
@@ -44,7 +48,6 @@ public struct KeychainSecret: Sendable {
         if status == errSecItemNotFound {
             var item = query
             item[kSecValueData as String] = data
-            item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             let added = SecItemAdd(item as CFDictionary, nil)
             guard added == errSecSuccess else { throw CoreError.store("Keychain save failed (\(added))") }
         } else if status != errSecSuccess {

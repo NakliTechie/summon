@@ -219,7 +219,7 @@ final class LauncherAIIntegrationTests: XCTestCase {
         let handler: @Sendable (String) async throws -> LauncherAIResponse = { _ in
             .answer(text: "x", rung: "L1", egressSummary: "")
         }
-        let search: @Sendable (String, Bool) async throws -> LauncherWebSearchResponse = { _, _ in
+        let search: @Sendable (String, String?) async throws -> LauncherWebSearchResponse = { _, _ in
             .noResults
         }
         func firstAction(sticky: Bool) -> String? {
@@ -236,7 +236,7 @@ final class LauncherAIIntegrationTests: XCTestCase {
         let handler: @Sendable (String) async throws -> LauncherAIResponse = { _ in
             .answer(text: "x", rung: "L1", egressSummary: "")
         }
-        let search: @Sendable (String, Bool) async throws -> LauncherWebSearchResponse = { _, _ in
+        let search: @Sendable (String, String?) async throws -> LauncherWebSearchResponse = { _, _ in
             .noResults
         }
         func firstAction(preference: Bool?, sticky: Bool) -> String? {
@@ -262,7 +262,7 @@ final class LauncherAIIntegrationTests: XCTestCase {
         let handler: @Sendable (String) async throws -> LauncherAIResponse = { _ in
             .answer(text: "x", rung: "L1", egressSummary: "")
         }
-        let search: @Sendable (String, Bool) async throws -> LauncherWebSearchResponse = { _, _ in
+        let search: @Sendable (String, String?) async throws -> LauncherWebSearchResponse = { _, _ in
             .noResults
         }
         // Stand-in for SystemReaders.mutatingIntents (SummonAI, not linked in UI tests).

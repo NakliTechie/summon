@@ -13,14 +13,14 @@ final class WebProviderChoiceTests: XCTestCase {
 
     func testLocalIsTheDefaultAndExaOnlyOnAnExplicitChoice() throws {
         let (core, service) = try service()
-        XCTAssertNil(service.chosenRemoteProvider())
+        XCTAssertNil(try service.chosenRemoteProvider())
         XCTAssertNil(service.chosenProviderConsentHost())
         _ = try core.dispatch(action: .settingsSet(key: WebSearchProviderChoice.settingsKey, value: .string("exa")), actor: .user)
-        let chosen = try XCTUnwrap(service.chosenRemoteProvider())
+        let chosen = try XCTUnwrap(try service.chosenRemoteProvider())
         XCTAssertTrue(WebSearchProviderChoice.isExaHost(chosen.host), chosen.host)
         XCTAssertEqual(service.chosenProviderConsentHost(), "mcp.exa.ai")
         _ = try core.dispatch(action: .settingsSet(key: WebSearchProviderChoice.settingsKey, value: .string("local")), actor: .user)
-        XCTAssertNil(service.chosenRemoteProvider())
+        XCTAssertNil(try service.chosenRemoteProvider())
     }
 
     func testAYesForTheLocalProviderNeverSendsAQueryToExa() async throws {
@@ -46,5 +46,22 @@ final class WebProviderChoiceTests: XCTestCase {
         try service.grantWebSearchConsentAlways(host: "api.exa.ai")
         XCTAssertTrue(service.webSearchConsentGranted(host: "mcp.exa.ai"), "both Exa hosts share one consent")
         XCTAssertFalse(service.webSearchConsentGranted())
+    }
+
+    /// Codex review of 4d56a29: Exa's consent covers Exa only, so a failed Exa search stops
+    /// with Exa's error and never moves on to the Wikipedia floor.
+    func testAFailedExaSearchDoesNotFallBackToTheLocalFloor() async throws {
+        let (_, service) = try service()
+        try service.grantWebSearchConsentAlways(host: "mcp.exa.ai")
+        service.fallbackProvider = FakeAuthorizedWebSearchProvider(
+            host: "en.wikipedia.org", hits: [WebHit(title: "Floor", url: "https://en.wikipedia.org/wiki/F", snippet: "s")]
+        )
+        let exa = FakeAuthorizedWebSearchProvider(host: "mcp.exa.ai", hits: [], failure: .network("Exa: HTTP 429"))
+        do {
+            let outcome = try await service.searchAndAnswer(query: "capital of australia", provider: exa)
+            XCTFail("expected Exa's error, got \(outcome)")
+        } catch {
+            XCTAssertEqual(error as? WebSearchError, .network("Exa: HTTP 429"))
+        }
     }
 }

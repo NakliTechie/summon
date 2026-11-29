@@ -24,8 +24,11 @@ public enum LauncherWebSearchResponse: Sendable, Equatable {
 /// target is removed, while the shipping app attaches the real ladder.
 public struct LauncherAIIntegration: Sendable {
     private let handler: @Sendable (String) async throws -> LauncherAIResponse
-    private let searchHandler: (@Sendable (String, Bool) async throws -> LauncherWebSearchResponse)?
-    private let consentGranter: (@Sendable (Bool) -> Void)?
+    /// Runs a web search. The second argument is the host the user just approved once in the
+    /// consent prompt, or nil; the approval counts only if that host still answers the search.
+    private let searchHandler: (@Sendable (String, String?) async throws -> LauncherWebSearchResponse)?
+    /// Records "Always Allow" for the host the consent prompt showed.
+    private let consentGranter: (@Sendable (Bool, String) -> Void)?
     private let consentIsSticky: (@Sendable () -> Bool)?
     /// The user's explicit default-action preference: true = search-first,
     /// false = local-first, nil = auto (defer to sticky consent).
@@ -38,8 +41,8 @@ public struct LauncherAIIntegration: Sendable {
 
     public init(
         handler: @escaping @Sendable (String) async throws -> LauncherAIResponse,
-        searchHandler: (@Sendable (String, Bool) async throws -> LauncherWebSearchResponse)? = nil,
-        consentGranter: (@Sendable (Bool) -> Void)? = nil,
+        searchHandler: (@Sendable (String, String?) async throws -> LauncherWebSearchResponse)? = nil,
+        consentGranter: (@Sendable (Bool, String) -> Void)? = nil,
         consentIsSticky: (@Sendable () -> Bool)? = nil,
         searchDefaultIsPrimary: (@Sendable () -> Bool?)? = nil,
         isActionQuery: (@Sendable (String) -> Bool)? = nil,
@@ -88,12 +91,12 @@ public struct LauncherAIIntegration: Sendable {
         return ordered.compactMap { $0 }
     }
 
-    public func search(prompt: String, allowOnce: Bool) async throws -> LauncherWebSearchResponse {
+    public func search(prompt: String, approvedHost: String? = nil) async throws -> LauncherWebSearchResponse {
         guard let searchHandler else { return .unavailable }
-        return try await searchHandler(prompt, allowOnce)
+        return try await searchHandler(prompt, approvedHost)
     }
 
-    public func grantSearchConsent(always: Bool) { consentGranter?(always) }
+    public func grantSearchConsent(always: Bool, host: String) { consentGranter?(always, host) }
 
     /// The "Search the web & answer" offer, shown only when search is wired.
     public func searchOffer(for rawQuery: String) -> SearchResult? {

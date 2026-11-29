@@ -484,13 +484,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     return .performed(text: text)
                 }
             },
-            searchHandler: { [weak service, weak self] prompt, allowOnce in
+            searchHandler: { [weak service, weak self] prompt, approvedHost in
                 guard let service, let core = service.core else { return .unavailable }
                 // SearXNG when configured, or recorded AND verifiably running on that
                 // port right now; else the keyless Wikipedia floor (with a note).
                 let verified: (provider: any AuthorizedWebSearchProvider, note: String?)
                 let providerSpan = UsageLog.span("web.provider")
-                let remote = service.chosenRemoteProvider()
+                let remote = try service.chosenRemoteProvider()
                 if let remote {
                     // Exa, chosen in Settings: never the local backend, never a SearXNG restart.
                     verified = (remote, nil)
@@ -501,8 +501,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
                 providerSpan.end(["host": verified.provider.host, "note": verified.note ?? ""])
                 let provider = verified.provider
+                let shownHost = provider.host.isEmpty ? "en.wikipedia.org" : provider.host
+                // A one-time yes counts only for the host the prompt showed; if the provider changed
+                // while the prompt was open, ask again for the new one (Codex review of 4d56a29).
+                let allowOnce = approvedHost?.lowercased() == shownHost.lowercased()
                 guard allowOnce || service.webSearchConsentGranted(host: provider.host) else {
-                    return .needsConsent(host: provider.host.isEmpty ? "en.wikipedia.org" : provider.host)
+                    return .needsConsent(host: shownHost)
                 }
                 if !core.webConfig.enabled {
                     core.webConfig.enabled = true
@@ -551,8 +555,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             },
             // Consent belongs to the chosen provider: a yes for the local one never covers Exa.
-            consentGranter: { [weak service] always in
-                if always { try? service?.grantWebSearchConsentAlways(host: service?.chosenProviderConsentHost()) }
+            consentGranter: { [weak service] always, host in
+                if always { try? service?.grantWebSearchConsentAlways(host: host) }
             },
             consentIsSticky: { [weak service] in
                 service?.webSearchConsentGranted(host: service?.chosenProviderConsentHost()) ?? false

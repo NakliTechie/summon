@@ -71,12 +71,13 @@ final class WebProviderSettingsView: NSStackView {
         keyField.isEnabled = exa
         keyButton.isEnabled = exa
         keyField.stringValue = ""
-        if !exa {
-            status.stringValue = ""
-        } else if keychain.read() != nil {
-            status.stringValue = "Exa API key saved in Keychain. Save an empty field to remove it."
-        } else {
-            status.stringValue = "No key: Exa's free rate limit applies."
+        guard exa else { status.stringValue = ""; return }
+        do {
+            status.stringValue = try keychain.read() != nil
+                ? "Exa API key saved in Keychain. Save an empty field to remove it."
+                : "No key: Exa's free rate limit applies."
+        } catch {
+            status.stringValue = "Summon could not read the Exa key from Keychain: \(error.localizedDescription)"
         }
     }
 

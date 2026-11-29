@@ -3,7 +3,7 @@
 Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
 ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
-## Unreleased (0.9.6)
+## 0.9.5 — 2026-11-29
 
 ### Added
 - **Exa as an opt-in web search provider.** Settings › Search › Web search provider offers
@@ -12,19 +12,24 @@ ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
   answers have more to work from; its privacy policy says it uses queries to train its models,
   and Settings and the consent prompt say so. Exa asks its own permission: an earlier "Always
   Allow" for the local provider never covers it. Exa works with no key at a free rate limit; an
-  optional Exa API key, kept only in Keychain, raises the limit. `summon web search` and
-  `summon web answer` follow the same choice and say when a query goes to Exa.
-
-## 0.9.5 — 2026-11-29
+  optional Exa API key, kept only in Keychain, raises the limit. When Exa fails, the answer
+  stops with Exa's error; the query never moves on to Wikipedia, which has its own permission.
+  `summon web search` and `summon web answer` follow the same choice, say when a query goes to
+  Exa, and need Exa's permission or `--allow-exa` for one query.
+- Web requests (SearXNG, Wikipedia, Exa) follow a redirect only to the host the journal
+  authorized, and refuse a response from any other host.
 
 ### Changed
 - **Signed and notarized.** Summon is signed with a Developer ID (Chirag Patnaik, team
-  ZLDMS5J4CF) under the hardened runtime and notarized by Apple, so macOS opens it with no
-  warning, and the Homebrew cask no longer clears the download quarantine. Accessibility and
-  microphone grants now carry over to later upgrades. The move from 0.9.4 changes the signature
-  once, so re-add Summon under Accessibility after this one upgrade.
+  ZLDMS5J4CF) under the hardened runtime and notarized by Apple, so macOS trusts the developer
+  and asks only its usual once-only question before the first launch; the Homebrew cask no longer
+  clears the download quarantine. Accessibility and microphone grants now carry over to later
+  upgrades. The move from 0.9.4 changes the signature once, so re-add Summon under Accessibility
+  after this one upgrade.
 - The app declares only the two hardened-runtime entitlements it uses: the microphone (voice
-  input) and Apple Events (window focus, volume and Empty Trash run `osascript`).
+  input) and Apple Events (window focus, Get Info, dark mode and Empty Trash run `osascript`).
+  The microphone and Apple Events permission texts now describe toggle mode and the 60-second
+  limit, and name those actions.
 
 ## 0.9.4 — 2026-11-15
 

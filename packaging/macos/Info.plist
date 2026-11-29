@@ -19,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Summon asks macOS to focus a window, set the volume or empty the Trash when you accept one of those actions.</string>
+	<string>Summon asks Finder and System Events to bring a window forward, show Get Info, switch dark mode or empty the Trash, only when you run one of those actions.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Summon listens only while you hold the voice shortcut, and turns what you say into text in the launcher on this Mac.</string>
+	<string>Summon listens only while voice input is on: while you hold the voice shortcut, or until you press it again, for at most 60 seconds. What you say becomes text in the launcher on this Mac.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Summon turns your speech into launcher text with Apple's on-device speech recognition. Audio stays on this Mac.</string>
 	<key>CFBundleShortVersionString</key>

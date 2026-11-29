@@ -528,7 +528,7 @@ struct SummonCLI {
             var enrich = false
             var qParts: [String] = []
             for a in args.dropFirst() {
-                if a == "--enrich" { enrich = true } else { qParts.append(a) }
+                if a == "--enrich" { enrich = true } else if a != "--allow-exa" { qParts.append(a) }
             }
             let q = qParts.joined(separator: " ")
             guard !q.isEmpty else { fputs("usage: summon web search <query> [--enrich]\n", stderr); exit(2) }
@@ -538,7 +538,7 @@ struct SummonCLI {
             // Same provider resolution as `web answer` and the launcher (harden F-3):
             // the configured URL, else the recorded app-owned backend — only while it
             // is verifiably running on that port — else the floor.
-            let verified = try webProvider(core: core)
+            let verified = try webProvider(core: core, allowExa: args.contains("--allow-exa"))
             if let note = verified.note { fputs("note: \(note)\n", stderr) }
             let provider = verified.provider
             let providerHost = provider.host.lowercased()
@@ -578,13 +578,14 @@ struct SummonCLI {
             }
         case "answer":
             try requireUserOperation(.webSearch)
-            let q = args.dropFirst().joined(separator: " ")
-            guard !q.isEmpty else { fputs("usage: summon web answer <query>\n", stderr); exit(2) }
+            let allowExa = args.contains("--allow-exa")
+            let q = args.dropFirst().filter { $0 != "--allow-exa" }.joined(separator: " ")
+            guard !q.isEmpty else { fputs("usage: summon web answer <query> [--allow-exa]\n", stderr); exit(2) }
             guard core.webConfig.enabled else {
                 fputs("error: web search off — run: summon web enable\n", stderr); exit(1)
             }
             let service = SummonAIService.production(core: core)
-            let verified = try webProvider(core: core)
+            let verified = try webProvider(core: core, allowExa: allowExa)
             if let note = verified.note { print("note: \(note)") }
             let outcome = try awaitOrRun {
                 try await service.searchAndAnswer(

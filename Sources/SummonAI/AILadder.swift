@@ -496,9 +496,17 @@ public final class SummonAIService: @unchecked Sendable {
 
     /// The provider the user chose in Settings: Exa only on an explicit opt-in, else nil
     /// (the caller resolves the local SearXNG or the Wikipedia floor).
-    public func chosenRemoteProvider() -> (any AuthorizedWebSearchProvider)? {
+    /// Throws when Exa is chosen and its saved key cannot be read, rather than quietly
+    /// switching to keyless Exa (Codex review of 4d56a29).
+    public func chosenRemoteProvider() throws -> (any AuthorizedWebSearchProvider)? {
         guard chosenProviderConsentHost() != nil else { return nil }
-        return ExaSearchClient(apiKey: KeychainSecret.exaAPIKey.read())
+        let key: String?
+        do {
+            key = try KeychainSecret.exaAPIKey.read()
+        } catch {
+            throw WebSearchError.network("Exa: Summon could not read the Exa API key from Keychain (\(error.localizedDescription))")
+        }
+        return ExaSearchClient(apiKey: key)
     }
 
     /// The host whose consent applies to the chosen provider, from settings alone (no
@@ -549,6 +557,9 @@ public final class SummonAIService: @unchecked Sendable {
             // web search — fall back to the keyless floor, and say so: the caller
             // must be able to tell a fallback answer from the configured provider's.
             guard host != fallbackProvider.host.lowercased() else { throw primaryError }
+            // Exa's consent covers Exa only: when it fails, stop with its error rather than send the
+            // query to the local floor, which has its own consent (Codex review of 4d56a29).
+            guard !WebSearchProviderChoice.isExaHost(host) else { throw primaryError }
             let fallbackSpan = UsageLog.span("web.search.fallback", ["host": fallbackProvider.host])
             do {
                 hits = try await fallbackSearch(query: searchQuery, actor: actor)

@@ -103,4 +103,55 @@ final class ExaSearchClientTests: XCTestCase {
         XCTAssertTrue(long.contains(String(repeating: "a", count: 1_000)))
         XCTAssertFalse(long.contains(String(repeating: "a", count: 1_001)))
     }
+
+    /// Codex review of 4d56a29: a stream may carry other messages before the reply.
+    func testOnlyTheReplyEventIsRead() throws {
+        let note = #"{"jsonrpc":"2.0","method":"notifications/progress","params":{"progress":1}}"#
+        let other = #"{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"Title: Wrong\nURL: https://x.test"}]}}"#
+        let reply = try XCTUnwrap(String(bytes: JSONSerialization.data(withJSONObject: [
+            "jsonrpc": "2.0", "id": 1, "result": ["content": [["type": "text", "text": Self.block2]]],
+        ]), encoding: .utf8))
+        let stream = "event: message\ndata: \(note)\n\nevent: message\ndata: \(other)\n\nevent: message\ndata: \(reply)\n\n"
+        let hits = try ExaSearchClient.parseKeyless(Data(stream.utf8), limit: 5)
+        XCTAssertEqual(hits.map(\.title), ["Former Prime Ministers | Prime Minister of India"])
+    }
+
+    /// A `---` rule inside page text is not a result boundary.
+    func testARuleInsidePageTextStaysInTheSnippet() {
+        let text = Self.block1 + "\n\n---\n\nMore of the same page.\n\n---\n\n" + Self.block2
+        let blocks = ExaSearchClient.resultBlocks(in: text)
+        XCTAssertEqual(blocks.count, 2)
+        let first = ExaSearchClient.hit(fromBlock: blocks[0])
+        XCTAssertTrue(first?.snippet.contains("More of the same page.") == true, first?.snippet ?? "")
+    }
+
+    /// Codex review of 4d56a29: a redirect to a host the journal did not record is refused.
+    func testARedirectToAnotherHostIsRefused() throws {
+        let core = try SummonCore.inMemory(appSearchPaths: [])
+        let result = try core.dispatch(
+            action: .egressRequested(purpose: EgressPurpose.userWeb.rawValue, host: "mcp.exa.ai"), actor: .user
+        )
+        let entry = try XCTUnwrap(core.journal.entry(id: result.envelopeID))
+        let audit = FileManager.default.temporaryDirectory.appendingPathComponent("summon-exa-audit-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: audit) }
+        let authorization = try NetworkSovereignty.authorize(
+            url: try XCTUnwrap(URL(string: "https://mcp.exa.ai/mcp")), purpose: .userWeb, actor: .user,
+            journalEntry: entry, auditLogURL: audit
+        )
+        let guardian = AuthorizedRedirects(authorization)
+        let task = URLSession.shared.dataTask(with: try XCTUnwrap(URL(string: "https://mcp.exa.ai/mcp")))
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: try XCTUnwrap(URL(string: "https://mcp.exa.ai/mcp")), statusCode: 302, httpVersion: nil, headerFields: nil
+        ))
+        var followed: [URLRequest?] = []
+        for target in ["https://elsewhere.example/steal", "https://mcp.exa.ai/mcp/v2"] {
+            guardian.urlSession(
+                URLSession.shared, task: task, willPerformHTTPRedirection: response,
+                newRequest: URLRequest(url: try XCTUnwrap(URL(string: target)))
+            ) { followed.append($0) }
+        }
+        task.cancel()
+        XCTAssertNil(followed[0] as URLRequest?, "cross-host redirect refused")
+        XCTAssertEqual(followed[1]?.url?.host, "mcp.exa.ai", "same-host redirect followed")
+    }
 }

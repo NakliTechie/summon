@@ -9,7 +9,7 @@ BUILD_FLAGS :=
 # (on 2026-11-15 make verify added its CLI calls to ~/Library/Logs/Summon/usage.jsonl).
 export SUMMON_USAGE_LOG := 0
 
-.PHONY: build test verify release clean cli-e2e lint no-model-launcher extension-omission app cask-local distribution-local l1-probe battery walkthrough latency-soft latency-hard network-sovereignty version-consistency help
+.PHONY: build test verify release release-finish clean cli-e2e lint no-model-launcher extension-omission app cask-local distribution-local l1-probe battery walkthrough latency-soft latency-hard network-sovereignty version-consistency help
 
 help:
 	@echo "Targets: build test verify app cask-local l1-probe walkthrough release clean …"
@@ -166,7 +166,14 @@ cli-e2e: build
 	OUT=$$("$$BIN" web search hello 2>&1 || true); \
 	if printf '%s' "$$OUT" | grep -q 'requires a valid provider URL'; then echo "cli-e2e: web search ignores the recorded URL"; exit 1; fi; \
 	rm -f "$$HOME/.config/summon/searxng.url"; \
-	echo "cli-e2e: ok (settings + calc + clipboard pin + quicklink + web lifecycle under temp HOME)"
+	"$$BIN" settings set web.search.enabled true >/dev/null; \
+	"$$BIN" settings set web.search.provider exa >/dev/null; \
+	for SUB in search answer; do \
+		OUT=$$("$$BIN" web $$SUB hello 2>&1 || true); \
+		printf '%s' "$$OUT" | grep -q 'has no permission yet' || { echo "cli-e2e: web $$SUB went to Exa without its consent: $$OUT"; exit 1; }; \
+	done; \
+	"$$BIN" settings set web.search.provider local >/dev/null; \
+	echo "cli-e2e: ok (settings + calc + clipboard pin + quicklink + web lifecycle + Exa consent under temp HOME)"
 
 # Release zip: Developer ID signed (hardened runtime), notarized by Apple, ticket stapled,
 # then checked by Gatekeeper. Needs the signing identity in the login keychain and the
@@ -174,6 +181,9 @@ cli-e2e: build
 # Version is read from VERSION; `version-consistency` checks Swift/plist/cask mirrors.
 SUMMON_RELEASE_IDENTITY ?= Developer ID Application: Chirag Patnaik (ZLDMS5J4CF)
 SUMMON_NOTARY_PROFILE ?= apple-personal-notary
+SUMMON_NOTARY_WAIT ?= 30m
+# A submission Apple holds past SUMMON_NOTARY_WAIT stops the release with its id; once
+# `xcrun notarytool info <id>` says Accepted, `make release-finish` staples and zips the same app.
 release:
 	@set -euo pipefail; \
 	VERSION=$$(tr -d '[:space:]' < VERSION); \
@@ -181,8 +191,24 @@ release:
 	SUBMIT="dist/Summon-$${VERSION}-notarize.zip"; \
 	rm -f "$$SUBMIT" "dist/Summon-$${VERSION}.zip"; \
 	( cd dist && ditto -c -k --keepParent Summon.app "$$(basename "$$SUBMIT")" ); \
-	xcrun notarytool submit "$$SUBMIT" --keychain-profile "$(SUMMON_NOTARY_PROFILE)" --wait; \
+	if ! xcrun notarytool submit "$$SUBMIT" --keychain-profile "$(SUMMON_NOTARY_PROFILE)" \
+		--wait --timeout "$(SUMMON_NOTARY_WAIT)" | tee dist/notarize.log; then \
+		echo "release: notarization not accepted within $(SUMMON_NOTARY_WAIT); see dist/notarize.log" >&2; \
+		echo "release: when 'xcrun notarytool info <id> --keychain-profile $(SUMMON_NOTARY_PROFILE)' says Accepted, run make release-finish" >&2; \
+		exit 1; \
+	fi; \
+	if ! grep -q "status: Accepted" dist/notarize.log; then \
+		echo "release: Apple has not accepted the submission yet (dist/notarize.log); run make release-finish once it does" >&2; \
+		exit 1; \
+	fi; \
 	rm -f "$$SUBMIT"; \
+	$(MAKE) --no-print-directory release-finish
+
+# Staple the accepted ticket to dist/Summon.app, check it, and zip it for publishing.
+release-finish:
+	@set -euo pipefail; \
+	VERSION=$$(tr -d '[:space:]' < VERSION); \
+	rm -f "dist/Summon-$${VERSION}-notarize.zip" "dist/Summon-$${VERSION}.zip"; \
 	xcrun stapler staple dist/Summon.app; \
 	xcrun stapler validate dist/Summon.app; \
 	spctl --assess --type execute --verbose=2 dist/Summon.app; \

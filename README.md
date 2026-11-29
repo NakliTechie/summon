@@ -24,7 +24,7 @@ and answers questions with the AI built into your Mac.</b></p>
 
 Press **⌥Space** to open the launcher. Summon lives in the menu bar and keeps your clipboard history in the background. The first launch asks whether to start Summon at login, with Keep Ready at Login selected. There is no config file and no account to create.
 
-Answers and voice input need macOS 26 on a Mac with Apple Intelligence. On an older Mac the launcher, clipboard and search still work, and the launcher says that the AI is unavailable. Apple notarises every release from 0.9.5, so macOS opens Summon without a warning.
+Answers and voice input need macOS 26 on a Mac with Apple Intelligence. On an older Mac the launcher, clipboard and search still work, and the launcher says that the AI is unavailable. Apple notarises every release from 0.9.5, so macOS trusts the developer; it asks once, as for any downloaded app, before the first launch.
 
 Smart Paste and window arrangement need the Accessibility permission, and voice input needs the microphone. These grants carry over to later upgrades. An upgrade from 0.9.4 or earlier changes the app's signature once, so remove Summon under System Settings › Privacy & Security › Accessibility with **−** and add `/Applications/Summon.app` again with **+**.
 
@@ -42,7 +42,7 @@ Use [Raycast](https://raycast.com) if you want a large extension store and accep
 
 Type a question and Apple Foundation Models answers it on your Mac. Date questions such as "what day is 25 dec" or "how many days until 1 jan" get a calculator row worked out on your Mac, with no model and no web search. The calculator also handles sums and unit conversion.
 
-Hold ⌥Space to speak instead of typing. Apple's on-device speech recognition fills the search field as you talk, and nothing runs until you press Enter. Audio stays on your Mac, and the microphone is open only while you hold the key. Settings › General picks the language: English, Hindi, or any other language Apple's dictation offers. macOS fetches a language's speech files the first time you use it.
+Hold ⌥Space to speak instead of typing. Apple's on-device speech recognition fills the search field as you talk, and nothing runs until you press Enter. Audio stays on your Mac, and the microphone is open only while you hold the key (or, in toggle mode, until you press it again), for at most 60 seconds. Settings › General picks the language: English, Hindi, or any other language Apple's dictation offers. macOS fetches a language's speech files the first time you use it.
 
 ## Smart Paste
 
@@ -50,7 +50,7 @@ Copy a contact block or an email signature, click into a form, and press **⌥�
 
 ## Search the web and your files
 
-Nothing goes to the web until you allow the first search. By default Summon searches Wikipedia, which needs no key. For full web search, Set up full web search, under Settings › Search, installs a private SearXNG, a search engine that runs on your Mac in Apple's `container` runtime, with Docker as a fallback. SearXNG then forwards your query to the search engines it is set up to use. Each web answer names the page that states it, or says that no result states it.
+Nothing goes to the web until you allow the first search. By default Summon searches Wikipedia, which needs no key. For full web search, Set up full web search, under Settings › Search, installs a private SearXNG, a search engine that runs on your Mac in Apple's `container` runtime, with Docker as a fallback. SearXNG then forwards your query to the search engines it is set up to use. Each web answer names the page that states it, or says that no result states it. If you prefer reach over privacy, Settings › Search can send queries to Exa, a search company, instead; Exa asks its own permission, and its privacy policy says it trains its models on queries.
 
 Files come from Spotlight. An opt-in file-name index adds typo tolerance (`mian` finds `main.rs`) and matches words against the folders above a file. It reads names only, never file contents, and skips `.git`, caches, other apps' sandbox data and anything a repository's `.gitignore` excludes.
 

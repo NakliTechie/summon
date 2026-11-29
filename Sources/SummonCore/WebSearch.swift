@@ -157,12 +157,7 @@ public struct SearXNGClient: AuthorizedWebSearchProvider, Sendable {
             throw WebSearchError.network("web request lacks matching journaled egress authorization")
         }
 
-        let (data, response): (Data, URLResponse)
-        do {
-            (data, response) = try await session.data(from: url)
-        } catch {
-            throw WebSearchError.network(error.localizedDescription)
-        }
+        let (data, response) = try await WebRequest.send(URLRequest(url: url), session: session, authorization: authorization)
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw WebSearchError.network("HTTP \(http.statusCode)")
         }
@@ -245,12 +240,7 @@ public struct WikipediaSearchClient: AuthorizedWebSearchProvider, Sendable {
         var request = URLRequest(url: url)
         request.setValue("Summon (macOS launcher; on-device AI)", forHTTPHeaderField: "User-Agent")
 
-        let (data, response): (Data, URLResponse)
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch {
-            throw WebSearchError.network(error.localizedDescription)
-        }
+        let (data, response) = try await WebRequest.send(request, session: session, authorization: authorization)
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw WebSearchError.network("HTTP \(http.statusCode)")
         }
@@ -329,12 +319,7 @@ public struct ExaSearchClient: AuthorizedWebSearchProvider, Sendable {
         if let apiKey { request.setValue(apiKey, forHTTPHeaderField: "x-api-key") }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response): (Data, URLResponse)
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch {
-            throw WebSearchError.network(error.localizedDescription)
-        }
+        let (data, response) = try await WebRequest.send(request, session: session, authorization: authorization)
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw WebSearchError.network(Self.statusMessage(http.statusCode, keyed: apiKey != nil))
         }
@@ -356,17 +341,13 @@ public struct ExaSearchClient: AuthorizedWebSearchProvider, Sendable {
         }
     }
 
-    /// The hosted endpoint answers as server-sent events (`data: {json}` lines) or plain JSON.
-    /// The tool's text holds one block per result, split by `---` lines, each starting with
-    /// `Title:`, `URL:`, `Published:` and `Author:` lines.
+    /// The hosted endpoint answers as server-sent events or plain JSON. A stream may carry other
+    /// messages (notifications, progress) before the reply, so each event is parsed on its own
+    /// and the reply is the one with this request's JSON-RPC id (1). The tool's text holds one
+    /// block per result, each starting with `Title:`, `URL:`, `Published:` and `Author:` lines.
     static func parseKeyless(_ data: Data, limit: Int) throws -> [WebHit] {
         guard let raw = String(bytes: data, encoding: .utf8) else { throw WebSearchError.decode }
-        let dataLines = raw.split(separator: "\n").filter { $0.hasPrefix("data:") }
-        let payload = dataLines.isEmpty ? raw : dataLines.map { $0.dropFirst(5).trimmingCharacters(in: .whitespaces) }
-            .joined()
-        guard let object = try? JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [String: Any] else {
-            throw WebSearchError.decode
-        }
+        guard let object = replyObject(in: raw) else { throw WebSearchError.decode }
         if let error = object["error"] as? [String: Any] {
             throw WebSearchError.network("Exa: \((error["message"] as? String) ?? "request failed")")
         }
@@ -374,8 +355,51 @@ public struct ExaSearchClient: AuthorizedWebSearchProvider, Sendable {
               let content = result["content"] as? [[String: Any]] else { throw WebSearchError.decode }
         let text = content.compactMap { $0["text"] as? String }.joined(separator: "\n\n---\n\n")
         if result["isError"] as? Bool == true { throw WebSearchError.network("Exa: \(text.prefix(200))") }
-        let hits = text.components(separatedBy: "\n\n---\n\n").compactMap(Self.hit(fromBlock:))
+        let hits = resultBlocks(in: text).compactMap(Self.hit(fromBlock:))
         return Array(hits.prefix(limit))
+    }
+
+    /// The JSON-RPC reply to request 1: plain JSON, or the matching event of an SSE stream
+    /// (events end at a blank line; an event's `data:` lines join with newlines).
+    static func replyObject(in raw: String) -> [String: Any]? {
+        func object(_ text: String) -> [String: Any]? {
+            (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
+        }
+        func isReply(_ candidate: [String: Any]) -> Bool {
+            (candidate["result"] != nil || candidate["error"] != nil)
+                && ((candidate["id"] as? Int) == 1 || candidate["id"] == nil)
+        }
+        if let plain = object(raw), isReply(plain) { return plain }
+        let events = raw.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n\n")
+        for event in events {
+            let payload = event.split(separator: "\n", omittingEmptySubsequences: false)
+                .filter { $0.hasPrefix("data:") }
+                .map { line -> String in
+                    let value = line.dropFirst(5)
+                    return String(value.first == " " ? value.dropFirst() : value)
+                }
+                .joined(separator: "\n")
+            if !payload.isEmpty, let candidate = object(payload), isReply(candidate) { return candidate }
+        }
+        return nil
+    }
+
+    /// Splits the tool text into one block per result. A `---` line separates results only when a
+    /// `Title:` line follows it, because page text itself can hold `---` rules.
+    static func resultBlocks(in text: String) -> [String] {
+        var blocks: [[Substring]] = [[]]
+        var pendingRule = false
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed == "---" { pendingRule = true; continue }
+            if pendingRule {
+                if trimmed.isEmpty { continue }
+                if line.hasPrefix("Title: ") { blocks.append([]) } else { blocks[blocks.count - 1].append("---") }
+                pendingRule = false
+            }
+            blocks[blocks.count - 1].append(line)
+        }
+        return blocks.map { $0.joined(separator: "\n") }.filter { !$0.isEmpty }
     }
 
     static func hit(fromBlock block: String) -> WebHit? {
@@ -404,6 +428,47 @@ public struct ExaSearchClient: AuthorizedWebSearchProvider, Sendable {
             let title = (row["title"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? url
             return WebHit(title: title, url: url, snippet: (row["text"] as? String) ?? "")
         }
+    }
+}
+
+/// Sends one web request under its journaled authorization. Redirects are followed only to a
+/// URL the same authorization covers, and the final response URL is checked again, so a query
+/// never reaches a host the journal did not record (Codex review of 4d56a29).
+enum WebRequest {
+    static func send(
+        _ request: URLRequest, session: URLSession, authorization: EgressAuthorization?
+    ) async throws -> (Data, URLResponse) {
+        guard let authorization, let url = request.url,
+              authorization.permits(url: url, purpose: authorization.purpose) else {
+            throw WebSearchError.network("web request lacks matching journaled egress authorization")
+        }
+        let (data, response): (Data, URLResponse)
+        do {
+            (data, response) = try await session.data(for: request, delegate: AuthorizedRedirects(authorization))
+        } catch {
+            throw WebSearchError.network(error.localizedDescription)
+        }
+        if let final = response.url, !authorization.permits(url: final, purpose: authorization.purpose) {
+            throw WebSearchError.network("web response came from \(final.host ?? "an unknown host"), which was not authorized")
+        }
+        return (data, response)
+    }
+}
+
+/// Refuses a redirect the authorization does not cover; the task then ends with the 3xx response.
+final class AuthorizedRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    let authorization: EgressAuthorization
+
+    init(_ authorization: EgressAuthorization) { self.authorization = authorization }
+
+    func urlSession(
+        _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        guard let url = request.url, authorization.permits(url: url, purpose: authorization.purpose) else {
+            return completionHandler(nil)
+        }
+        completionHandler(request)
     }
 }
 

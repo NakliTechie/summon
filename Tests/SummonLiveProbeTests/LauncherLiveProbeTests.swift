@@ -63,7 +63,7 @@ final class LauncherLiveProbeTests: XCTestCase {
 
         // 2) Web-search + on-device synthesis path (allow-once, no modal).
         panel.runWebSearch(confirmation(action: "web.search", prompt: "who wrote the book 1984"),
-                           allowOnce: true)
+                           approvedHost: "en.wikipedia.org")
         pump(until: {
             !panel.aiAnswerView.isHidden && panel.aiAnswerView.answer.contains("Sources")
         }, timeout: 40)

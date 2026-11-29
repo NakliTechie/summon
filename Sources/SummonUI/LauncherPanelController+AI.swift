@@ -81,7 +81,7 @@ extension LauncherPanelController {
         let span = UsageLog.span("launcher.web.refine", ["prompt": prompt])
 
         let operation = Task.detached(priority: .userInitiated) {
-            try await ai.search(prompt: prompt, allowOnce: false)
+            try await ai.search(prompt: prompt)
         }
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -155,7 +155,9 @@ extension LauncherPanelController {
 
     /// Search the web and answer (harness-driven). First use asks consent; on a
     /// grounded result the read-only answer card shows the summary + its sources.
-    func runWebSearch(_ confirmation: LauncherConfirmation, allowOnce: Bool = false) {
+    /// `approvedHost` is the host the user just allowed in the consent prompt; the search uses
+    /// that approval only if the same host still answers (the provider can change meanwhile).
+    func runWebSearch(_ confirmation: LauncherConfirmation, approvedHost: String? = nil) {
         guard let aiIntegration else {
             footerError = "AI is unavailable in this build"
             applyLayout(animated: false)
@@ -164,10 +166,10 @@ extension LauncherPanelController {
         let prompt = confirmation.result.payload["prompt"]?.stringValue ?? confirmation.query
         footerError = "Searching the web…"
         startSpinner(.searching)
-        let span = UsageLog.span("launcher.web", ["prompt": prompt, "allowOnce": String(allowOnce)])
+        let span = UsageLog.span("launcher.web", ["prompt": prompt, "allowOnce": String(approvedHost != nil)])
 
         let operation = Task.detached(priority: .userInitiated) {
-            try await aiIntegration.search(prompt: prompt, allowOnce: allowOnce)
+            try await aiIntegration.search(prompt: prompt, approvedHost: approvedHost)
         }
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -190,7 +192,9 @@ extension LauncherPanelController {
             } catch {
                 span.fail(error)
                 self.stopSpinner()
-                self.footerError = L10n.t(.degradedAI)
+                // Exa's own errors (free limit used up, key refused) say what to do; show them as is.
+                let exaReason = (error as? LocalizedError)?.errorDescription.flatMap { $0.hasPrefix("Exa") ? $0 : nil }
+                self.footerError = exaReason ?? L10n.t(.degradedAI)
                 self.applyLayout(animated: true)
             }
         }
@@ -226,10 +230,10 @@ extension LauncherPanelController {
         alert.addButton(withTitle: "Don't Allow")
         switch withResignHideSuppressed({ alert.runModal() }) {
         case .alertFirstButtonReturn:
-            aiIntegration?.grantSearchConsent(always: true)
-            runWebSearch(confirmation, allowOnce: true)
+            aiIntegration?.grantSearchConsent(always: true, host: host)
+            runWebSearch(confirmation, approvedHost: host)
         case .alertSecondButtonReturn:
-            runWebSearch(confirmation, allowOnce: true)
+            runWebSearch(confirmation, approvedHost: host)
         default:
             footerError = "Web search declined"
             applyLayout(animated: true)

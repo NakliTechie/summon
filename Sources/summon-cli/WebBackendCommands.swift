@@ -6,10 +6,19 @@ import SummonCore
 /// beyond the preference flip. Both run through `WebSearchBackend`, so the CLI
 /// and the Preferences pane share one implementation and one vocabulary.
 extension SummonCLI {
-    /// The provider a CLI web query uses: Exa only when chosen in Settings (and it says so),
-    /// else the same local resolution as the launcher.
-    static func webProvider(core: SummonCore) throws -> (provider: any AuthorizedWebSearchProvider, note: String?) {
-        if let remote = SummonAIService(core: core).chosenRemoteProvider() {
+    /// The provider a CLI web query uses: Exa only when chosen in Settings, and only with Exa's own
+    /// "Always Allow" or `--allow-exa` for this one query; else the launcher's local resolution.
+    static func webProvider(
+        core: SummonCore, allowExa: Bool
+    ) throws -> (provider: any AuthorizedWebSearchProvider, note: String?) {
+        let service = SummonAIService(core: core)
+        if let remote = try service.chosenRemoteProvider() {
+            guard allowExa || service.webSearchConsentGranted(host: remote.host) else {
+                throw CoreError.store(
+                    "Exa is the web search provider in Settings and has no permission yet; "
+                        + "add --allow-exa to send this one query to Exa, or allow Exa in the launcher"
+                )
+            }
             return (remote, "query sent to Exa (\(remote.host)), chosen in Settings")
         }
         return try awaitOrRun { await webBackend(core: core).verifiedProvider(webConfig: core.webConfig) }
