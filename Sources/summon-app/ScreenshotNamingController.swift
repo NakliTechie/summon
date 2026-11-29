@@ -107,17 +107,30 @@ final class ScreenshotNamingController {
 }
 
 /// The file side of screenshot naming, off the main thread. A screenshot is followed by its
-/// file identity (device and inode), not its path: it is checked before the rename, before
-/// tagging and before Undo, so another file that takes the path is never touched.
+/// file identity (device and inode), not its path, and every change to it checks that identity
+/// inside a coordinated file access, so another file that takes the path is never touched.
+/// New captures wait in one queue that a single drain works through; turning naming off
+/// empties the queue and stops the item in progress at its next step (Codex reviews of badc748
+/// and fe39a1d).
 actor ScreenshotNamingWorker {
+    private struct Item {
+        let url: URL
+        let identity: ScreenshotNaming.FileIdentity
+        let created: Date
+    }
+
     private let core: SummonCore
     private let service: SummonAIService
     private var enabled: Bool
     private var baseline = Date()
     private var generation = 0
-    private var handled = Set<ScreenshotNaming.FileIdentity>()
+    private var queued: [Item] = []
+    private var seen = Set<ScreenshotNaming.FileIdentity>()
+    private var attempts: [ScreenshotNaming.FileIdentity: Int] = [:]
+    private var draining = false
     private var announcer: (@MainActor (ScreenshotNaming.Rename, String?) -> Void)?
     private static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "heic", "tiff"]
+    private static let maxAttempts = 3
 
     init(core: SummonCore, service: SummonAIService) {
         self.core = core
@@ -129,12 +142,16 @@ actor ScreenshotNamingWorker {
         self.announcer = announcer
     }
 
-    /// Turning naming off stops queued work at once; turning it on starts from now, so
-    /// screenshots taken while it was off are left alone.
+    /// Turning naming off empties the queue and stops the item in progress; turning it on starts
+    /// from now, so screenshots taken while it was off are left alone.
     func setEnabled(_ on: Bool) {
         if on, !enabled { baseline = Date() }
         enabled = on
         generation += 1
+        if !on {
+            for item in queued { seen.remove(item.identity) }
+            queued.removeAll()
+        }
     }
 
     /// Still on, by this session's switch and by the stored setting (a CLI change counts too).
@@ -143,23 +160,38 @@ actor ScreenshotNamingWorker {
             && ScreenshotNaming.isEnabled { try core.settings.get(ScreenshotNaming.settingsKey) }
     }
 
-    /// New screen captures in the folder, oldest first, each handled once.
-    func scan(folder: URL) async {
+    /// Queues the folder's new screen captures, oldest first, each once, and starts the drain.
+    func scan(folder: URL) {
         guard enabled else { return }
         let files = (try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles]
         )) ?? []
-        let fresh = files.compactMap { url -> (URL, ScreenshotNaming.FileIdentity, Date)? in
+        let fresh = files.compactMap { url -> Item? in
             guard Self.imageExtensions.contains(url.pathExtension.lowercased()),
                   let created = try? url.resourceValues(forKeys: [.creationDateKey]).creationDate,
                   created >= baseline, Self.isScreenCapture(url),
-                  let identity = ScreenshotNaming.FileIdentity.of(url), !handled.contains(identity) else { return nil }
-            return (url, identity, created)
+                  let identity = ScreenshotNaming.FileIdentity.of(url), !seen.contains(identity) else { return nil }
+            return Item(url: url, identity: identity, created: created)
         }
-        for (url, identity, _) in fresh.sorted(by: { $0.2 < $1.2 }) {
-            handled.insert(identity)
-            await process(url, identity: identity, started: generation)
+        for item in fresh.sorted(by: { $0.created < $1.created }) {
+            seen.insert(item.identity)
+            queued.append(item)
         }
+        guard !draining, !queued.isEmpty else { return }
+        draining = true
+        Task { await drain() }
+    }
+
+    private func drain() async {
+        while !queued.isEmpty {
+            let item = queued.removeFirst()
+            guard await !process(item, started: generation) else { continue }
+            // Not settled or not readable yet: a later scan may try again, a few times.
+            let count = (attempts[item.identity] ?? 0) + 1
+            attempts[item.identity] = count
+            if count < Self.maxAttempts { seen.remove(item.identity) }
+        }
+        draining = false
     }
 
     /// macOS marks its own captures with this extended attribute.
@@ -170,59 +202,65 @@ actor ScreenshotNamingWorker {
         }
     }
 
-    private func process(_ url: URL, identity: ScreenshotNaming.FileIdentity, started: Int) async {
+    /// Returns true when the item reached an end (named, tagged, left alone or skipped), false
+    /// when it may be retried.
+    private func process(_ item: Item, started: Int) async -> Bool {
+        let url = item.url, identity = item.identity
         let span = UsageLog.span("screenshot.process")
-        guard await Self.waitUntilSettled(url, identity: identity) else { return span.end(["outcome": "unsettled"]) }
+        guard stillWanted(started) else { span.end(["outcome": "off"]); return true }
+        guard let settled = await Self.settledSignature(url, identity: identity) else {
+            span.end(["outcome": "unsettled"]); return false
+        }
         var facts: ScreenshotNaming.Facts?
-        for attempt in 0..<3 where facts == nil {
+        for attempt in 0..<3 where facts == nil && stillWanted(started) {
             if attempt > 0 { try? await Task.sleep(for: .seconds(2)) }
             facts = try? await Task.detached(priority: .utility) { try ScreenshotReader.facts(at: url) }.value
         }
-        guard let facts else { return span.end(["outcome": "unreadable"]) }
+        guard stillWanted(started) else { span.end(["outcome": "off"]); return true }
+        guard let facts else { span.end(["outcome": "unreadable"]); return false }
         let plan = await service.planScreenshotName(facts: facts)
-        guard plan.title != nil || !plan.tags.isEmpty else { return span.end(["outcome": "nothing"]) }
-        guard stillWanted(started), ScreenshotNaming.FileIdentity.of(url) == identity else {
-            return span.end(["outcome": "skipped"])
+        guard plan.title != nil || !plan.tags.isEmpty else { span.end(["outcome": "nothing"]); return true }
+        // The name must describe what is in the file now: skip if it changed while it was read.
+        guard stillWanted(started), Self.signature(url, identity: identity) == settled else {
+            span.end(["outcome": "changed"]); return true
         }
         var target = url
         if let title = plan.title {
-            let created = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date()
+            let created = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? item.created
             let stamp = ScreenshotNaming.stamp(originalName: url.lastPathComponent, created: created)
             let name = ScreenshotNaming.fileName(title: title, stamp: stamp, pathExtension: url.pathExtension)
-            let candidate = Self.unique(folder: url.deletingLastPathComponent(), name: name)
-            do {
-                try FileManager.default.moveItem(at: url, to: candidate)
-                target = candidate
-            } catch {
-                UsageLog.record("screenshot.rename.failed", ["error": error.localizedDescription])
+            if let moved = Self.rename(url, identity: identity, to: Self.unique(folder: url.deletingLastPathComponent(), name: name)) {
+                target = moved
             }
         }
-        guard ScreenshotNaming.FileIdentity.of(target) == identity else { return span.end(["outcome": "moved"]) }
-        let added = stillWanted(started) ? Self.addTags(plan.tags, to: target) : []
+        let added = stillWanted(started) ? Self.addTags(plan.tags, to: target, identity: identity) : []
         let rename = ScreenshotNaming.Rename(from: url.path, to: target.path, tags: added, identity: identity, at: Date())
-        guard rename.from != rename.to || !added.isEmpty else { return span.end(["outcome": "unchanged"]) }
+        guard rename.from != rename.to || !added.isEmpty else { span.end(["outcome": "unchanged"]); return true }
         appendToLog(rename)
         span.end(["outcome": target == url ? "tagged" : "renamed", "tags": String(added.count)])
         if let announcer { await announcer(rename, target == url ? nil : plan.title) }
+        return true
     }
 
-    /// Waits until the file's size and change time hold still for a second (at most about 10 s),
-    /// so a capture macOS is still writing is never read or moved.
-    static func waitUntilSettled(_ url: URL, identity: ScreenshotNaming.FileIdentity) async -> Bool {
-        func signature() -> String? {
-            guard ScreenshotNaming.FileIdentity.of(url) == identity,
-                  let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
-                  let size = values.fileSize, size > 0 else { return nil }
-            return "\(size)-\(values.contentModificationDate?.timeIntervalSince1970 ?? 0)"
-        }
-        var last = signature()
+    /// The file's size and change time, while it is still the same file.
+    static func signature(_ url: URL, identity: ScreenshotNaming.FileIdentity) -> String? {
+        guard ScreenshotNaming.FileIdentity.of(url) == identity,
+              let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
+              let size = values.fileSize, size > 0 else { return nil }
+        return "\(size)-\(values.contentModificationDate?.timeIntervalSince1970 ?? 0)"
+    }
+
+    /// Waits until size and change time hold still for a second (at most about 10 s), so a
+    /// capture macOS is still writing is never read or moved; returns that signature.
+    static func settledSignature(_ url: URL, identity: ScreenshotNaming.FileIdentity) async -> String? {
+        var last = signature(url, identity: identity)
         for _ in 0..<10 {
             try? await Task.sleep(for: .seconds(1))
-            let now = signature()
-            if let now, now == last { return true }
+            let now = signature(url, identity: identity)
+            if let now, now == last { return now }
             last = now
         }
-        return false
+        return nil
     }
 
     /// The first free "<name>", "<name> 2", "<name> 3" … in the folder.
@@ -238,23 +276,47 @@ actor ScreenshotNamingWorker {
         return folder.appendingPathComponent("\(base) \(UUID().uuidString.prefix(6)).\(ext)")
     }
 
+    /// Moves the file only while it is still `identity`, checked inside the coordinated access,
+    /// and never onto an existing file (`RENAME_EXCL`). Returns the new URL, or nil.
+    static func rename(_ url: URL, identity: ScreenshotNaming.FileIdentity, to target: URL) -> URL? {
+        var moved: URL?
+        var coordinationError: NSError?
+        NSFileCoordinator(filePresenter: nil).coordinate(
+            writingItemAt: url, options: .forMoving, writingItemAt: target, options: .forReplacing, error: &coordinationError
+        ) { source, destination in
+            guard ScreenshotNaming.FileIdentity.of(source) == identity else { return }
+            let result = source.withUnsafeFileSystemRepresentation { from in
+                destination.withUnsafeFileSystemRepresentation { to -> Int32 in
+                    guard let from, let to else { return -1 }
+                    return renamex_np(from, to, UInt32(RENAME_EXCL))
+                }
+            }
+            if result == 0 {
+                moved = destination
+            } else {
+                UsageLog.record("screenshot.rename.failed", ["errno": String(errno)])
+            }
+        }
+        return moved
+    }
+
     /// Adds the tags the file does not have, under file coordination so another writer's tags
-    /// are kept. When the current tags cannot be read, nothing is written (Codex review of
-    /// badc748). Returns the tags added, so Undo removes only those.
-    static func addTags(_ tags: [String], to url: URL) -> [String] {
-        changeTags(on: url) { existing in existing + tags.filter { !existing.contains($0) } }
+    /// are kept, and only while the file is still `identity`. When the current tags cannot be
+    /// read, nothing is written. Returns the tags added, so Undo removes only those.
+    static func addTags(_ tags: [String], to url: URL, identity: ScreenshotNaming.FileIdentity) -> [String] {
+        guard !tags.isEmpty else { return [] }
+        return changeTags(on: url, identity: identity) { existing in existing + tags.filter { !existing.contains($0) } }
             .map { result in result.after.filter { !result.before.contains($0) } } ?? []
     }
 
-    static func removeTags(_ tags: [String], from url: URL) {
-        _ = changeTags(on: url) { existing in existing.filter { !tags.contains($0) } }
-    }
-
-    private static func changeTags(on url: URL, _ change: ([String]) -> [String]) -> (before: [String], after: [String])? {
+    private static func changeTags(
+        on url: URL, identity: ScreenshotNaming.FileIdentity, _ change: ([String]) -> [String]
+    ) -> (before: [String], after: [String])? {
         var outcome: (before: [String], after: [String])?
         var coordinationError: NSError?
         NSFileCoordinator(filePresenter: nil).coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { url in
-            guard let values = try? url.resourceValues(forKeys: [.tagNamesKey]) else { return }
+            guard ScreenshotNaming.FileIdentity.of(url) == identity,
+                  let values = try? url.resourceValues(forKeys: [.tagNamesKey]) else { return }
             let before = values.tagNames ?? []
             let after = change(before)
             guard after != before else { return outcome = (before, before) }
@@ -268,16 +330,18 @@ actor ScreenshotNamingWorker {
         return outcome
     }
 
-    /// Puts the old name back and removes the tags Summon added, only while the file at the
-    /// new path is still the one Summon renamed.
+    /// Puts the old name back and removes the tags Summon added, only while the file at the new
+    /// path is still the one Summon renamed; every step checks that inside its file access.
     func undo(_ rename: ScreenshotNaming.Rename) {
         let current = URL(fileURLWithPath: rename.to)
         guard ScreenshotNaming.FileIdentity.of(current) == rename.identity else {
             return UsageLog.record("screenshot.undo.skipped")
         }
-        if !rename.tags.isEmpty { Self.removeTags(rename.tags, from: current) }
-        if rename.from != rename.to, !FileManager.default.fileExists(atPath: rename.from) {
-            try? FileManager.default.moveItem(at: current, to: URL(fileURLWithPath: rename.from))
+        if !rename.tags.isEmpty {
+            _ = Self.changeTags(on: current, identity: rename.identity) { existing in existing.filter { !rename.tags.contains($0) } }
+        }
+        if rename.from != rename.to {
+            _ = Self.rename(current, identity: rename.identity, to: URL(fileURLWithPath: rename.from))
         }
         UsageLog.record("screenshot.undo")
     }

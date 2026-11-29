@@ -394,8 +394,12 @@ public final class PreferencesWindowController: NSWindowController, NSTextFieldD
 
     @objc private func changeScreenshotNaming() {
         let on = screenshotToggle.state == .on
-        // Tell the watcher first, so turning it off stops queued work even if saving fails.
-        NotificationCenter.default.post(name: ScreenshotNaming.settingChanged, object: nil, userInfo: ["enabled": on])
+        // Save first, then tell the watcher what is stored, so the two never disagree (Codex
+        // review of fe39a1d). A failed save leaves the stored value, and the watcher follows it.
+        defer {
+            let stored = ScreenshotNaming.isEnabled { try core.settings.get(ScreenshotNaming.settingsKey) }
+            NotificationCenter.default.post(name: ScreenshotNaming.settingChanged, object: nil, userInfo: ["enabled": stored])
+        }
         do {
             _ = try core.dispatch(action: .settingsSet(key: ScreenshotNaming.settingsKey, value: .bool(on)), actor: .user)
         } catch {

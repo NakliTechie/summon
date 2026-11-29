@@ -98,39 +98,75 @@ public enum ScreenshotNaming {
         "isn't", "wasn't", "didn't", "don't", "won't", "nahi", "nahin", "नहीं", "न", "मत",
     ]
 
-    /// The model's title, kept only when grounded in the screenshot's text: 2 to 6 words, every
-    /// one in that text (labels do not count), and no negation that sits between two of them on
-    /// the same line left out of the title; otherwise nil. A camelCase word of three or more
-    /// parts (an identifier such as "testLoginRejects") counts as its parts; a two-part brand
-    /// such as "IndiGo" or "iPhone" stays one word.
+    /// The model's title, kept only when the screenshot says it: 2 to 6 words that appear, in
+    /// order and next to each other, on one line of its text, or as two such runs in reading
+    /// order where one has at least two words ("indigo" + "flight confirmation"). A negation
+    /// inside or between the runs must be in the title too. So word order, roles and negation
+    /// survive ("Bob paid Alice" never becomes "Alice paid Bob"; Codex review of fe39a1d), and
+    /// Vision's labels never count. Otherwise nil.
     public static func groundedTitle(_ proposal: String?, facts: Facts) -> String? {
         guard let proposal else { return nil }
-        let words = orderedUnique(proposal.components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .filter { !$0.isEmpty }
-            .flatMap { raw -> [String] in
-                let parts = tokens(splittingCamelCase(raw))
-                return parts.count >= 3 ? parts : [raw.lowercased()]
-            })
-        guard (2...6).contains(words.count) else { return nil }
-        let vocabulary = Set(tokens(facts.text) + tokens(splittingCamelCase(facts.text)))
-        guard words.allSatisfy(vocabulary.contains), !dropsANegation(words, text: facts.text) else { return nil }
-        let title = words.joined(separator: " ")
-        return title.count <= 60 ? title : nil
+        let title = words(proposal)
+        guard (2...6).contains(title.count) else { return nil }
+        let lines = facts.text.components(separatedBy: .newlines).map(words).filter { !$0.isEmpty }
+        guard spansInOrder(title, lines: lines) else { return nil }
+        let joined = title.joined(separator: " ")
+        return joined.count <= 60 ? joined : nil
     }
 
-    /// True when, on one line of the text, a negation sits between two title words and the
-    /// title leaves it out ("payment not received" must not become "payment received").
-    static func dropsANegation(_ words: [String], text: String) -> Bool {
-        let titled = Set(words)
-        for line in text.components(separatedBy: .newlines) {
-            let lineWords = tokens(line) + tokens(splittingCamelCase(line))
-            let positions = lineWords.indices.filter { titled.contains(lineWords[$0]) }
-            guard let first = positions.first, let last = positions.last, first < last else { continue }
-            if lineWords[first...last].contains(where: { negations.contains($0) && !titled.contains($0) }) {
-                return true
+    /// Where `run` appears as consecutive words: (line, start) pairs in reading order.
+    static func occurrences(of run: [String], in lines: [[String]]) -> [(line: Int, start: Int)] {
+        var found: [(Int, Int)] = []
+        for (index, line) in lines.enumerated() where line.count >= run.count {
+            for start in 0...(line.count - run.count) where Array(line[start..<(start + run.count)]) == run {
+                found.append((index, start))
+            }
+        }
+        return found
+    }
+
+    /// The title is one run, or two runs in reading order (one of at least two words) with no
+    /// negation left out between them on the same line.
+    static func spansInOrder(_ title: [String], lines: [[String]]) -> Bool {
+        let whole = occurrences(of: title, in: lines)
+        if whole.contains(where: { !hidesANegation(title, line: lines[$0.line], from: $0.start, count: title.count) }) {
+            return true
+        }
+        for cut in 1..<title.count {
+            let head = Array(title[..<cut]), tail = Array(title[cut...])
+            guard head.count >= 2 || tail.count >= 2 else { continue }
+            for first in occurrences(of: head, in: lines) {
+                for second in occurrences(of: tail, in: lines)
+                where (second.line, second.start) > (first.line, first.start + head.count - 1) {
+                    if second.line == first.line {
+                        let gapStart = first.start + head.count
+                        let gap = lines[first.line][gapStart..<second.start]
+                        if gap.contains(where: { negations.contains($0) && !title.contains($0) }) { continue }
+                    }
+                    return true
+                }
             }
         }
         return false
+    }
+
+    static func hidesANegation(_ title: [String], line: [String], from start: Int, count: Int) -> Bool {
+        line[start..<(start + count)].contains { negations.contains($0) && !title.contains($0) }
+    }
+
+    /// Words as names use them: lowercased, any script, digits count, an apostrophe stays inside
+    /// a word; a camelCase word of three or more parts (an identifier such as
+    /// "testLoginRejects") becomes its parts, while a two-part brand such as "IndiGo" or
+    /// "iPhone" stays one word. Titles and screenshot text go through the same rule.
+    static func words(_ text: String) -> [String] {
+        let wordCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "'"))
+        return text.replacingOccurrences(of: "’", with: "'").components(separatedBy: wordCharacters.inverted)
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "'")) }
+            .filter { !$0.isEmpty }
+            .flatMap { raw -> [String] in
+                let parts = splittingCamelCase(raw).components(separatedBy: " ").filter { !$0.isEmpty }
+                return parts.count >= 3 ? parts.map { $0.lowercased() } : [raw.lowercased()]
+            }
     }
 
     /// The grounded model title (or none) and the tags from Vision's labels.
@@ -161,20 +197,6 @@ public enum ScreenshotNaming {
     /// may use the words of an identifier shown in code.
     static func splittingCamelCase(_ text: String) -> String {
         text.replacingOccurrences(of: #"(?<=[a-z0-9])(?=[A-Z])"#, with: " ", options: .regularExpression)
-    }
-
-    /// Lowercased words in any script; digits count as words; an apostrophe stays inside a word.
-    static func tokens(_ text: String) -> [String] {
-        let wordCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "'"))
-        return text.lowercased()
-            .components(separatedBy: wordCharacters.inverted)
-            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "'")) }
-            .filter { !$0.isEmpty }
-    }
-
-    static func orderedUnique(_ words: [String]) -> [String] {
-        var seen = Set<String>()
-        return words.filter { seen.insert($0).inserted }
     }
 
     /// A file's device and inode: the same file across a rename on one volume, and a different

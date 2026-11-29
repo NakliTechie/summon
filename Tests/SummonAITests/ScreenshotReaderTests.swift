@@ -79,11 +79,26 @@ final class ScreenshotReaderTests: XCTestCase {
         ]
         for lines in screens {
             let facts = try ScreenshotReader.facts(at: try renderedScreenshot(lines))
-            let plan = await service.planScreenshotName(facts: facts)
-            print("screenshot-live: \(lines.first ?? "") -> title=\(plan.title ?? "nil") tags=\(plan.tags)")
+            let raw: String
+            do {
+                raw = try await service.ladder.complete(prompt: ScreenshotNaming.prompt(for: facts), logContent: false).text
+            } catch {
+                raw = "error: \(error)"
+            }
+            let plan = ScreenshotNaming.plan(proposal: raw, facts: facts)
+            print("screenshot-live: \(lines.first ?? "") -> model=\(raw.prefix(80)) | title=\(plan.title ?? "nil") tags=\(plan.tags)")
             if let title = plan.title {
                 XCTAssertNotNil(ScreenshotNaming.groundedTitle(title, facts: facts), title)
             }
         }
+    }
+
+    /// Codex review of fe39a1d: a failed call built from screen content logs the error's type,
+    /// never its message, which can echo the prompt.
+    func testAFailedScreenshotCallLogsNoScreenText() {
+        struct Echo: Error, CustomStringConvertible { var description: String { "failed on: Zomato order 4521" } }
+        let fields = AILadder.redactedFailure(Echo())
+        XCTAssertFalse(fields.values.contains { $0.contains("Zomato") }, "\(fields)")
+        XCTAssertEqual(fields["outcome"], "failed")
     }
 }

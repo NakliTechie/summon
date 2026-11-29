@@ -115,9 +115,15 @@ public final class AILadder: @unchecked Sendable {
             span.end(["answer": logContent ? completion.text : "(\(completion.text.count) characters)"])
             return completion
         } catch {
-            span.fail(error)
+            if logContent { span.fail(error) } else { span.end(Self.redactedFailure(error)) }
             throw error
         }
+    }
+
+    /// A failure as the usage log may hold it for a call built from screen content: the error's
+    /// type only, never its message, which can echo the prompt (Codex review of fe39a1d).
+    static func redactedFailure(_ error: Error) -> [String: String] {
+        ["outcome": "failed", "errorType": String(describing: type(of: error))]
     }
 
     /// Best-effort, unguaranteed preload of the preferred rung's model (e.g. on

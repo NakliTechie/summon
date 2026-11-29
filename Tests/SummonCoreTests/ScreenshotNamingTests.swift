@@ -46,6 +46,18 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertEqual(ScreenshotNaming.groundedTitle("invoice 2291", facts: notice), "invoice 2291")
         let hindi = ScreenshotNaming.Facts(text: "भुगतान नहीं मिला", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("भुगतान मिला", facts: hindi))
+        let split = ScreenshotNaming.Facts(text: "Invoice payment not received", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("invoice payment received", facts: split), "a not between two runs")
+    }
+
+    /// Codex review of fe39a1d: the words must keep the screenshot's order, so roles survive.
+    func testATitleKeepsTheScreenshotsWordOrder() {
+        let paid = ScreenshotNaming.Facts(text: "Bob paid Alice ₹500", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Alice paid Bob", facts: paid))
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("Bob paid Alice", facts: paid), "bob paid alice")
+        let lines = ScreenshotNaming.Facts(text: "Flight confirmation\nIndiGo 6E 2134", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("IndiGo flight confirmation", facts: lines), "runs must keep reading order")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("flight confirmation indigo", facts: lines), "flight confirmation indigo")
     }
 
     func testLabelsTagButNeverName() {
@@ -56,8 +68,7 @@ final class ScreenshotNamingTests: XCTestCase {
 
     func testAnIdentifierInCodeGroundsItsWordsAndABrandStaysWhole() {
         let code = ScreenshotNaming.Facts(text: "func testLoginRejectsEmptyPassword() {", labels: [])
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("login rejects empty password test", facts: code),
-                       "login rejects empty password test")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("login rejects empty password test", facts: code), "reordered")
         XCTAssertEqual(ScreenshotNaming.groundedTitle("testLoginRejectsEmptyPassword", facts: code),
                        "test login rejects empty password")
         let flight = ScreenshotNaming.Facts(text: "IndiGo 6E 2134\nFlight confirmation", labels: [])
@@ -66,7 +77,8 @@ final class ScreenshotNamingTests: XCTestCase {
 
     func testWordsInOtherScriptsAreGroundedToo() {
         let hindi = ScreenshotNaming.Facts(text: "भारत की राजधानी नई दिल्ली", labels: [])
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("राजधानी दिल्ली", facts: hindi), "राजधानी दिल्ली")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("राजधानी नई दिल्ली", facts: hindi), "राजधानी नई दिल्ली")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("राजधानी दिल्ली", facts: hindi), "two one-word runs are not a title")
     }
 
     func testTheCaptureTimeStaysInTheName() {
