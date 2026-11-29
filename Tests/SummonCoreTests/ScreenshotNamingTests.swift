@@ -48,6 +48,12 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertNil(ScreenshotNaming.groundedTitle("भुगतान मिला", facts: hindi))
         let split = ScreenshotNaming.Facts(text: "Invoice payment not received", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("invoice payment received", facts: split), "a not between two runs")
+        // Codex review of e5de85f: a negation on another line, or a second negation, still counts.
+        let across = ScreenshotNaming.Facts(text: "Payment\nnot\nreceived today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("payment received today", facts: across))
+        let twice = ScreenshotNaming.Facts(text: "not paid not received", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("not paid received", facts: twice))
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("not paid not received", facts: twice), "not paid not received")
     }
 
     /// Codex review of fe39a1d: the words must keep the screenshot's order, so roles survive.

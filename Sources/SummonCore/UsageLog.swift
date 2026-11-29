@@ -93,6 +93,14 @@ public enum UsageLog {
             UsageLog.record(event + ".done", fields.merging(["ms": String(elapsedMs), "span": id]) { first, _ in first })
         }
 
+        /// A failure logged by error type only, for calls whose error text can echo screen
+        /// content (Codex review of e5de85f).
+        public func failWithoutDetail(_ error: Error, _ fields: [String: String] = [:]) {
+            UsageLog.record(event + ".failed", fields.merging([
+                "ms": String(elapsedMs), "errorType": String(describing: type(of: error)), "span": id,
+            ]) { first, _ in first })
+        }
+
         public func fail(_ error: Error, _ fields: [String: String] = [:]) {
             UsageLog.record(event + ".failed", fields.merging([
                 "ms": String(elapsedMs), "error": String(describing: error), "span": id,

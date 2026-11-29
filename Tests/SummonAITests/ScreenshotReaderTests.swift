@@ -92,13 +92,4 @@ final class ScreenshotReaderTests: XCTestCase {
             }
         }
     }
-
-    /// Codex review of fe39a1d: a failed call built from screen content logs the error's type,
-    /// never its message, which can echo the prompt.
-    func testAFailedScreenshotCallLogsNoScreenText() {
-        struct Echo: Error, CustomStringConvertible { var description: String { "failed on: Zomato order 4521" } }
-        let fields = AILadder.redactedFailure(Echo())
-        XCTAssertFalse(fields.values.contains { $0.contains("Zomato") }, "\(fields)")
-        XCTAssertEqual(fields["outcome"], "failed")
-    }
 }

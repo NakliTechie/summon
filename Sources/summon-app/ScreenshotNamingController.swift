@@ -145,7 +145,8 @@ actor ScreenshotNamingWorker {
     /// Turning naming off empties the queue and stops the item in progress; turning it on starts
     /// from now, so screenshots taken while it was off are left alone.
     func setEnabled(_ on: Bool) {
-        if on, !enabled { baseline = Date() }
+        guard on != enabled else { return } // same value: leave work in progress alone
+        if on { baseline = Date() }
         enabled = on
         generation += 1
         if !on {
@@ -186,12 +187,26 @@ actor ScreenshotNamingWorker {
         while !queued.isEmpty {
             let item = queued.removeFirst()
             guard await !process(item, started: generation) else { continue }
-            // Not settled or not readable yet: a later scan may try again, a few times.
+            // Not settled or not readable yet: try again in a few seconds, up to three times,
+            // without waiting for another folder event (Codex review of e5de85f).
             let count = (attempts[item.identity] ?? 0) + 1
             attempts[item.identity] = count
-            if count < Self.maxAttempts { seen.remove(item.identity) }
+            if count < Self.maxAttempts {
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(5))
+                    await self?.requeue(item)
+                }
+            }
         }
         draining = false
+    }
+
+    private func requeue(_ item: Item) {
+        guard enabled else { return }
+        queued.append(item)
+        guard !draining else { return }
+        draining = true
+        Task { await drain() }
     }
 
     /// macOS marks its own captures with this extended attribute.
@@ -229,11 +244,12 @@ actor ScreenshotNamingWorker {
             let created = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? item.created
             let stamp = ScreenshotNaming.stamp(originalName: url.lastPathComponent, created: created)
             let name = ScreenshotNaming.fileName(title: title, stamp: stamp, pathExtension: url.pathExtension)
-            if let moved = Self.rename(url, identity: identity, to: Self.unique(folder: url.deletingLastPathComponent(), name: name)) {
+            let destination = Self.unique(folder: url.deletingLastPathComponent(), name: name)
+            if let moved = Self.rename(url, identity: identity, signature: settled, to: destination) {
                 target = moved
             }
         }
-        let added = stillWanted(started) ? Self.addTags(plan.tags, to: target, identity: identity) : []
+        let added = stillWanted(started) ? Self.addTags(plan.tags, to: target, identity: identity, signature: settled) : []
         let rename = ScreenshotNaming.Rename(from: url.path, to: target.path, tags: added, identity: identity, at: Date())
         guard rename.from != rename.to || !added.isEmpty else { span.end(["outcome": "unchanged"]); return true }
         appendToLog(rename)
@@ -242,12 +258,14 @@ actor ScreenshotNamingWorker {
         return true
     }
 
-    /// The file's size and change time, while it is still the same file.
+    /// The file's size and change time, read fresh with `lstat` (URL resource values can be
+    /// cached), while it is still the same file (Codex review of e5de85f).
     static func signature(_ url: URL, identity: ScreenshotNaming.FileIdentity) -> String? {
-        guard ScreenshotNaming.FileIdentity.of(url) == identity,
-              let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]),
-              let size = values.fileSize, size > 0 else { return nil }
-        return "\(size)-\(values.contentModificationDate?.timeIntervalSince1970 ?? 0)"
+        var info = stat()
+        guard lstat(url.path, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG, info.st_size > 0,
+              ScreenshotNaming.FileIdentity(device: UInt64(info.st_dev), inode: UInt64(info.st_ino)) == identity
+        else { return nil }
+        return "\(info.st_size)-\(info.st_mtimespec.tv_sec).\(info.st_mtimespec.tv_nsec)"
     }
 
     /// Waits until size and change time hold still for a second (at most about 10 s), so a
@@ -276,15 +294,19 @@ actor ScreenshotNamingWorker {
         return folder.appendingPathComponent("\(base) \(UUID().uuidString.prefix(6)).\(ext)")
     }
 
-    /// Moves the file only while it is still `identity`, checked inside the coordinated access,
-    /// and never onto an existing file (`RENAME_EXCL`). Returns the new URL, or nil.
-    static func rename(_ url: URL, identity: ScreenshotNaming.FileIdentity, to target: URL) -> URL? {
+    /// Moves the file only while it is still `identity` and, when `signature` is given, still
+    /// holds the content that was read; both checked inside the coordinated access. Never moves
+    /// onto an existing file (`RENAME_EXCL`). Returns the new URL, or nil.
+    static func rename(
+        _ url: URL, identity: ScreenshotNaming.FileIdentity, signature expected: String? = nil, to target: URL
+    ) -> URL? {
         var moved: URL?
         var coordinationError: NSError?
         NSFileCoordinator(filePresenter: nil).coordinate(
             writingItemAt: url, options: .forMoving, writingItemAt: target, options: .forReplacing, error: &coordinationError
         ) { source, destination in
-            guard ScreenshotNaming.FileIdentity.of(source) == identity else { return }
+            guard ScreenshotNaming.FileIdentity.of(source) == identity,
+                  expected == nil || signature(source, identity: identity) == expected else { return }
             let result = source.withUnsafeFileSystemRepresentation { from in
                 destination.withUnsafeFileSystemRepresentation { to -> Int32 in
                     guard let from, let to else { return -1 }
@@ -303,19 +325,25 @@ actor ScreenshotNamingWorker {
     /// Adds the tags the file does not have, under file coordination so another writer's tags
     /// are kept, and only while the file is still `identity`. When the current tags cannot be
     /// read, nothing is written. Returns the tags added, so Undo removes only those.
-    static func addTags(_ tags: [String], to url: URL, identity: ScreenshotNaming.FileIdentity) -> [String] {
+    static func addTags(
+        _ tags: [String], to url: URL, identity: ScreenshotNaming.FileIdentity, signature: String? = nil
+    ) -> [String] {
         guard !tags.isEmpty else { return [] }
-        return changeTags(on: url, identity: identity) { existing in existing + tags.filter { !existing.contains($0) } }
+        return changeTags(on: url, identity: identity, signature: signature) { existing in
+            existing + tags.filter { !existing.contains($0) }
+        }
             .map { result in result.after.filter { !result.before.contains($0) } } ?? []
     }
 
     private static func changeTags(
-        on url: URL, identity: ScreenshotNaming.FileIdentity, _ change: ([String]) -> [String]
+        on url: URL, identity: ScreenshotNaming.FileIdentity, signature expected: String? = nil,
+        _ change: ([String]) -> [String]
     ) -> (before: [String], after: [String])? {
         var outcome: (before: [String], after: [String])?
         var coordinationError: NSError?
         NSFileCoordinator(filePresenter: nil).coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { url in
             guard ScreenshotNaming.FileIdentity.of(url) == identity,
+                  expected == nil || signature(url, identity: identity) == expected,
                   let values = try? url.resourceValues(forKeys: [.tagNamesKey]) else { return }
             let before = values.tagNames ?? []
             let after = change(before)

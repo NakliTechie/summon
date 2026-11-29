@@ -54,7 +54,7 @@ final class LauncherAIIntegrationTests: XCTestCase {
             requiresUserConfirmation: false
         ))
 
-        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        pump(until: { !panel.aiAnswerView.answer.isEmpty })
 
         XCTAssertFalse(panel.aiAnswerView.isHidden)
         XCTAssertEqual(panel.aiAnswerView.answer, "Paris is the capital of France.")
@@ -91,7 +91,7 @@ final class LauncherAIIntegrationTests: XCTestCase {
             requiresUserConfirmation: false
         ))
 
-        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        pump(until: { panel.footerError == L10n.t(.degradedAI) })
 
         XCTAssertEqual(panel.footerError, L10n.t(.degradedAI))
         XCTAssertFalse(panel.footerError?.contains("raw provider failure") == true)
@@ -288,6 +288,15 @@ final class LauncherAIIntegrationTests: XCTestCase {
     private func integrationReturningStaged() -> LauncherAIIntegration {
         LauncherAIIntegration { _ in
             .staged(proposalID: "proposal-1", rung: "L0", egressSummary: "")
+        }
+    }
+
+    /// Runs the main loop until `done` holds or 5 s pass. A fixed short wait failed under heavy
+    /// load (load average 20–60 on 2026-11-29) although the code was right.
+    private func pump(until done: () -> Bool, timeout: TimeInterval = 5) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !done(), Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
         }
     }
 }

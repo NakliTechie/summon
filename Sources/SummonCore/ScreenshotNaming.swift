@@ -100,10 +100,10 @@ public enum ScreenshotNaming {
 
     /// The model's title, kept only when the screenshot says it: 2 to 6 words that appear, in
     /// order and next to each other, on one line of its text, or as two such runs in reading
-    /// order where one has at least two words ("indigo" + "flight confirmation"). A negation
-    /// inside or between the runs must be in the title too. So word order, roles and negation
-    /// survive ("Bob paid Alice" never becomes "Alice paid Bob"; Codex review of fe39a1d), and
-    /// Vision's labels never count. Otherwise nil.
+    /// order where one has at least two words ("indigo" + "flight confirmation"). Any negation
+    /// in the text between the two runs, on any line, rejects the title. So word order, roles
+    /// and negation survive ("Bob paid Alice" never becomes "Alice paid Bob"; Codex reviews of
+    /// fe39a1d and e5de85f), and Vision's labels never count. Otherwise nil.
     public static func groundedTitle(_ proposal: String?, facts: Facts) -> String? {
         guard let proposal else { return nil }
         let title = words(proposal)
@@ -125,33 +125,27 @@ public enum ScreenshotNaming {
         return found
     }
 
-    /// The title is one run, or two runs in reading order (one of at least two words) with no
-    /// negation left out between them on the same line.
+    /// The title is one run (contiguous, so every word between is in the title), or two runs in
+    /// reading order, one of at least two words, with no negation anywhere in the text between them.
     static func spansInOrder(_ title: [String], lines: [[String]]) -> Bool {
-        let whole = occurrences(of: title, in: lines)
-        if whole.contains(where: { !hidesANegation(title, line: lines[$0.line], from: $0.start, count: title.count) }) {
-            return true
-        }
+        if !occurrences(of: title, in: lines).isEmpty { return true }
+        let flat = lines.flatMap { $0 }
+        var lineStart: [Int] = []
+        var offset = 0
+        for line in lines { lineStart.append(offset); offset += line.count }
         for cut in 1..<title.count {
             let head = Array(title[..<cut]), tail = Array(title[cut...])
             guard head.count >= 2 || tail.count >= 2 else { continue }
             for first in occurrences(of: head, in: lines) {
-                for second in occurrences(of: tail, in: lines)
-                where (second.line, second.start) > (first.line, first.start + head.count - 1) {
-                    if second.line == first.line {
-                        let gapStart = first.start + head.count
-                        let gap = lines[first.line][gapStart..<second.start]
-                        if gap.contains(where: { negations.contains($0) && !title.contains($0) }) { continue }
-                    }
-                    return true
+                let gapStart = lineStart[first.line] + first.start + head.count
+                for second in occurrences(of: tail, in: lines) {
+                    let gapEnd = lineStart[second.line] + second.start
+                    guard gapEnd >= gapStart else { continue }
+                    if !flat[gapStart..<gapEnd].contains(where: negations.contains) { return true }
                 }
             }
         }
         return false
-    }
-
-    static func hidesANegation(_ title: [String], line: [String], from start: Int, count: Int) -> Bool {
-        line[start..<(start + count)].contains { negations.contains($0) && !title.contains($0) }
     }
 
     /// Words as names use them: lowercased, any script, digits count, an apostrophe stays inside
