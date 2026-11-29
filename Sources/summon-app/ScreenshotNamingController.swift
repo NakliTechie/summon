@@ -192,17 +192,20 @@ actor ScreenshotNamingWorker {
             let count = (attempts[item.identity] ?? 0) + 1
             attempts[item.identity] = count
             if count < Self.maxAttempts {
+                let scheduled = generation
                 Task { [weak self] in
                     try? await Task.sleep(for: .seconds(5))
-                    await self?.requeue(item)
+                    await self?.requeue(item, scheduledIn: scheduled)
                 }
             }
         }
         draining = false
     }
 
-    private func requeue(_ item: Item) {
-        guard enabled else { return }
+    /// Brings a retry back only within the same on-period: a switch off and on again in between
+    /// starts a new baseline that this older capture is not part of (Codex review of beee335).
+    private func requeue(_ item: Item, scheduledIn scheduled: Int) {
+        guard enabled, generation == scheduled, item.created >= baseline else { return }
         queued.append(item)
         guard !draining else { return }
         draining = true
