@@ -47,6 +47,6 @@ Models/
 # --- Editors ---
 .idea/
 .vscode/
-# Promo output (regenerable; /windup-nt sweeps it)
+# Promo output (regenerable)
 /marketing
 /brag-output*

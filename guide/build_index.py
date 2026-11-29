@@ -39,7 +39,8 @@ CAPTIONS = {
     "quickfix": (
         "Quick Fix — rewrite in place",
         "Hand selected text to the on-device model; the rewrite is staged for review "
-        "before it replaces anything.",
+        "before it replaces anything. (Drawn in the design reference; not in the "
+        "shipped app yet.)",
     ),
     "launcher-degraded": (
         "Degraded, still working",
@@ -70,7 +71,7 @@ CAPTIONS = {
     "ext-permissions": (
         "Extension permissions",
         "Every extension capability is an explicit, reviewable grant — no ambient "
-        "access. (Extensions are a development surface, not shipped in v0.6.)",
+        "access. (Extensions are a development surface, not in the shipped app.)",
     ),
     "design-tokens": (
         "Design language",
@@ -93,9 +94,9 @@ CAPTIONS = {
     ),
     "search-preferences": (
         "Search preferences",
-        "Web search is on by default; you choose whether a question leads with a local "
-        "answer or a web search. A persisted choice always wins, and the first web "
-        "search still asks permission.",
+        "The web-search offer is in the launcher from the start, and nothing leaves "
+        "your Mac until you allow the first search. You choose whether a question "
+        "leads with a local answer or a web search, and a saved choice always wins.",
     ),
 }
 
@@ -111,7 +112,7 @@ SECTIONS = [
      ["staged-volume", "launcher-staged", "web-search", "ai-ladder", "quickfix",
       "launcher-degraded"]),
     ("search", "Search & preferences",
-     "Web search on by default; local-first or web-first for a question, your call.",
+     "Local answer first or web search first for a question: you choose.",
      ["search-preferences"]),
     ("clipboard", "Clipboard", "Local clipboard history, private by default.",
      ["clipboard"]),

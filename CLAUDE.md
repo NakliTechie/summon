@@ -26,4 +26,4 @@ Build: `xcodebuild` via `Makefile` wrappers — `make build`, `make test`, `make
 
 ## Current position
 
-Daily-driver shell on `main` (v0.6.x): compact ⌥Space launcher, ⌥⇧V clipboard history (text), agent socket default OFF. See [`NAKLITECHIE-PROJECT-STATE.md`](NAKLITECHIE-PROJECT-STATE.md). Apple Foundation Models is live on the designated M4 Pro gate host when hardware allows (`READY-l1-hardware.md`).
+Releases ship from `main`; [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md) give the current version and what it holds (⌥Space launcher, ⌥⇧C clipboard history, ⌥⌘V Smart Paste, voice, agent socket default OFF). From 0.9.5 releases are Developer ID signed and notarized. See [`NAKLITECHIE-PROJECT-STATE.md`](NAKLITECHIE-PROJECT-STATE.md). Apple Foundation Models runs on the designated gate host (`READY-l1-hardware.md`).

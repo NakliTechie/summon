@@ -1,1 +1,11 @@
-{ "extends": ["/Users/chiragpatnaik/Code/nakli-lint/.oxlintrc.json"] }
+{
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "rules": {
+    "complexity": ["error", { "max": 12 }],
+    "max-depth": ["error", 4],
+    "max-lines-per-function": ["warn", { "max": 80, "skipBlankLines": true, "skipComments": true }],
+    "no-unused-vars": "error",
+    "no-console": "off"
+  },
+  "ignorePatterns": ["dist/", "vendor/", "*.min.js", "node_modules/"]
+}

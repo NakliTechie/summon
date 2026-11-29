@@ -6,7 +6,7 @@
 
 | Field | Value |
 |---|---|
-| Machine | Chirag’s **M4 Pro** Mac (this development machine) |
+| Machine | The maintainer's Apple **M4 Pro** Mac |
 | OS | macOS 26.x (Apple Intelligence capable) |
 | Role | Real-rung L1 verification |
 | Designated | 2026-08-03 |
