@@ -2,6 +2,8 @@
 
 ## Status
 
+**2026-11-29** — 0.9.5 prepared: Developer ID signing and notarization (Apple accepted the first submission), Exa as an opt-in web search provider, public pages rebuilt (README, site, guide captions, no private references). Four Codex review rounds on the batch.
+
 **2026-11-02, later** — **0.9.0 released** (`c3aa2cd`, tag `v0.9.0`, GitHub release with `Summon-0.9.0.zip`, tap `19d001d`) and installed on the M4 Pro from the tap. Six Codex review rounds; the last four edge cases are queued for 0.9.1. The usage log ships off by default (opt-in defaults key `UsageLog`).
 
 **2026-11-02** — `make verify` passed (exit 0; lint 0 violations in 223 files; live-Spotlight 795 ms on the first sample under load 3.5, 236 ms on the settled retry). Today's build is installed over the 0.8.0 daily driver.
@@ -123,6 +125,8 @@ Working notes (pending list, workplan) are kept outside the repository.
 
 | When | Decision |
 |---|---|
+| 2026-11-29 | **Developer ID + notarization: done from 0.9.5** (replaces the 2026-10-30 "not yet"). `make release` signs with the Developer ID under the hardened runtime (entitlements: audio-input, apple-events), notarizes, staples and checks with Gatekeeper; `make release-finish` completes a submission Apple held past 30 minutes. The cask no longer clears the quarantine; grants carry over between signed versions. Apple accepted the first submission on 2026-11-29 (about 40 minutes). |
+| 2026-11-29 | **Privacy is the default; Exa is opt-in.** Web search stays on this Mac (SearXNG or the Wikipedia floor) unless the user picks Exa in Settings, and Exa needs its own consent per host. |
 | 2026-11-02 | **Log every use locally while dogfooding.** One JSON line per event in `~/Library/Logs/Summon/usage.jsonl` (no egress, so not telemetry; never clipboard contents or a secure field); `UsageLog.isEnabled` goes false for a public release. |
 | 2026-10-31 | **Smart Paste fills forms with Apple Foundation Models directly** (one dynamic schema per form, greedy sampling): 84/99 on the resume-to-form fixture against 36/99 for the deterministic floor, median 2.0 s per form. GLiNER2.5 and cua-s1-forms were not run; a separate decide step stays a later option. Apple FM made up 3 of the 99 values, so the wiring adds a check that every filled value appears in the copied text. |
 | 2026-10-30 | **Re-tier Summon from Tool to Product.** On-device knowledge capture lives **inside Summon**, overriding rev-006's separate-app default; a second job means Product-tier gates from here on. |

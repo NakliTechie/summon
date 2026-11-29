@@ -170,7 +170,8 @@ is the second exit.
 swap real on arrival, re-verify):
 
 - **Signing credentials** (Developer ID + notary keys): build ad-hoc-signed
-  until arrival; release chunk parks at `READY-signing.md` — *unblocked by:
+  until arrival (arrived 2026-11-29; releases from 0.9.5 are Developer ID signed
+  and notarized); release chunk parks at `READY-signing.md` — *unblocked by:
   App Store Connect API key + Developer ID cert in CI secrets.*
 - **Apple Foundation Models on CI**: runner may lack Apple Intelligence; L1
   tests run against a `FakeModelRung` behind the ladder seam; real-rung pass
