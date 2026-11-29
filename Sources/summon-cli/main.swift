@@ -589,7 +589,7 @@ struct SummonCLI {
             if let note = verified.note { print("note: \(note)") }
             let outcome = try awaitOrRun {
                 try await service.searchAndAnswer(
-                    query: q, provider: verified.provider, allowOnce: true, actor: cliActor
+                    query: q, provider: verified.provider, allowOnce: allowsOnce(verified.provider, allowExa), actor: cliActor
                 )
             }
             switch outcome {

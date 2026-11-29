@@ -6,22 +6,33 @@ import SummonCore
 /// beyond the preference flip. Both run through `WebSearchBackend`, so the CLI
 /// and the Preferences pane share one implementation and one vocabulary.
 extension SummonCLI {
+    /// A CLI query is explicit, so it counts as a one-time yes for the local providers; Exa gets one
+    /// only from `--allow-exa`, otherwise its own consent applies (Codex review of dcf7caa).
+    static func allowsOnce(_ provider: any AuthorizedWebSearchProvider, _ allowExa: Bool) -> Bool {
+        allowExa || !WebSearchProviderChoice.isExaHost(provider.host)
+    }
+
     /// The provider a CLI web query uses: Exa only when chosen in Settings, and only with Exa's own
     /// "Always Allow" or `--allow-exa` for this one query; else the launcher's local resolution.
     static func webProvider(
         core: SummonCore, allowExa: Bool
     ) throws -> (provider: any AuthorizedWebSearchProvider, note: String?) {
         let service = SummonAIService(core: core)
-        // Consent first, from settings and a prompt-free Keychain lookup; the key itself is read
-        // only once the query may go to Exa (Codex review of 8e2ac48).
-        if let host = service.chosenProviderConsentHost() {
+        func requireConsent(_ host: String) throws {
             guard allowExa || service.webSearchConsentGranted(host: host) else {
                 throw CoreError.store(
-                    "Exa is the web search provider in Settings and has no permission yet; "
+                    "Exa (\(host)) is the web search provider in Settings and has no permission yet; "
                         + "add --allow-exa to send this one query to Exa, or allow Exa in the launcher"
                 )
             }
+        }
+        // Consent first, from settings and a prompt-free Keychain lookup; the key itself is read
+        // only once the query may go to Exa (Codex review of 8e2ac48). The key can change between
+        // the two lookups, so the host the provider really uses is checked again (review of dcf7caa).
+        if let host = service.chosenProviderConsentHost() {
+            try requireConsent(host)
             if let remote = try service.chosenRemoteProvider() {
+                try requireConsent(remote.host)
                 return (remote, "query sent to Exa (\(remote.host)), chosen in Settings")
             }
         }
