@@ -64,7 +64,12 @@ final class AIAnswerViewTests: XCTestCase {
             query: "what's the route to france from Mumbai?",
             requiresUserConfirmation: false
         ))
-        RunLoop.main.run(until: Date().addingTimeInterval(1.0))
+        // Wait for the answer and its layout, not a fixed second: under heavy load (load average
+        // 20-35 on 2026-11-29) the card had not laid out after 1 s.
+        let deadline = Date().addingTimeInterval(8)
+        while panel.aiAnswerView.answer.isEmpty || panel.aiAnswerView.answerText.frame.width <= 300, Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
 
         let card = panel.aiAnswerView
         let text = card.answerText

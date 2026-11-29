@@ -209,7 +209,8 @@ final class LauncherAIIntegrationTests: XCTestCase {
         panel.confirmSelection() // waits for the search
         panel.searchField.stringValue = "how to get to italy from New York?"
         panel.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification))
-        RunLoop.main.run(until: Date().addingTimeInterval(0.8))
+        pump(until: { !panel.session.results.isEmpty })
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3)) // room for a wrong Enter to land
 
         XCTAssertTrue(panel.aiAnswerView.isHidden, "no Enter was pressed after the second query")
         XCTAssertFalse(panel.session.results.isEmpty, "its offers are showing, waiting for Enter")
