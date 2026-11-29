@@ -2,8 +2,22 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Summon — the sovereign macOS launcher</title>
-<meta name="description" content="A sovereign, native macOS launcher. Local-first, on-device AI, no account, no server, no telemetry. Free and open source.">
+<title>Summon · native macOS launcher</title>
+<meta name="description" content="A native macOS launcher with on-device AI. Apps, files, clipboard history, answers, Smart Paste and voice from one keystroke. No account, no server, no telemetry. Free and open source.">
+<link rel="canonical" href="https://summon.naklitechie.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Summon">
+<meta property="og:title" content="Summon: a native macOS launcher with on-device AI">
+<meta property="og:description" content="Apps, files, clipboard history, answers, Smart Paste and voice from one keystroke. The AI runs on your Mac. No account, no server, no telemetry.">
+<meta property="og:url" content="https://summon.naklitechie.com/">
+<meta property="og:image" content="https://summon.naklitechie.com/marketing/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Summon: a sovereign, native macOS launcher with on-device AI. No account, no server, no telemetry.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Summon: a native macOS launcher with on-device AI">
+<meta name="twitter:description" content="Apps, files, clipboard history, answers, Smart Paste and voice from one keystroke. The AI runs on your Mac. No account, no server, no telemetry.">
+<meta name="twitter:image" content="https://summon.naklitechie.com/marketing/social.png">
 <style>
   :root{--bg:#EDE8DC;--glass:#F3EFE6;--surface:#FBF8F1;--raised:#E7E1D3;--text:#1D2430;
     --dim:#4E5766;--faint:#6C7480;--accent:#1F5FA6;--staged:#B9770C;--ok:#2F8F4E;
@@ -24,11 +38,11 @@
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
   .sigil{width:60px;height:60px;display:block;margin:0 auto 16px}
   .hero .lede{margin:18px auto 0;max-width:34ch;font-size:20px;color:var(--dim)}
-  .install{margin:28px auto 8px;display:inline-flex;gap:10px;align-items:center;
+  .install{margin:28px auto 8px;display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:10px;align-items:center;
     background:var(--surface);border:1px solid var(--hairline);border-radius:12px;
     padding:12px 16px;font-size:15px}
   .install .pmt{color:var(--faint)}
-  .install b{color:var(--text);font-weight:500}
+  .install b{color:var(--text);font-weight:500;overflow-wrap:anywhere}
   .copy{margin-left:2px;border:1px solid var(--hairline);background:var(--glass);color:var(--dim);
     font:12px ui-monospace,monospace;padding:5px 10px;border-radius:8px;cursor:pointer;flex:none}
   .copy:hover{border-color:var(--accent);color:var(--accent)}
@@ -54,7 +68,7 @@
   .mrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;font-size:14px;color:var(--text)}
   .mrow.msel{background:var(--raised)}
   .mic{width:20px;text-align:center;color:var(--dim)}
-  .mk{margin-left:auto;color:var(--faint);font:11px ui-monospace,monospace}
+  .mk{margin-left:auto;color:var(--faint);font:11px ui-monospace,monospace;text-align:right}
   .mprop{margin:6px;border:1px solid var(--staged);border-radius:11px;background:#FBF3E1}
   .mph{display:flex;align-items:center;gap:8px;padding:9px 13px;color:var(--staged);
     font:600 10.5px ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
@@ -107,7 +121,8 @@
   .legend{margin-top:12px;color:var(--faint);font-size:12.5px}
   footer{padding:44px 0 70px;color:var(--faint);font-size:13.5px;border-top:1px solid var(--hairline)}
   footer a{color:var(--dim)}
-  @media(max-width:640px){.hero{padding:64px 0 30px}.hero h1{font-size:46px}}
+  @media(max-width:640px){.hero{padding:64px 0 30px}.hero h1{font-size:46px}.wrap{padding:0 16px}
+    .dfoot span:not(.ddots){display:none}.install .pmt{display:none}}
 </style>
 </head>
 <body>
@@ -119,11 +134,12 @@
       <path d="M512 442 L539 491 L589 500 L539 509 L512 559 L485 509 L436 500 L485 491 Z" fill="#B9770C"/>
     </svg>
     <h1>Summon</h1>
-    <p class="lede">A sovereign, native macOS launcher. On-device AI, no account, no telemetry.</p>
+    <p class="lede">A native macOS launcher with on-device AI. No account, no server, no telemetry.</p>
     <div class="install"><span class="pmt">$</span><b class="cmd">brew install --cask naklitechie/tap/summon</b><button class="copy" type="button" aria-label="Copy install command">Copy</button></div>
-    <div class="sub">Free &amp; open source (AGPL-3.0) · macOS Sonoma 14+ · on-device AI on Apple Intelligence hardware</div>
+    <div class="sub">Free and open source (AGPL-3.0) · macOS 14 or later · AI and voice need macOS 26 with Apple Intelligence · signed and notarised by Apple</div>
     <div class="cta">
-      <a class="pri" href="guide/">📖 Visual guide</a>
+      <a class="pri" href="guide/">Visual guide</a>
+      <a href="https://github.com/NakliTechie/summon/releases/latest">Latest release</a>
       <a href="https://github.com/NakliTechie/summon">GitHub</a>
     </div>
     <div class="device" aria-hidden="true">
@@ -135,22 +151,25 @@
 </header>
 
 <section id="features"><div class="wrap">
-  <h2>Everything on your Mac</h2>
-  <p class="intro">A daily-driver launcher with the modern features — and an on-device AI that answers and proposes, but never acts without your word.</p>
+  <h2>Everything stays on your Mac</h2>
+  <p class="intro">Summon is a keyboard launcher with an on-device AI. The AI answers questions and runs safe actions; a destructive action waits for your Accept.</p>
   <div class="grid">
-    <div class="card"><span class="tag">Launcher</span><h3>Fast, keyboard-first</h3><p>⌥Space to fuzzy-match apps, files, calculator, unit conversion, snippets, quicklinks, emoji, system commands, and window layouts. Select a result, Tab, act on it.</p></div>
-    <div class="card"><span class="tag amb">Actions</span><h3>Do safe, confirm destructive</h3><p>Ask it to <i>do</i> something: the safe, reversible ones run instantly — "set the volume to 30" → done. Destructive ones — empty trash, delete — stage in amber for one-click Accept. It never claims an action it didn't run.</p></div>
-    <div class="card"><span class="tag">Web search</span><h3>Answers, your way</h3><p>A keyless Wikipedia floor by default, or full web search via an opt-in SearXNG that runs on <b>Apple's <code>container</code></b> runtime — no Docker Desktop, no license. Only your query leaves; the answer is composed on this Mac.</p></div>
-    <div class="card"><span class="tag">Clipboard</span><h3>Local history</h3><p>⌥⇧C for text, image, HTML, and RTF history — all on this Mac, with an ignore list for sensitive apps.</p></div>
-    <div class="card"><span class="tag">Windows</span><h3>Built-in tiling</h3><p>Arrange the focused window with ⌃⌥ and arrows — halves, quarters, thirds, maximize — no separate app.</p></div>
-    <div class="card"><span class="tag">Sovereign</span><h3>No account, ever</h3><p>No server of ours, no telemetry or crash reporting — not even opt-in. The AI sidecar compiles out entirely. Enforced as first-class test gates.</p></div>
+    <div class="card"><span class="tag">Launcher</span><h3>Keyboard first</h3><p>⌥Space finds apps, files, snippets, quicklinks, emoji, system commands and window layouts as you type. The calculator handles sums, unit conversion and date questions such as "what day is 25 dec". Press Tab to act on a result.</p></div>
+    <div class="card"><span class="tag amb">Actions</span><h3>Safe actions run, destructive ones wait</h3><p>"Set the volume to 30" runs at once. "Empty the trash" waits in amber until you click Accept. The success message comes from the code that ran the action, so Summon never reports an action it did not run.</p></div>
+    <div class="card"><span class="tag">Smart Paste</span><h3>Fill a form from your clipboard</h3><p>Copy a contact block or a signature and press ⌥⌘V. The on-device model fills each field by meaning and keeps only values the copied text states. Password fields stay empty, and Undo reverses the fill.</p></div>
+    <div class="card"><span class="tag">Voice</span><h3>Hold to speak</h3><p>Hold ⌥Space and talk. Apple's on-device speech recognition fills the search field in English, Hindi or any other language Apple's dictation offers. Audio stays on your Mac, and nothing runs until you press Enter.</p></div>
+    <div class="card"><span class="tag">Web search</span><h3>Answers that name their source</h3><p>Nothing goes to the web until you allow the first search. Wikipedia answers by default with no key, or you can set up a private SearXNG on Apple's <code>container</code> runtime. Only your query leaves, and each answer names the page that states it.</p></div>
+    <div class="card"><span class="tag">Clipboard</span><h3>Local history</h3><p>⌥⇧C opens your history of text, images, HTML and RTF. It stays on this Mac, and an ignore list keeps the apps you choose out of it.</p></div>
+    <div class="card"><span class="tag">Files</span><h3>Find files by name</h3><p>Spotlight finds files by default. An opt-in index adds typo tolerance, so <code>mian</code> finds <code>main.rs</code>, and matches words against the folders above a file. It reads names, never contents.</p></div>
+    <div class="card"><span class="tag">Windows</span><h3>Built-in window layouts</h3><p>Arrange the focused window with ⌃⌥ and the arrow keys: halves, quarters, thirds or full screen, with no separate app.</p></div>
+    <div class="card"><span class="tag">Private</span><h3>No account</h3><p>Summon has no account, no server of ours and no telemetry or crash reports, not even opt-in ones. Its test gate fails any build that opens a network connection outside three declared files.</p></div>
   </div>
-  <p class="intro" style="margin-top:22px">Built on Apple's own frameworks: answers come from <b>Apple Foundation Models</b> on-device, and the opt-in web search runs on <b>Apple's <code>container</code></b> runtime — Apple-native, no Docker Desktop, no license. Docker stays a fallback.</p>
+  <p class="intro" style="margin-top:22px">Answers come from <b>Apple Foundation Models</b> on your Mac, and voice from Apple's on-device speech recognition. The optional SearXNG runs on <b>Apple's <code>container</code></b> runtime, with Docker as a fallback. Settings › General changes the launcher, clipboard and Smart Paste shortcuts.</p>
 </div></section>
 
 <section id="compare"><div class="wrap">
   <h2>How Summon compares</h2>
-  <p class="intro">The launcher table stakes, plus the wedge nobody else holds together: sovereign <i>and</i> on-device AI, with web search and window management built in — free.</p>
+  <p class="intro">Summon has the usual launcher features, plus on-device AI, web search and window management in one free app with no account.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Capability</th><th class="us">Summon</th><th>Raycast</th><th>Alfred</th><th>LaunchBar</th><th>Spotlight</th></tr></thead>
     <tbody>
@@ -158,7 +177,7 @@
       <tr><td>Clipboard history</td><td class="us"><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="part">partial</span></td></tr>
       <tr><td>Window management (built in)</td><td class="us"><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td></tr>
       <tr><td>On-device AI answers</td><td class="us"><span class="yes">✓</span></td><td><span class="part">cloud</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td><td><span class="part">OS-level</span></td></tr>
-      <tr><td>AI actions — safe run, destructive confirm</td><td class="us"><span class="yes">✓</span></td><td><span class="part">auto</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td></tr>
+      <tr><td>AI actions: safe ones run, destructive ones wait</td><td class="us"><span class="yes">✓</span></td><td><span class="part">auto</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td></tr>
       <tr><td>Web search in the launcher</td><td class="us"><span class="yes">✓</span></td><td><span class="part">cloud AI</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td><td><span class="no">✗</span></td></tr>
       <tr><td>No account · no telemetry</td><td class="us"><span class="yes">✓</span></td><td><span class="no">✗</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
       <tr class="price"><td>Price</td><td class="us">Free</td><td>Subscription</td><td>One-time</td><td>One-time</td><td>Free (OS)</td></tr>
@@ -169,13 +188,13 @@
 
 <section id="get"><div class="wrap">
   <h2>Get Summon</h2>
-  <p class="intro">Install with Homebrew. The 0.6.x build is ad-hoc signed, not yet Apple-notarized — the cask clears the download quarantine so it launches; if macOS still blocks it, open once with right-click → Open.</p>
+  <p class="intro">Install with Homebrew, or download the zip from the <a href="https://github.com/NakliTechie/summon/releases/latest">latest release</a> and drag Summon to Applications. Apple notarises every release from 0.9.5, so macOS opens it without a warning. After an upgrade from 0.9.4 or earlier, re-add Summon once under System Settings › Privacy &amp; Security › Accessibility.</p>
   <div class="install"><span class="pmt">$</span><b class="cmd">brew install --cask naklitechie/tap/summon</b><button class="copy" type="button" aria-label="Copy install command">Copy</button></div>
   <div class="cta"><a class="pri" href="guide/">Browse the visual guide</a><a href="https://github.com/NakliTechie/summon">Source on GitHub</a></div>
 </div></section>
 
 <footer><div class="wrap">
-  Summon — sovereign native macOS launcher · <a href="https://github.com/NakliTechie/summon">github.com/NakliTechie/summon</a> · <a href="guide/">Guide</a> · AGPL-3.0
+  Summon, a native macOS launcher · <a href="https://github.com/NakliTechie/summon">github.com/NakliTechie/summon</a> · <a href="guide/">Guide</a> · <a href="https://github.com/NakliTechie/summon/blob/main/CHANGELOG.md">Changelog</a> · AGPL-3.0
 </div></footer>
 
 <script>
@@ -184,20 +203,23 @@
     { q: "arrange", badge: "⌥Space", body:
       '<div class="mrow msel"><span class="mic">▭</span>Arrange Windows: Left / Right<span class="mk">Window</span></div>' +
       '<div class="mrow"><span class="mic">▤</span>Arrange Windows: Thirds<span class="mk">Window</span></div>' +
-      '<div class="mrow"><span class="mic">⌘</span>Arrange in Grid — Finder menu<span class="mk">Menu</span></div>' +
+      '<div class="mrow"><span class="mic">▦</span>Arrange Windows: Quarters<span class="mk">Window</span></div>' +
       '<div class="mrow"><span class="mic">≡</span>arrangement-notes.md<span class="mk">File</span></div>' },
     { q: "set the volume to 30", badge: "⌥Space", body:
       '<div class="mdone"><div class="mdh"><span class="mok">✓</span>Done · nothing left this Mac</div>' +
       '<div class="mdbody">Volume set to 30%.</div></div>' },
     { q: "empty the trash", badge: "⌥Space", body:
       '<div class="mprop"><div class="mph"><span class="mdot"></span>staged · empty trash</div>' +
-      '<pre>empty Trash — irreversible\ncommand.run · summon://system/empty-trash</pre>' +
+      '<pre>empty Trash · irreversible\ncommand.run · summon://system/empty-trash</pre>' +
       '<div class="macts"><span class="mbtn mpri">Accept ↩</span><span class="mbtn mgh">Reject esc</span></div></div>' },
     { q: "capital of australia", badge: "⌥Space", body:
-      '<div class="mrow msel"><span class="mic">🌐</span>Search the web &amp; answer<span class="mk">only your query leaves</span></div>' +
+      '<div class="mrow msel"><span class="mic">⌕</span>Search the web &amp; answer<span class="mk">only your query leaves</span></div>' +
       '<div class="mans"><div class="mah">Answer · on-device · query sent to the web</div>' +
-      '<div class="mabody">Canberra is the capital of Australia — a purpose-built city chosen as a compromise in 1908.</div>' +
-      '<div class="masrc">· Canberra — en.wikipedia.org</div></div>' },
+      '<div class="mabody">Canberra is the capital of Australia. It was chosen in 1908 as a compromise between Sydney and Melbourne.</div>' +
+      '<div class="masrc">From: Canberra (en.wikipedia.org)</div></div>' },
+    { q: "what day was 1 jan 2000", badge: "hold ⌥Space", body: () =>
+      '<div class="mrow msel"><span class="mic">=</span>Saturday, 1 January 2000<span class="mk">' + daysSince(2000, 0, 1) + ' days ago<br>computed on this Mac</span></div>' +
+      '<div class="mrow"><span class="mic">⌕</span>Search the web &amp; answer<span class="mk">Web</span></div>' },
     { q: "", badge: "⌥⇧C", body:
       '<div class="mclip"><span>brew install --cask naklitechie/tap/summon</span><span class="mt">just now</span></div>' +
       '<div class="mclip"><span>#1F5FA6 · corporate blue</span><span class="mt">2m</span></div>' +
@@ -210,6 +232,10 @@
   const dotEls = [...dots.children];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  function daysSince(y, m, d) {
+    const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((today - Date.UTC(y, m, d)) / 86400000);
+  }
   async function type(text) {
     dt.className = "dt"; dt.textContent = "";
     if (!text) { dt.className = "dt ph"; dt.textContent = "Clipboard history"; return; }
@@ -224,7 +250,7 @@
       caret.style.display = s.q ? "" : "none";
       dotEls.forEach((d, j) => d.classList.toggle("on", j === i));
       await type(s.q);
-      scene.classList.remove("out"); scene.innerHTML = s.body;
+      scene.classList.remove("out"); scene.innerHTML = typeof s.body === "function" ? s.body() : s.body;
       await wait(reduce ? 2600 : 3300);
       if (!reduce) { scene.classList.add("out"); await wait(300); }
       i = (i + 1) % scenes.length;
