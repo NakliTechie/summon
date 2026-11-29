@@ -2,7 +2,7 @@
 
 ## Status
 
-**2026-11-29** — 0.9.5 prepared: Developer ID signing and notarization (Apple accepted the first submission), Exa as an opt-in web search provider, public pages rebuilt (README, site, guide captions, no private references). Seven Codex review rounds on the batch; the last (688210d) found nothing.
+**2026-11-29** — **0.9.5 released** (`0590b4d`, tag `v0.9.5`, notarized submission 386b5411 accepted 13:23 IST, tap `186a929`) and installed here: Developer ID signing and notarization (Apple accepted the first submission), Exa as an opt-in web search provider, public pages rebuilt (README, site, guide captions, no private references). Seven Codex review rounds on the batch; the last (688210d) found nothing.
 
 **2026-11-02, later** — **0.9.0 released** (`c3aa2cd`, tag `v0.9.0`, GitHub release with `Summon-0.9.0.zip`, tap `19d001d`) and installed on the M4 Pro from the tap. Six Codex review rounds; the last four edge cases are queued for 0.9.1. The usage log ships off by default (opt-in defaults key `UsageLog`).
 
