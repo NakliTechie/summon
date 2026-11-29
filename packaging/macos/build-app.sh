@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build an ad-hoc-signed Summon.app from the SPM summon-app product.
-# Developer ID / notarization: later (last in queue). This is the cask-local stand-in.
+# Build Summon.app from the SPM summon-app product: ad-hoc signed by default,
+# Developer ID signed when SUMMON_SIGN_IDENTITY is set (`make release` sets it).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -63,14 +63,20 @@ if [ -d "$SEARXNG_SRC" ]; then
 	echo "build-app: bundled SearXNG opt-in assets"
 fi
 
-# Signing identity. Default ad-hoc ("-") for release/CI — enough for local cask
-# tests, not for distribution. Set SUMMON_SIGN_IDENTITY to a stable local
-# code-signing identity (e.g. "Summon Local Signing") for dev builds: a stable
-# designated requirement keeps the Accessibility (TCC) grant across rebuilds,
-# instead of the ad-hoc cdhash churn that drops it on every build.
+# Signing identity. Default ad-hoc ("-") for dev and test builds. `make release`
+# sets SUMMON_SIGN_IDENTITY to the Developer ID, which signs with the hardened
+# runtime and a secure timestamp (both required for notarization). A Developer ID
+# signature keeps one designated requirement across versions, so Accessibility and
+# microphone grants survive an upgrade; ad-hoc signatures change on every build.
 IDENTITY="${SUMMON_SIGN_IDENTITY:--}"
-codesign --force --deep --sign "$IDENTITY" "$APP"
-codesign --verify --verbose=2 "$APP"
+ENTITLEMENTS="$ROOT/packaging/macos/Summon.entitlements"
+if [ "$IDENTITY" = "-" ]; then
+	codesign --force --sign - --entitlements "$ENTITLEMENTS" "$APP"
+else
+	codesign --force --timestamp --options runtime --entitlements "$ENTITLEMENTS" \
+		--sign "$IDENTITY" "$APP"
+fi
+codesign --verify --strict --verbose=2 "$APP"
 
 echo "build-app: wrote $APP"
 if [ "$IDENTITY" = "-" ]; then

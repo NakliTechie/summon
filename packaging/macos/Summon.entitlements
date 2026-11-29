@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Hardened-runtime entitlements for the Developer ID build. Only what Summon uses:
+  - audio-input: voice input (hold the voice key) opens the microphone.
+  - apple-events: window focus, volume and Empty Trash run /usr/bin/osascript, and
+    macOS attributes those Apple Events to Summon; without this they fail with -1743.
+  No JIT entitlement: JavaScriptCore runs extensions without it (probed 2026-11-29).
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+</dict>
+</plist>

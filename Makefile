@@ -45,7 +45,7 @@ battery:
 		--filter DeterministicSurfaceBatteryTests \
 		--filter MacawParityBatteryTests
 
-# Ad-hoc Summon.app under dist/ (no Developer ID).
+# Ad-hoc Summon.app under dist/ for dev and tests (`make release` signs with the Developer ID).
 app:
 	bash packaging/macos/build-app.sh
 
@@ -168,15 +168,27 @@ cli-e2e: build
 	rm -f "$$HOME/.config/summon/searxng.url"; \
 	echo "cli-e2e: ok (settings + calc + clipboard pin + quicklink + web lifecycle under temp HOME)"
 
-# Ad-hoc release zip (not notarized — Dev ID last in queue).
+# Release zip: Developer ID signed (hardened runtime), notarized by Apple, ticket stapled,
+# then checked by Gatekeeper. Needs the signing identity in the login keychain and the
+# notarytool keychain profile; override either with the variables below.
 # Version is read from VERSION; `version-consistency` checks Swift/plist/cask mirrors.
-release: app
+SUMMON_RELEASE_IDENTITY ?= Developer ID Application: Chirag Patnaik (ZLDMS5J4CF)
+SUMMON_NOTARY_PROFILE ?= apple-personal-notary
+release:
 	@set -euo pipefail; \
 	VERSION=$$(tr -d '[:space:]' < VERSION); \
-	mkdir -p dist; \
+	SUMMON_SIGN_IDENTITY="$(SUMMON_RELEASE_IDENTITY)" bash packaging/macos/build-app.sh; \
+	SUBMIT="dist/Summon-$${VERSION}-notarize.zip"; \
+	rm -f "$$SUBMIT" "dist/Summon-$${VERSION}.zip"; \
+	( cd dist && ditto -c -k --keepParent Summon.app "$$(basename "$$SUBMIT")" ); \
+	xcrun notarytool submit "$$SUBMIT" --keychain-profile "$(SUMMON_NOTARY_PROFILE)" --wait; \
+	rm -f "$$SUBMIT"; \
+	xcrun stapler staple dist/Summon.app; \
+	xcrun stapler validate dist/Summon.app; \
+	spctl --assess --type execute --verbose=2 dist/Summon.app; \
 	( cd dist && ditto -c -k --keepParent Summon.app "Summon-$${VERSION}.zip" ); \
 	shasum -a 256 "dist/Summon-$${VERSION}.zip"; \
-	echo "release: dry-run artifact dist/Summon-$${VERSION}.zip (ad-hoc)"
+	echo "release: notarized artifact dist/Summon-$${VERSION}.zip"
 
 clean:
 	$(SWIFT) package clean

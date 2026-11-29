@@ -24,9 +24,9 @@ Summon apps, files, your clipboard, and answers — from one keystroke, on your 
 
 The command taps `naklitechie/homebrew-tap` and installs the app in one step. Or grab the `.zip` from the [latest release](https://github.com/NakliTechie/summon/releases/latest) and drag `Summon.app` to `/Applications`.
 
-Requires **macOS Sonoma 14+** to run; **on-device AI needs macOS 26+ with Apple Intelligence** (without it, the launcher, clipboard, and search work and the AI rung degrades cleanly). The build is ad-hoc signed, not notarized — if macOS blocks it, right-click → **Open** once (or `xattr -dr com.apple.quarantine "/Applications/Summon.app"`).
+Requires **macOS Sonoma 14+** to run; **on-device AI needs macOS 26+ with Apple Intelligence** (without it, the launcher, clipboard, and search work and the AI rung degrades cleanly). Releases from 0.9.5 are signed with a Developer ID and notarized by Apple, so macOS opens them without a warning.
 
-Smart Paste and window arrangement need the **Accessibility** permission. Because the build is ad-hoc signed, macOS drops that grant after every `brew upgrade`: open System Settings → Privacy & Security → Accessibility, select Summon, remove it with **−**, then add `/Applications/Summon.app` again with **+**.
+Smart Paste and window arrangement need the **Accessibility** permission, and voice input needs the microphone. From 0.9.5 these grants carry over to later upgrades. Moving from 0.9.4 or earlier to 0.9.5 changes the signature once: open System Settings → Privacy & Security → Accessibility, select Summon, remove it with **−**, then add `/Applications/Summon.app` again with **+**.
 
 Summon can keep a local debug log of what you ask and what it does, in `~/Library/Logs/Summon/usage.jsonl`. It is off by default, never holds clipboard text, and never leaves your Mac. Turn it on with `defaults write tech.nakli.Summon UsageLog -bool true` and restart Summon. Summon deletes lines older than 30 days, and you can delete the file whenever you like.
 

@@ -18,14 +18,16 @@
 	<string>Summon</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Summon asks macOS to focus a window, set the volume or empty the Trash when you accept one of those actions.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Summon listens only while you hold the voice shortcut, and turns what you say into text in the launcher on this Mac.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Summon turns your speech into launcher text with Apple's on-device speech recognition. Audio stays on this Mac.</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.9.4</string>
+	<string>0.9.5</string>
 	<key>CFBundleVersion</key>
-	<string>0.9.4</string>
+	<string>0.9.5</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSUIElement</key>

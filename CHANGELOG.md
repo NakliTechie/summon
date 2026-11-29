@@ -1,7 +1,18 @@
 # Changelog
 
-Notable changes to Summon. Versions follow semver; the 0.6.x line ships
-ad-hoc-signed (not yet Apple-notarized).
+Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
+ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
+
+## 0.9.5 — 2026-11-29
+
+### Changed
+- **Signed and notarized.** Summon is signed with a Developer ID (Chirag Patnaik, team
+  ZLDMS5J4CF) under the hardened runtime and notarized by Apple, so macOS opens it with no
+  warning, and the Homebrew cask no longer clears the download quarantine. Accessibility and
+  microphone grants now carry over to later upgrades. The move from 0.9.4 changes the signature
+  once, so re-add Summon under Accessibility after this one upgrade.
+- The app declares only the two hardened-runtime entitlements it uses: the microphone (voice
+  input) and Apple Events (window focus, volume and Empty Trash run `osascript`).
 
 ## 0.9.4 — 2026-11-15
 
