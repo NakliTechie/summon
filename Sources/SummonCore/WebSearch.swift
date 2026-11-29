@@ -100,10 +100,15 @@ public enum WebSearchProviderChoice: String, Sendable, CaseIterable {
         return lowered == exaKeylessHost || lowered == exaKeyedHost
     }
 
-    /// Each provider keeps its own "Always Allow", so a yes for the local provider never
-    /// covers Exa.
+    /// Each provider keeps its own "Always Allow", so a yes for the local provider never covers
+    /// Exa. The two Exa hosts are kept apart too: keyless and keyed Exa each ask once, so adding
+    /// or removing a key never carries a yes to the other host (Codex review of fc80e16).
     public static func consentKey(forHost host: String?) -> String {
-        isExaHost(host ?? "") ? "web.search.exa.consentAlways" : "web.search.consentAlways"
+        switch (host ?? "").lowercased() {
+        case exaKeylessHost: return "web.search.exa.consentAlways"
+        case exaKeyedHost: return "web.search.exa-api.consentAlways"
+        default: return "web.search.consentAlways"
+        }
     }
 
     /// The line the consent prompt adds for a provider that keeps or reuses queries.
@@ -365,11 +370,14 @@ public struct ExaSearchClient: AuthorizedWebSearchProvider, Sendable {
         func object(_ text: String) -> [String: Any]? {
             (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
         }
-        func isReply(_ candidate: [String: Any]) -> Bool {
-            (candidate["result"] != nil || candidate["error"] != nil)
-                && ((candidate["id"] as? Int) == 1 || candidate["id"] == nil)
+        // Plain JSON is the whole reply, so a missing id is accepted there; inside a stream only
+        // the event carrying id 1 is this request's reply (Codex review of fc80e16).
+        func isReply(_ candidate: [String: Any], requireID: Bool) -> Bool {
+            guard candidate["result"] != nil || candidate["error"] != nil else { return false }
+            if let id = candidate["id"] as? Int { return id == 1 }
+            return !requireID && candidate["id"] == nil
         }
-        if let plain = object(raw), isReply(plain) { return plain }
+        if let plain = object(raw), isReply(plain, requireID: false) { return plain }
         let events = raw.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n\n")
         for event in events {
             let payload = event.split(separator: "\n", omittingEmptySubsequences: false)
@@ -379,7 +387,7 @@ public struct ExaSearchClient: AuthorizedWebSearchProvider, Sendable {
                     return String(value.first == " " ? value.dropFirst() : value)
                 }
                 .joined(separator: "\n")
-            if !payload.isEmpty, let candidate = object(payload), isReply(candidate) { return candidate }
+            if !payload.isEmpty, let candidate = object(payload), isReply(candidate, requireID: true) { return candidate }
         }
         return nil
     }
@@ -432,9 +440,17 @@ public struct ExaSearchClient: AuthorizedWebSearchProvider, Sendable {
 }
 
 /// Sends one web request under its journaled authorization. Redirects are followed only to a
-/// URL the same authorization covers, and the final response URL is checked again, so a query
-/// never reaches a host the journal did not record (Codex review of 4d56a29).
+/// URL the same authorization covers, on the original scheme and port (so HTTPS never drops to
+/// HTTP), and the final response URL is checked again, so a query never reaches a host the
+/// journal did not record (Codex reviews of 4d56a29 and fc80e16).
 enum WebRequest {
+    /// The authorization covers `url`, and `url` keeps the scheme and port of `origin`.
+    static func allowed(_ url: URL, origin: URL, authorization: EgressAuthorization) -> Bool {
+        authorization.permits(url: url, purpose: authorization.purpose)
+            && url.scheme?.lowercased() == origin.scheme?.lowercased()
+            && url.port == origin.port
+    }
+
     static func send(
         _ request: URLRequest, session: URLSession, authorization: EgressAuthorization?
     ) async throws -> (Data, URLResponse) {
@@ -444,11 +460,13 @@ enum WebRequest {
         }
         let (data, response): (Data, URLResponse)
         do {
-            (data, response) = try await session.data(for: request, delegate: AuthorizedRedirects(authorization))
+            (data, response) = try await session.data(
+                for: request, delegate: AuthorizedRedirects(authorization, origin: url)
+            )
         } catch {
             throw WebSearchError.network(error.localizedDescription)
         }
-        if let final = response.url, !authorization.permits(url: final, purpose: authorization.purpose) {
+        if let final = response.url, !allowed(final, origin: url, authorization: authorization) {
             throw WebSearchError.network("web response came from \(final.host ?? "an unknown host"), which was not authorized")
         }
         return (data, response)
@@ -458,14 +476,18 @@ enum WebRequest {
 /// Refuses a redirect the authorization does not cover; the task then ends with the 3xx response.
 final class AuthorizedRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     let authorization: EgressAuthorization
+    let origin: URL
 
-    init(_ authorization: EgressAuthorization) { self.authorization = authorization }
+    init(_ authorization: EgressAuthorization, origin: URL) {
+        self.authorization = authorization
+        self.origin = origin
+    }
 
     func urlSession(
         _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
         newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void
     ) {
-        guard let url = request.url, authorization.permits(url: url, purpose: authorization.purpose) else {
+        guard let url = request.url, WebRequest.allowed(url, origin: origin, authorization: authorization) else {
             return completionHandler(nil)
         }
         completionHandler(request)

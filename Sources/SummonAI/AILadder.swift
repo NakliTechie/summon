@@ -509,12 +509,15 @@ public final class SummonAIService: @unchecked Sendable {
         return ExaSearchClient(apiKey: key)
     }
 
-    /// The host whose consent applies to the chosen provider, from settings alone (no
-    /// Keychain read, so it is cheap enough to ask on every keystroke): Exa's, or nil for local.
+    /// The host whose consent applies to the chosen provider: keyed or keyless Exa, or nil for
+    /// local. Cheap enough to ask on every keystroke: the key check reads no secret, so it never
+    /// prompts. An unreadable Keychain counts as keyless here; the search itself then throws.
     public func chosenProviderConsentHost() -> String? {
         guard let core else { return nil }
         let setting = ((try? core.settings.get(WebSearchProviderChoice.settingsKey)) ?? nil)?.stringValue
-        return WebSearchProviderChoice(setting: setting) == .exa ? WebSearchProviderChoice.exaKeylessHost : nil
+        guard WebSearchProviderChoice(setting: setting) == .exa else { return nil }
+        return (try? KeychainSecret.exaAPIKey.exists()) == true
+            ? WebSearchProviderChoice.exaKeyedHost : WebSearchProviderChoice.exaKeylessHost
     }
 
     /// Answer a query by searching the web and synthesizing on-device (the
@@ -528,6 +531,11 @@ public final class SummonAIService: @unchecked Sendable {
         actor: ActorTag = .user
     ) async throws -> WebSearchOutcome {
         guard let core, core.webConfig.enabled else { return .disabled }
+        // Exa needs both the Settings choice and its own consent; stale consent alone never reaches
+        // it (Codex review of fc80e16).
+        if WebSearchProviderChoice.isExaHost(provider.host), chosenProviderConsentHost() == nil {
+            throw WebSearchError.network("Exa: Exa is not the web search provider in Settings")
+        }
         guard allowOnce || webSearchConsentGranted(host: provider.host) else {
             return .needsConsent(host: provider.host)
         }

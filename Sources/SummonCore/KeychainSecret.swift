@@ -39,6 +39,16 @@ public struct KeychainSecret: Sendable {
         return value.isEmpty ? nil : value
     }
 
+    /// Whether the secret is stored, without reading its value (so Keychain never asks for access).
+    public func exists() throws -> Bool {
+        var lookup = query
+        lookup[kSecMatchLimit as String] = kSecMatchLimitOne
+        let status = SecItemCopyMatching(lookup as CFDictionary, nil)
+        if status == errSecItemNotFound { return false }
+        guard status == errSecSuccess else { throw CoreError.store("Keychain lookup failed (\(status))") }
+        return true
+    }
+
     /// Stores `value`, replacing any earlier one; an empty value deletes the secret.
     public func save(_ value: String) throws {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)

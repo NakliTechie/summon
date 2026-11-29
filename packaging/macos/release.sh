@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Release Summon.app: Developer ID signed (hardened runtime), notarized by Apple, ticket stapled,
+# checked by Gatekeeper, zipped for publishing.
+#
+#   release.sh all      build, submit, wait up to SUMMON_NOTARY_WAIT, then finish
+#   release.sh finish   staple and zip the submitted app once Apple has accepted it
+#
+# `all` records what it submitted (version, code hash, signing identity, submission id) in
+# dist/notarize.env. `finish` refuses an app or version that no longer matches that record, or
+# a submission Apple has not accepted, so a later build or version bump can never be stapled
+# and published under the wrong name.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$ROOT"
+IDENTITY="${SUMMON_RELEASE_IDENTITY:?set SUMMON_RELEASE_IDENTITY}"
+PROFILE="${SUMMON_NOTARY_PROFILE:?set SUMMON_NOTARY_PROFILE}"
+WAIT="${SUMMON_NOTARY_WAIT:-30m}"
+APP="dist/Summon.app"
+RECORD="dist/notarize.env"
+VERSION="$(tr -d '[:space:]' < VERSION)"
+
+cdhash() { codesign -dv --verbose=4 "$APP" 2>&1 | awk -F= '/^CDHash=/{print $2}'; }
+
+finish() {
+	[ -f "$RECORD" ] || { echo "release: no $RECORD; run make release first" >&2; exit 1; }
+	# shellcheck source=/dev/null
+	. "$RECORD"
+	[ "$VERSION" = "$SUBMITTED_VERSION" ] || {
+		echo "release: VERSION is $VERSION but $SUBMITTED_VERSION was submitted; run make release again" >&2; exit 1; }
+	[ "$(cdhash)" = "$SUBMITTED_CDHASH" ] || {
+		echo "release: $APP is not the app that was submitted (code hash changed); run make release again" >&2; exit 1; }
+	STATUS="$(xcrun notarytool info "$SUBMISSION_ID" --keychain-profile "$PROFILE" 2>&1 | awk -F': ' '/status:/{print $2; exit}')"
+	[ "$STATUS" = "Accepted" ] || {
+		echo "release: submission $SUBMISSION_ID is '${STATUS:-unknown}', not Accepted; run make release-finish later" >&2; exit 1; }
+	rm -f "dist/Summon-${VERSION}-notarize.zip" "dist/Summon-${VERSION}.zip"
+	xcrun stapler staple "$APP"
+	xcrun stapler validate "$APP"
+	spctl --assess --type execute --verbose=2 "$APP"
+	( cd dist && ditto -c -k --keepParent Summon.app "Summon-${VERSION}.zip" )
+	shasum -a 256 "dist/Summon-${VERSION}.zip"
+	echo "release: notarized artifact dist/Summon-${VERSION}.zip (submission $SUBMISSION_ID)"
+}
+
+submit() {
+	SUMMON_SIGN_IDENTITY="$IDENTITY" bash packaging/macos/build-app.sh
+	SUBMIT="dist/Summon-${VERSION}-notarize.zip"
+	rm -f "$SUBMIT" "dist/Summon-${VERSION}.zip" "$RECORD"
+	( cd dist && ditto -c -k --keepParent Summon.app "$(basename "$SUBMIT")" )
+	LOG="dist/notarize.log"
+	set +e
+	xcrun notarytool submit "$SUBMIT" --keychain-profile "$PROFILE" --wait --timeout "$WAIT" 2>&1 | tee "$LOG"
+	set -e
+	ID="$(awk '/^ *id: /{print $2; exit}' "$LOG")"
+	[ -n "$ID" ] || { echo "release: the upload failed; see $LOG" >&2; exit 1; }
+	printf 'SUBMITTED_VERSION=%s\nSUBMITTED_CDHASH=%s\nSUBMITTED_IDENTITY=%q\nSUBMISSION_ID=%s\n' \
+		"$VERSION" "$(cdhash)" "$IDENTITY" "$ID" > "$RECORD"
+	if ! grep -q "status: Accepted" "$LOG"; then
+		echo "release: Apple has not accepted submission $ID yet ($LOG)." >&2
+		echo "release: when 'xcrun notarytool info $ID --keychain-profile $PROFILE' says Accepted, run make release-finish" >&2
+		exit 1
+	fi
+	finish
+}
+
+case "${1:-}" in
+	all) submit ;;
+	finish) finish ;;
+	*) echo "usage: release.sh all|finish" >&2; exit 2 ;;
+esac

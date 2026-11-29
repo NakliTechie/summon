@@ -23,8 +23,15 @@ final class WebProviderChoiceTests: XCTestCase {
         XCTAssertNil(try service.chosenRemoteProvider())
     }
 
+    private func choose(_ choice: WebSearchProviderChoice, in core: SummonCore) throws {
+        _ = try core.dispatch(
+            action: .settingsSet(key: WebSearchProviderChoice.settingsKey, value: .string(choice.rawValue)), actor: .user
+        )
+    }
+
     func testAYesForTheLocalProviderNeverSendsAQueryToExa() async throws {
-        let (_, service) = try service()
+        let (core, service) = try service()
+        try choose(.exa, in: core)
         try service.grantWebSearchConsentAlways()
         XCTAssertTrue(service.webSearchConsentGranted())
         XCTAssertFalse(service.webSearchConsentGranted(host: "mcp.exa.ai"))
@@ -44,14 +51,16 @@ final class WebProviderChoiceTests: XCTestCase {
     func testAYesForExaDoesNotCoverTheLocalProvider() throws {
         let (_, service) = try service()
         try service.grantWebSearchConsentAlways(host: "api.exa.ai")
-        XCTAssertTrue(service.webSearchConsentGranted(host: "mcp.exa.ai"), "both Exa hosts share one consent")
+        XCTAssertTrue(service.webSearchConsentGranted(host: "api.exa.ai"))
+        XCTAssertFalse(service.webSearchConsentGranted(host: "mcp.exa.ai"), "keyless Exa asks again after the key goes")
         XCTAssertFalse(service.webSearchConsentGranted())
     }
 
     /// Codex review of 4d56a29: Exa's consent covers Exa only, so a failed Exa search stops
     /// with Exa's error and never moves on to the Wikipedia floor.
     func testAFailedExaSearchDoesNotFallBackToTheLocalFloor() async throws {
-        let (_, service) = try service()
+        let (core, service) = try service()
+        try choose(.exa, in: core)
         try service.grantWebSearchConsentAlways(host: "mcp.exa.ai")
         service.fallbackProvider = FakeAuthorizedWebSearchProvider(
             host: "en.wikipedia.org", hits: [WebHit(title: "Floor", url: "https://en.wikipedia.org/wiki/F", snippet: "s")]
@@ -62,6 +71,23 @@ final class WebProviderChoiceTests: XCTestCase {
             XCTFail("expected Exa's error, got \(outcome)")
         } catch {
             XCTAssertEqual(error as? WebSearchError, .network("Exa: HTTP 429"))
+        }
+    }
+
+    /// Codex review of fc80e16: consent left over from an earlier Exa choice never reaches Exa
+    /// once Settings is back on the local provider.
+    func testStaleExaConsentAloneNeverReachesExa() async throws {
+        let (core, service) = try service()
+        try service.grantWebSearchConsentAlways(host: "mcp.exa.ai")
+        try choose(.local, in: core)
+        let exa = FakeAuthorizedWebSearchProvider(
+            host: "mcp.exa.ai", hits: [WebHit(title: "T", url: "https://example.com", snippet: "s")]
+        )
+        do {
+            let outcome = try await service.searchAndAnswer(query: "q", provider: exa, allowOnce: true)
+            XCTFail("expected a refusal, got \(outcome)")
+        } catch {
+            XCTAssertEqual(error as? WebSearchError, .network("Exa: Exa is not the web search provider in Settings"))
         }
     }
 }

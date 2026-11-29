@@ -185,36 +185,13 @@ SUMMON_NOTARY_WAIT ?= 30m
 # A submission Apple holds past SUMMON_NOTARY_WAIT stops the release with its id; once
 # `xcrun notarytool info <id>` says Accepted, `make release-finish` staples and zips the same app.
 release:
-	@set -euo pipefail; \
-	VERSION=$$(tr -d '[:space:]' < VERSION); \
-	SUMMON_SIGN_IDENTITY="$(SUMMON_RELEASE_IDENTITY)" bash packaging/macos/build-app.sh; \
-	SUBMIT="dist/Summon-$${VERSION}-notarize.zip"; \
-	rm -f "$$SUBMIT" "dist/Summon-$${VERSION}.zip"; \
-	( cd dist && ditto -c -k --keepParent Summon.app "$$(basename "$$SUBMIT")" ); \
-	if ! xcrun notarytool submit "$$SUBMIT" --keychain-profile "$(SUMMON_NOTARY_PROFILE)" \
-		--wait --timeout "$(SUMMON_NOTARY_WAIT)" | tee dist/notarize.log; then \
-		echo "release: notarization not accepted within $(SUMMON_NOTARY_WAIT); see dist/notarize.log" >&2; \
-		echo "release: when 'xcrun notarytool info <id> --keychain-profile $(SUMMON_NOTARY_PROFILE)' says Accepted, run make release-finish" >&2; \
-		exit 1; \
-	fi; \
-	if ! grep -q "status: Accepted" dist/notarize.log; then \
-		echo "release: Apple has not accepted the submission yet (dist/notarize.log); run make release-finish once it does" >&2; \
-		exit 1; \
-	fi; \
-	rm -f "$$SUBMIT"; \
-	$(MAKE) --no-print-directory release-finish
+	SUMMON_RELEASE_IDENTITY="$(SUMMON_RELEASE_IDENTITY)" SUMMON_NOTARY_PROFILE="$(SUMMON_NOTARY_PROFILE)" \
+		SUMMON_NOTARY_WAIT="$(SUMMON_NOTARY_WAIT)" bash packaging/macos/release.sh all
 
-# Staple the accepted ticket to dist/Summon.app, check it, and zip it for publishing.
+# Staple the accepted ticket to the submitted dist/Summon.app, check it, and zip it for publishing.
 release-finish:
-	@set -euo pipefail; \
-	VERSION=$$(tr -d '[:space:]' < VERSION); \
-	rm -f "dist/Summon-$${VERSION}-notarize.zip" "dist/Summon-$${VERSION}.zip"; \
-	xcrun stapler staple dist/Summon.app; \
-	xcrun stapler validate dist/Summon.app; \
-	spctl --assess --type execute --verbose=2 dist/Summon.app; \
-	( cd dist && ditto -c -k --keepParent Summon.app "Summon-$${VERSION}.zip" ); \
-	shasum -a 256 "dist/Summon-$${VERSION}.zip"; \
-	echo "release: notarized artifact dist/Summon-$${VERSION}.zip"
+	SUMMON_RELEASE_IDENTITY="$(SUMMON_RELEASE_IDENTITY)" SUMMON_NOTARY_PROFILE="$(SUMMON_NOTARY_PROFILE)" \
+		bash packaging/macos/release.sh finish
 
 clean:
 	$(SWIFT) package clean

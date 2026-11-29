@@ -86,7 +86,7 @@ final class ExaSearchClientTests: XCTestCase {
         XCTAssertEqual(WebSearchProviderChoice.consentKey(forHost: nil), "web.search.consentAlways")
         XCTAssertEqual(WebSearchProviderChoice.consentKey(forHost: "127.0.0.1"), "web.search.consentAlways")
         XCTAssertEqual(WebSearchProviderChoice.consentKey(forHost: "mcp.exa.ai"), "web.search.exa.consentAlways")
-        XCTAssertEqual(WebSearchProviderChoice.consentKey(forHost: "API.EXA.AI"), "web.search.exa.consentAlways")
+        XCTAssertEqual(WebSearchProviderChoice.consentKey(forHost: "API.EXA.AI"), "web.search.exa-api.consentAlways")
         XCTAssertNil(WebSearchProviderChoice.disclosure(forHost: "en.wikipedia.org"))
         XCTAssertTrue(WebSearchProviderChoice.disclosure(forHost: "mcp.exa.ai")?.contains("train its models") == true)
         XCTAssertEqual(WebSearchProviderChoice(setting: nil), .local, "privacy is the default")
@@ -138,7 +138,7 @@ final class ExaSearchClientTests: XCTestCase {
             url: try XCTUnwrap(URL(string: "https://mcp.exa.ai/mcp")), purpose: .userWeb, actor: .user,
             journalEntry: entry, auditLogURL: audit
         )
-        let guardian = AuthorizedRedirects(authorization)
+        let guardian = AuthorizedRedirects(authorization, origin: try XCTUnwrap(URL(string: "https://mcp.exa.ai/mcp")))
         let task = URLSession.shared.dataTask(with: try XCTUnwrap(URL(string: "https://mcp.exa.ai/mcp")))
         let response = try XCTUnwrap(HTTPURLResponse(
             url: try XCTUnwrap(URL(string: "https://mcp.exa.ai/mcp")), statusCode: 302, httpVersion: nil, headerFields: nil
@@ -153,5 +153,38 @@ final class ExaSearchClientTests: XCTestCase {
         task.cancel()
         XCTAssertNil(followed[0] as URLRequest?, "cross-host redirect refused")
         XCTAssertEqual(followed[1]?.url?.host, "mcp.exa.ai", "same-host redirect followed")
+    }
+
+    /// Codex review of fc80e16: a redirect keeps the original scheme and port.
+    func testARedirectThatDropsToHTTPIsRefused() throws {
+        let core = try SummonCore.inMemory(appSearchPaths: [])
+        let result = try core.dispatch(
+            action: .egressRequested(purpose: EgressPurpose.userWeb.rawValue, host: "mcp.exa.ai"), actor: .user
+        )
+        let entry = try XCTUnwrap(core.journal.entry(id: result.envelopeID))
+        let audit = FileManager.default.temporaryDirectory.appendingPathComponent("summon-exa-audit-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: audit) }
+        let origin = try XCTUnwrap(URL(string: "https://mcp.exa.ai/mcp"))
+        let authorization = try NetworkSovereignty.authorize(
+            url: origin, purpose: .userWeb, actor: .user, journalEntry: entry, auditLogURL: audit
+        )
+        func allowed(_ text: String) throws -> Bool {
+            WebRequest.allowed(try XCTUnwrap(URL(string: text)), origin: origin, authorization: authorization)
+        }
+        XCTAssertTrue(try allowed("https://mcp.exa.ai/mcp/v2"))
+        XCTAssertFalse(try allowed("http://mcp.exa.ai/mcp"), "HTTPS never drops to HTTP")
+        XCTAssertFalse(try allowed("https://mcp.exa.ai:8443/mcp"), "the port stays")
+        XCTAssertFalse(try allowed("https://elsewhere.example/mcp"))
+    }
+
+    /// Codex review of fc80e16: inside a stream, an id-less result is not this request's reply.
+    func testAnIdlessStreamEventIsNotTheReply() throws {
+        let stray = #"{"jsonrpc":"2.0","result":{"content":[{"type":"text","text":"Title: Stray\nURL: https://x.test"}]}}"#
+        let reply = try XCTUnwrap(String(bytes: JSONSerialization.data(withJSONObject: [
+            "jsonrpc": "2.0", "id": 1, "result": ["content": [["type": "text", "text": Self.block2]]],
+        ]), encoding: .utf8))
+        let stream = "event: message\ndata: \(stray)\n\nevent: message\ndata: \(reply)\n\n"
+        XCTAssertEqual(try ExaSearchClient.parseKeyless(Data(stream.utf8), limit: 5).first?.title,
+                       "Former Prime Ministers | Prime Minister of India")
     }
 }
