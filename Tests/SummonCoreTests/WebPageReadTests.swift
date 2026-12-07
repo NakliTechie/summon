@@ -32,7 +32,8 @@ final class WebPageReadTests: XCTestCase {
     static let article = """
     <html><body>
     <table class="sidebar nomobile"><tr><td>Sidebar link</td></tr></table>
-    <p>The prime minister of India is the chief executive of the Government of India and chair of the council.<sup class="mw-ref reference"><a>[1]</a></sup></p>
+    <p>The prime minister of India is the chief executive of the Government of India and chair of the council.\
+    <sup class="mw-ref reference"><a>[1]</a></sup></p>
     <table class="wikitable">
     <tr><th>Party</th><th>Prime ministers of India</th></tr>
     <tr><td>INC</td><td>7</td></tr>
@@ -152,11 +153,12 @@ final class WebPageReadTests: XCTestCase {
             "| 3 | Patrice de MacMahon (1808–1893) | 24 May 1873 | 30 January 1879 | 5 years",
             "| 4 | Jules Grévy (1807–1891) | 30 January 1879 | 2 December 1887 | 8 years",
         ]
-        let third = try XCTUnwrap(WebPageRead.count(lines: lines, title: "List of presidents of France", question: "third president of france"))
+        let france = "List of presidents of France"
+        let third = try XCTUnwrap(WebPageRead.count(lines: lines, title: france, question: "third president of france"))
         XCTAssertEqual(third.usual, "Patrice de MacMahon")
         XCTAssertNil(third.withActing)
         XCTAssertTrue(third.others.contains("Jules Grévy"))
-        let first = try XCTUnwrap(WebPageRead.count(lines: lines, title: "List of presidents of France", question: "first president of france"))
+        let first = try XCTUnwrap(WebPageRead.count(lines: lines, title: france, question: "first president of france"))
         XCTAssertEqual(first.usual, "Louis-Napoléon Bonaparte")
     }
 
@@ -168,14 +170,17 @@ final class WebPageReadTests: XCTestCase {
             "| 24 | Grover Cleveland (1837–1908) | March 4, 1893 – March 4, 1897 | Democratic",
         ]
         let title = "List of presidents of the United States"
-        XCTAssertEqual(WebPageRead.count(lines: lines, title: title, question: "24th president of the united states")?.usual, "Grover Cleveland")
-        XCTAssertEqual(WebPageRead.count(lines: lines, title: title, question: "23rd president of the united states")?.usual, "Benjamin Harrison")
+        func usual(_ question: String) -> String? { WebPageRead.count(lines: lines, title: title, question: question)?.usual }
+        XCTAssertEqual(usual("24th president of the united states"), "Grover Cleveland")
+        XCTAssertEqual(usual("23rd president of the united states"), "Benjamin Harrison")
     }
 
     func testNumbersThatRestartGiveNoCount() {
         let lines = [
-            "| No. | Name | Term of office", "| 1 | Alpha One | 1 January 1900 | 1 January 1901", "| 2 | Beta Two | 1 January 1901 | 1 January 1902", "‖",
-            "| No. | Name | Term of office", "| 1 | Gamma Three | 1 January 1950 | 1 January 1951", "| 2 | Delta Four | 1 January 1951 | 1 January 1952",
+            "| No. | Name | Term of office", "| 1 | Alpha One | 1 January 1900 | 1 January 1901",
+            "| 2 | Beta Two | 1 January 1901 | 1 January 1902", "‖",
+            "| No. | Name | Term of office", "| 1 | Gamma Three | 1 January 1950 | 1 January 1951",
+            "| 2 | Delta Four | 1 January 1951 | 1 January 1952",
         ]
         XCTAssertNil(WebPageRead.count(lines: lines, title: "List of governors of Somewhere", question: "first governor of somewhere"))
     }
@@ -197,8 +202,10 @@ final class WebPageReadTests: XCTestCase {
 
     func testSummaryTablesWithoutDatesAreNotCounted() throws {
         let lines = Self.pmRows + ["‖",
-            "| Name | Party | Length of term", "| Narendra Modi | BJP | 12 years", "| Indira Gandhi | INC | 11 years", "| Jawaharlal Nehru | INC | 16 years"]
-        let count = try XCTUnwrap(WebPageRead.count(lines: lines, title: "List of prime ministers of India", question: "first prime minister of india"))
+            "| Name | Party | Length of term", "| Narendra Modi | BJP | 12 years",
+            "| Indira Gandhi | INC | 11 years", "| Jawaharlal Nehru | INC | 16 years"]
+        let count = try XCTUnwrap(WebPageRead.count(
+            lines: lines, title: "List of prime ministers of India", question: "first prime minister of india"))
         XCTAssertEqual(count.usual, "Jawaharlal Nehru")
     }
 

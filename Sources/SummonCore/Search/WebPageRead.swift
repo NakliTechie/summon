@@ -86,7 +86,8 @@ public enum WebPageRead {
             out += source.substring(with: NSRange(location: position, length: start.range.location - position)) + " "
             var depth = 0
             var end = source.length
-            for match in tag.matches(in: html, range: NSRange(location: start.range.location, length: source.length - start.range.location)) {
+            let rest = NSRange(location: start.range.location, length: source.length - start.range.location)
+            for match in tag.matches(in: html, range: rest) {
                 depth += source.substring(with: match.range(at: 1)).isEmpty ? 1 : -1
                 if depth == 0 { end = match.range.location + match.range.length; break }
             }
@@ -264,7 +265,8 @@ public enum WebPageRead {
     }
 
     /// "15 August 1947", "August 15, 1947" or "1947-08-15".
-    static let fullDate = #"\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{3,4}\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{3,4}\b|\b\d{4}-\d{2}-\d{2}\b"#
+    static let fullDate = #"\b\d{1,2} "# + months + #" \d{3,4}\b|\b"# + months + #" \d{1,2}, \d{3,4}\b|\b\d{4}-\d{2}-\d{2}\b"#
+    private static let months = "(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 
     /// A table of office holders: "term" or "office" in its header rows, and full dates in its rows.
     static func isListTable(_ table: [String]) -> Bool {
