@@ -255,6 +255,9 @@ public final class SummonAIService: @unchecked Sendable {
     /// Keyless floor used when the configured provider fails. Injectable so tests
     /// never reach the network; production keeps the Wikipedia client.
     public var fallbackProvider: any AuthorizedWebSearchProvider = WikipediaSearchClient()
+    /// Reads one Wikipedia article for list and ordinal questions (`WebPageRead`). Injectable so
+    /// tests never reach the network.
+    public var pageReader: any WikipediaArticleReading = WikipediaArticleReader()
     /// Where the optional Exa API key lives; tests point it at an item that never exists.
     public var exaKeychain = KeychainSecret.exaAPIKey
 
@@ -587,18 +590,35 @@ public final class SummonAIService: @unchecked Sendable {
                 + "(\(primaryError.localizedDescription)); answered from \(fallbackProvider.host) instead"
         }
         guard !hits.isEmpty else { return .noResults }
+        // A list or ordinal question reads the matching Wikipedia article, so the answer comes from
+        // its numbered table. Wikipedia sits under the local search consent; with Exa chosen, that
+        // consent must be granted on its own, because Exa's consent covers Exa only.
+        var page: WebHit?
+        var count: WebPageCount?
+        if WebPageRead.wantsPage(query),
+           !WebSearchProviderChoice.isExaHost(host) || webSearchConsentGranted(host: nil),
+           let read = await readPage(question: query, searchQuery: searchQuery, hits: hits, actor: actor) {
+            (page, count) = (read.page, read.count)
+        }
         // Synthesize an answer on-device when a model is available; otherwise return
         // the results themselves so web search still works without Apple Intelligence
         // (the on-device model is optional — the fetch already succeeded).
         if let completion = try? await ladder.complete(
             prompt: WebEnrich.enrichPrompt(
                 question: query, hits: hits,
-                snippetCharacters: note == nil ? provider.promptSnippetCharacters : fallbackProvider.promptSnippetCharacters
+                snippetCharacters: note == nil ? provider.promptSnippetCharacters : fallbackProvider.promptSnippetCharacters,
+                page: page
             )
         ) {
             // Name the result the answer came from, checked on the Mac; the model is not trusted to cite.
-            let source = WebAnswerSource.line(answer: completion.text, question: query, hits: hits)
-            let text = source.map { completion.text + "\n\n" + $0 } ?? completion.text
+            let source = WebAnswerSource.line(answer: completion.text, question: query, hits: hits, preferred: page)
+            var text = source.map { completion.text + "\n\n" + $0 } ?? completion.text
+            // The count worked out on the Mac is shown under the model's answer; an answer naming
+            // neither counted entry is replaced by it.
+            if let count {
+                let named = count.names.contains { completion.text.localizedCaseInsensitiveContains($0) }
+                text = named ? text + "\n" + count.line : count.line
+            }
             return .answer(text: text, rung: completion.rung, sources: hits, note: note)
         }
         return .answer(
@@ -612,18 +632,59 @@ public final class SummonAIService: @unchecked Sendable {
     /// Keyless-floor fallback for when the configured provider (SearXNG) is
     /// unreachable — re-authorizes the fallback host's egress, then searches.
     private func fallbackSearch(query: String, actor: ActorTag) async throws -> [WebHit] {
-        guard let core else { return [] }
-        let host = fallbackProvider.host.lowercased()
-        guard !host.isEmpty, let url = URL(string: "https://\(host)/") else { return [] }
+        guard let authorization = try authorizeWeb(host: fallbackProvider.host, actor: actor) else { return [] }
+        return try await fallbackProvider.search(query: query, limit: 5, authorization: authorization)
+    }
+
+    /// Journals a `.userWeb` egress intent for `host` and returns the authorization for it.
+    private func authorizeWeb(host rawHost: String, actor: ActorTag) throws -> EgressAuthorization? {
+        guard let core else { return nil }
+        let host = rawHost.lowercased()
+        guard !host.isEmpty, let url = URL(string: "https://\(host)/") else { return nil }
         let intent = try core.dispatch(
             action: .egressRequested(purpose: EgressPurpose.userWeb.rawValue, host: host),
             actor: actor
         )
-        guard let entry = try core.journal.entry(id: intent.envelopeID) else { return [] }
-        let authorization = try NetworkSovereignty.authorize(
-            url: url, purpose: .userWeb, actor: actor, journalEntry: entry
-        )
-        return try await fallbackProvider.search(query: query, limit: 5, authorization: authorization)
+        guard let entry = try core.journal.entry(id: intent.envelopeID) else { return nil }
+        return try NetworkSovereignty.authorize(url: url, purpose: .userWeb, actor: actor, journalEntry: entry)
+    }
+
+    /// The Wikipedia article for a list or ordinal question, cut to what the prompt can hold, as a
+    /// hit the source line can name. A Wikipedia hit among the results is used; otherwise one
+    /// Wikipedia search finds the article. Any failure leaves the answer to the snippets.
+    private func readPage(
+        question: String, searchQuery: String, hits: [WebHit], actor: ActorTag
+    ) async -> (page: WebHit, count: WebPageCount?)? {
+        let span = UsageLog.span("web.page", ["host": pageReader.host])
+        do {
+            var title = WebPageRead.articleTitle(in: hits)
+            if title == nil, fallbackProvider.host.lowercased() == pageReader.host.lowercased() {
+                title = WebPageRead.articleTitle(in: try await fallbackSearch(query: searchQuery, actor: actor))
+            }
+            guard let title else {
+                span.end(["read": "no article"])
+                return nil
+            }
+            guard let authorization = try authorizeWeb(host: pageReader.host, actor: actor) else {
+                span.end(["read": "not authorized"])
+                return nil
+            }
+            let lines = try await pageReader.read(title: title, authorization: authorization)
+            let excerpt = WebPageRead.excerpt(lines: lines, question: question)
+            guard !excerpt.isEmpty else {
+                span.end(["read": "empty", "title": title])
+                return nil
+            }
+            // The count goes first, so the model reads it before the rows it was taken from.
+            let count = WebPageRead.count(lines: lines, title: title, question: question)
+            let text = count.map { $0.line + "\n" + excerpt } ?? excerpt
+            span.end(["title": title, "chars": String(text.count), "counted": count == nil ? "no" : "yes"])
+            let key = title.replacingOccurrences(of: " ", with: "_")
+            return (WebHit(title: title, url: "https://\(pageReader.host)/wiki/\(key)", snippet: text), count)
+        } catch {
+            span.fail(error)
+            return nil
+        }
     }
 
     public func accept(id: UUID, actor: ActorTag = .user) throws -> StagedAIProposal? {

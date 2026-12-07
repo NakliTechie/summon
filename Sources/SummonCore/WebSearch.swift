@@ -564,7 +564,11 @@ public enum WebEnrich {
     }
 
     /// Build a prompt for L1/L0 from hits + question.
-    public static func enrichPrompt(question: String, hits: [WebHit], snippetCharacters: Int = 200) -> String {
+    /// `page` is an article read in full for a list or ordinal question (`WebPageRead`); it goes
+    /// first, with its own numbering, because it is the fuller source.
+    public static func enrichPrompt(
+        question: String, hits: [WebHit], snippetCharacters: Int = 200, page: WebHit? = nil
+    ) -> String {
         var lines = [
             "Answer the question using only the sources below. Be concise.",
             "If a source says the answer depends on how something is counted (an acting or interim "
@@ -574,8 +578,17 @@ public enum WebEnrich {
                 + "must NEVER claim you did or that anything was staged. If the sources "
                 + "do not answer the question, say so plainly.",
             "Question: \(question)",
-            "Sources:",
         ]
+        if let page {
+            lines.append("Page read in full: \(page.title) — \(page.url)")
+            lines.append("Count \"first\", \"second\" or \"how many\" from this page's rows, top to bottom; the same "
+                + "name on several rows is one entry. Rows marked acting or interim are left out of the usual "
+                + "count: when one comes before your answer, give the answer both ways in one sentence (without "
+                + "and with the acting holder). A line starting \"Counted on this Mac\" was worked out from these rows: "
+                + "answer with it, and when it gives two answers, give both. Name the page in your answer.")
+            lines.append(page.snippet)
+        }
+        lines.append("Sources:")
         for (i, h) in hits.enumerated() {
             lines.append("\(i + 1). \(h.title) — \(h.url)\n   \(h.snippet.prefix(snippetCharacters))")
         }

@@ -74,4 +74,20 @@ final class WebAnswerSourceTests: XCTestCase {
     func testThePromptAsksForACountingCaveat() {
         XCTAssertTrue(WebEnrich.enrichPrompt(question: question, hits: hits).contains("how something is counted"))
     }
+
+    func testAPageReadInFullIsNamedWhenItStatesTheAnswer() {
+        let snippet = WebHit(title: "Know Your Prime Minister", url: "https://www.pmml.nic.in/k",
+                             snippet: "Shri Lal Bahadur Shastri was the third Prime Minister of India, Jai Jawan")
+        let page = WebHit(title: "List of prime ministers of India", url: "https://en.wikipedia.org/wiki/List",
+                          snippet: "| Lal Bahadur Shastri | 9 June 1964")
+        XCTAssertEqual(
+            WebAnswerSource.line(answer: "Shri Lal Bahadur Shastri was the third.", question: "third pm of india",
+                                 hits: [snippet], preferred: page),
+            "From: List of prime ministers of India (en.wikipedia.org)")
+        let silentPage = WebHit(title: "List of rivers", url: "https://en.wikipedia.org/wiki/R", snippet: "| Ganga")
+        XCTAssertEqual(
+            WebAnswerSource.line(answer: "Shri Lal Bahadur Shastri was the third.", question: "third pm of india",
+                                 hits: [snippet], preferred: silentPage),
+            "From: Know Your Prime Minister (pmml.nic.in)")
+    }
 }

@@ -8,11 +8,18 @@ import Foundation
 /// each result's title and snippet. The result stating most of them is named; when none states
 /// any, the card says so, so an answer from the model's memory is not mistaken for a sourced one.
 public enum WebAnswerSource {
-    public static func line(answer: String, question: String, hits: [WebHit]) -> String? {
-        guard !hits.isEmpty, !saysSourcesDoNotAnswer(answer) else { return nil }
+    /// `preferred` is a page read in full (`WebPageRead`): it is named whenever it states the answer,
+    /// because the answer was told to come from it, even when a snippet matches as well.
+    public static func line(answer: String, question: String, hits: [WebHit], preferred: WebHit? = nil) -> String? {
+        guard !hits.isEmpty || preferred != nil, !saysSourcesDoNotAnswer(answer) else { return nil }
         let asked = Set(words(question))
         let distinctive = Set(words(answer)).subtracting(asked).subtracting(stopWords)
         guard !distinctive.isEmpty else { return nil }
+        if let preferred, distinctive.intersection(Set(words(preferred.title + " " + preferred.snippet))).count * 2
+            >= distinctive.count {
+            return name(preferred)
+        }
+        let hits = (preferred.map { [$0] } ?? []) + hits
         // Most distinctive words first; on a tie, most of the answer's words in all (so "Alice won the
         // race" goes to the result saying she won, not the one saying she withdrew). The named result
         // must state at least half the distinctive words.
@@ -30,7 +37,10 @@ public enum WebAnswerSource {
         guard let best, best.score * 2 >= distinctive.count else {
             return "No result above states this answer; check it before relying on it."
         }
-        let hit = hits[best.index]
+        return name(hits[best.index])
+    }
+
+    private static func name(_ hit: WebHit) -> String {
         let site = URL(string: hit.url)?.host.map { $0.hasPrefix("www.") ? String($0.dropFirst(4)) : $0 }
         return "From: \(hit.title)" + (site.map { " (\($0))" } ?? "")
     }
