@@ -613,11 +613,17 @@ public final class SummonAIService: @unchecked Sendable {
             // Name the result the answer came from, checked on the Mac; the model is not trusted to cite.
             let source = WebAnswerSource.line(answer: completion.text, question: query, hits: hits, preferred: page)
             var text = source.map { completion.text + "\n\n" + $0 } ?? completion.text
-            // The count worked out on the Mac is shown under the model's answer; an answer naming
-            // neither counted entry is replaced by it.
+            // The count worked out on the Mac is shown under the model's answer. An answer that names
+            // neither counted entry, or names another entry of the list ("the third was Morarji
+            // Desai, not Indira Gandhi"), is replaced by it.
             if let count {
-                let named = count.names.contains { completion.text.localizedCaseInsensitiveContains($0) }
-                text = named ? text + "\n" + count.line : count.line
+                let answer = completion.text
+                let named = count.names.contains { answer.localizedCaseInsensitiveContains($0) }
+                let contradicted = count.others.contains { other in
+                    answer.localizedCaseInsensitiveContains(other)
+                        && !count.names.contains { $0.localizedCaseInsensitiveContains(other) }
+                }
+                text = named && !contradicted ? text + "\n" + count.line : count.line
             }
             return .answer(text: text, rung: completion.rung, sources: hits, note: note)
         }

@@ -45,12 +45,12 @@ public enum WebPageRead {
         let drop = [
             #"<style[\s\S]*?</style>"#, #"<script[\s\S]*?</script>"#,
             #"<sup[^>]*class="[^"]*reference[^"]*"[\s\S]*?</sup>"#,
-            #"<table[^>]*class="[^"]*(?:navbox|sidebar|infobox|metadata|ambox)[^"]*"[\s\S]*?</table>"#,
             #"<span[^>]*class="[^"]*(?:mw-editsection|sortkey)[^"]*"[\s\S]*?</span>"#,
         ]
         for pattern in drop {
             text = text.replacingOccurrences(of: pattern, with: " ", options: [.regularExpression, .caseInsensitive])
         }
+        text = removeTables(in: text, classes: #"navbox|sidebar|infobox|metadata|ambox"#)
         // Two tables with nothing between them must not merge into one list.
         text = text.replacingOccurrences(of: #"<table[^>]*>"#, with: "\n\(tableStart)\n", options: [.regularExpression, .caseInsensitive])
         text = flattenTableRows(text)
@@ -69,6 +69,31 @@ public enum WebPageRead {
             line = line.trimmingCharacters(in: .whitespaces)
             return line.isEmpty ? nil : line
         }
+    }
+
+    /// Removes each table whose class matches `classes`, together with any tables nested inside
+    /// it: a regular expression alone would stop at the first inner "</table>".
+    static func removeTables(in html: String, classes: String) -> String {
+        guard let open = try? NSRegularExpression(
+            pattern: #"<table[^>]*class="[^"]*(?:"# + classes + #")[^"]*"[^>]*>"#, options: [.caseInsensitive]),
+            let tag = try? NSRegularExpression(pattern: #"<(/?)table\b[^>]*>"#, options: [.caseInsensitive])
+        else { return html }
+        let source = html as NSString
+        var out = ""
+        var position = 0
+        while position < source.length,
+              let start = open.firstMatch(in: html, range: NSRange(location: position, length: source.length - position)) {
+            out += source.substring(with: NSRange(location: position, length: start.range.location - position)) + " "
+            var depth = 0
+            var end = source.length
+            for match in tag.matches(in: html, range: NSRange(location: start.range.location, length: source.length - start.range.location)) {
+                depth += source.substring(with: match.range(at: 1)).isEmpty ? 1 : -1
+                if depth == 0 { end = match.range.location + match.range.length; break }
+            }
+            position = end
+        }
+        if position < source.length { out += source.substring(from: position) }
+        return out
     }
 
     /// A line of its own where each table starts; `excerpt` ends the current table there.
@@ -116,7 +141,9 @@ public enum WebPageRead {
             return true
         }
         if let lead { _ = add(String(lead.prefix(500))) }
-        if let table = mainTable(tables, score: score) {
+        // A list split across tables (one per era or republic) is read as one, in page order.
+        let lists = tables.filter(isListTable)
+        if let table = lists.isEmpty ? mainTable(tables, score: score) : lists.flatMap({ $0 }) {
             // A row's first cells name the entry and its dates; later cells (ministries, notes)
             // would crowd out the rows an ordinal counts through.
             for row in table where !add(String(row.prefix(180))) { break }
@@ -176,41 +203,98 @@ public enum WebPageRead {
         return nil
     }
 
-    /// For an ordinal question, the entry at that position counted from the main table on the Mac,
-    /// both without and with acting or interim holders when they differ. The model is not trusted to
-    /// count: on 2026-12-07 Apple FM, given the table and told how to count, still answered "the
-    /// third prime minister of India is Lal Bahadur Shastri, with the exception of the Wikipedia page
-    /// that lists him as acting prime minister".
+    /// For an ordinal question, the entry at that position counted on the Mac from the article's
+    /// list tables. The model is not trusted to count: on 2026-12-07 Apple FM, given the table and
+    /// told how to count, still answered "the third prime minister of India is Lal Bahadur Shastri,
+    /// with the exception of the Wikipedia page that lists him as acting prime minister".
     ///
     /// Only a "List of" article whose title holds the question's words is counted, so a count is
-    /// never taken from a table about something else. An entry row has at least four cells (rows
-    /// with fewer continue another column's rowspan, such as a head of state's term); its name is
-    /// the first cell up to the first bracket. A name on several rows is one entry, at its first
-    /// position.
+    /// never taken from a table about something else. A list split across several tables (France,
+    /// one per republic) is read as one, in page order. A list table has "term" or "office" in its
+    /// header and full dates in its rows, which leaves out summary tables.
+    ///
+    /// When the page numbers its entries ("No.", "Nº"), the number decides: the count is the row
+    /// numbered n, and unnumbered rows (acting holders) never shift it. Without numbers, rows are
+    /// counted in order, a name on several rows at its first position, and "acting", "interim" or
+    /// "caretaker" in a row marks an acting holder. That needs the page to mark acting holders in
+    /// words: a list where a name comes back after other names and no row says "acting" (India's
+    /// presidents mark acting holders by colour alone) gets no count, because the Mac cannot tell
+    /// an acting term from a second term there.
     public static func count(lines: [String], title: String, question: String) -> WebPageCount? {
         guard let n = ordinal(in: question), titleMatches(title, question: question) else { return nil }
-        let keys = keywords(question)
-        let (tables, _) = split(lines)
-        guard let table = mainTable(tables, score: { line in
-            let words = Set(tokens(line))
-            return keys.filter { words.contains($0) }.count
-        }) else { return nil }
-        var entries: [(name: String, acting: Bool)] = []
-        var seen = Set<String>()
-        for row in table.dropFirst() {
-            let cells = row.dropFirst(2).components(separatedBy: " | ")
-            guard cells.count >= 4, let first = cells.first else { continue }
-            let acting = first.range(of: #"\b(?:acting|interim|caretaker)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
-            let name = String(first.prefix { $0 != "(" && $0 != "[" }).trimmingCharacters(in: .whitespaces)
-            guard name.count >= 3, name.first?.isLetter == true, !seen.contains(name.lowercased()) else { continue }
-            seen.insert(name.lowercased())
-            entries.append((name, acting))
+        let lists = split(lines).tables.filter(isListTable)
+        guard !lists.isEmpty else { return nil }
+        let numbered = lists.filter { numberHeader($0) }
+        if !numbered.isEmpty {
+            var names: [String] = []
+            var matches: [String] = []
+            for row in numbered.flatMap({ $0.dropFirst() }) {
+                let cells = row.dropFirst(2).components(separatedBy: " | ")
+                guard let number = Int(cells.first?.trimmingCharacters(in: .whitespaces) ?? ""),
+                      let name = entryName(cells.dropFirst()) else { continue }
+                if !names.contains(name) { names.append(name) }
+                if number == n, !matches.contains(name) { matches.append(name) }
+            }
+            guard matches.count == 1, let usual = matches.first else { return nil }
+            return WebPageCount(position: n, usual: usual, withActing: nil, acting: [], page: title,
+                                others: names.filter { $0 != usual })
         }
+        var entries: [(name: String, acting: Bool)] = []
+        var lastName: String?
+        var returned = false
+        for row in lists.flatMap({ $0.dropFirst() }) where row.range(of: fullDate, options: .regularExpression) != nil {
+            let cells = row.dropFirst(2).components(separatedBy: " | ")
+            guard let name = entryName(cells[...]) else { continue }
+            let acting = row.range(of: #"\b(?:acting|interim|caretaker)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+            if entries.contains(where: { $0.name == name }) {
+                if name != lastName { returned = true }
+            } else {
+                entries.append((name, acting))
+            }
+            lastName = name
+        }
+        if returned, !entries.contains(where: \.acting) { return nil }
         let usual = entries.filter { !$0.acting }
         guard n <= usual.count else { return nil }
         let withActing = n <= entries.count && entries[n - 1].name != usual[n - 1].name ? entries[n - 1].name : nil
+        let chosen = Set([usual[n - 1].name] + (withActing.map { [$0] } ?? []))
         return WebPageCount(position: n, usual: usual[n - 1].name, withActing: withActing,
-                            acting: entries.filter(\.acting).map(\.name), page: title)
+                            acting: entries.filter(\.acting).map(\.name), page: title,
+                            others: entries.map(\.name).filter { !chosen.contains($0) })
+    }
+
+    /// "15 August 1947", "August 15, 1947" or "1947-08-15".
+    static let fullDate = #"\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{3,4}\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{3,4}\b|\b\d{4}-\d{2}-\d{2}\b"#
+
+    /// A table of office holders: "term" or "office" in its header rows, and full dates in its rows.
+    static func isListTable(_ table: [String]) -> Bool {
+        let header = table.prefix(2).joined(separator: " ").lowercased()
+        guard header.contains("term") || header.contains("office") else { return false }
+        // A numbered section can hold one holder (France's Second Republic); an unnumbered table needs two.
+        let dated = table.dropFirst().filter { $0.range(of: fullDate, options: .regularExpression) != nil }.count
+        return dated >= (numberHeader(table) ? 1 : 2)
+    }
+
+    /// The table numbers its entries in its first column.
+    static func numberHeader(_ table: [String]) -> Bool {
+        guard let first = table.first?.dropFirst(2).components(separatedBy: " | ").first else { return false }
+        let cell = first.trimmingCharacters(in: .whitespaces).lowercased()
+        return ["no.", "no", "nº", "n°", "#", "number"].contains(cell)
+    }
+
+    /// The first cell that reads as a person's name, up to a bracket or an "MP for" note.
+    static func entryName(_ cells: ArraySlice<String>) -> String? {
+        for cell in cells {
+            var name = cell.replacingOccurrences(of: "\u{200B}", with: "")
+            for stop in ["(", "[", " MP for ", " MP ", " Acting", " acting", "†"] {
+                if let range = name.range(of: stop) { name = String(name[..<range.lowerBound]) }
+            }
+            name = name.trimmingCharacters(in: .whitespaces)
+            if name.count >= 3, name.first?.isLetter == true, name.range(of: fullDate, options: .regularExpression) == nil {
+                return name
+            }
+        }
+        return nil
     }
 
     /// A "List of" article whose title holds every content word of the question ("prime minister"
@@ -299,6 +383,17 @@ public struct WebPageCount: Sendable, Equatable {
     public let withActing: String?
     public let acting: [String]
     public let page: String
+    /// The other entries of the list: an answer naming one of them contradicts the count.
+    public let others: [String]
+
+    public init(position: Int, usual: String, withActing: String?, acting: [String], page: String, others: [String] = []) {
+        self.position = position
+        self.usual = usual
+        self.withActing = withActing
+        self.acting = acting
+        self.page = page
+        self.others = others
+    }
 
     public var names: [String] { [usual] + (withActing.map { [$0] } ?? []) }
 

@@ -136,4 +136,81 @@ final class WebPageReadTests: XCTestCase {
         XCTAssertNotNil(WebPageRead.count(
             lines: Self.pmRows, title: "List of prime ministers of India", question: "third prime minister of india"))
     }
+
+    // Shapes from the real pages Codex named on 2026-12-07 (cut down by hand).
+
+    func testANumberedListCountsByItsNumbersAcrossTables() throws {
+        // France: one table per republic, acting holders unnumbered ("—").
+        let lines = [
+            "| Nº | Portrait | Name (Birth–Death) | Term of office | Time in office",
+            "| 1 | Louis-Napoléon Bonaparte (1808–1873) | 20 December 1848 | 2 December 1852 | 3 years",
+            "| 1848", "‖",
+            "| Nº | Portrait | Name (Birth–Death) | Term of office | Time in office",
+            "| 2 | Adolphe Thiers (1797–1877) | 31 August 1871 | 24 May 1873 | 1 year",
+            "| Initially a moderate monarchist, named President of France.",
+            "| — | Jules Dufaure Acting (1798–1881) | 24 May 1873 | 24 May 1873 | 0 days",
+            "| 3 | Patrice de MacMahon (1808–1893) | 24 May 1873 | 30 January 1879 | 5 years",
+            "| 4 | Jules Grévy (1807–1891) | 30 January 1879 | 2 December 1887 | 8 years",
+        ]
+        let third = try XCTUnwrap(WebPageRead.count(lines: lines, title: "List of presidents of France", question: "third president of france"))
+        XCTAssertEqual(third.usual, "Patrice de MacMahon")
+        XCTAssertNil(third.withActing)
+        XCTAssertTrue(third.others.contains("Jules Grévy"))
+        let first = try XCTUnwrap(WebPageRead.count(lines: lines, title: "List of presidents of France", question: "first president of france"))
+        XCTAssertEqual(first.usual, "Louis-Napoléon Bonaparte")
+    }
+
+    func testANumberedListNamesTheSamePersonForTwoNumbers() throws {
+        let lines = [
+            "| No. | Portrait | Name (birth–death) | Term | Party",
+            "| 22 | Grover Cleveland (1837–1908) | March 4, 1885 – March 4, 1889 | Democratic",
+            "| 23 | Benjamin Harrison (1833–1901) | March 4, 1889 – March 4, 1893 | Republican",
+            "| 24 | Grover Cleveland (1837–1908) | March 4, 1893 – March 4, 1897 | Democratic",
+        ]
+        let title = "List of presidents of the United States"
+        XCTAssertEqual(WebPageRead.count(lines: lines, title: title, question: "24th president of the united states")?.usual, "Grover Cleveland")
+        XCTAssertEqual(WebPageRead.count(lines: lines, title: title, question: "23rd president of the united states")?.usual, "Benjamin Harrison")
+    }
+
+    func testNumbersThatRestartGiveNoCount() {
+        let lines = [
+            "| No. | Name | Term of office", "| 1 | Alpha One | 1 January 1900 | 1 January 1901", "| 2 | Beta Two | 1 January 1901 | 1 January 1902", "‖",
+            "| No. | Name | Term of office", "| 1 | Gamma Three | 1 January 1950 | 1 January 1951", "| 2 | Delta Four | 1 January 1951 | 1 January 1952",
+        ]
+        XCTAssertNil(WebPageRead.count(lines: lines, title: "List of governors of Somewhere", question: "first governor of somewhere"))
+    }
+
+    func testAListThatMarksActingHoldersOnlyByColourGetsNoCount() {
+        // India's presidents: V. V. Giri served as acting president, then was elected; no row says "acting".
+        let lines = [
+            "| Portrait | Name | Term of office | Election",
+            "| Rajendra Prasad | 26 January 1950 | 13 May 1962 | 1952",
+            "| Sarvepalli Radhakrishnan | 13 May 1962 | 13 May 1967 | 1962",
+            "| Zakir Husain | 13 May 1967 | 3 May 1969 | 1967",
+            "| V. V. Giri | 3 May 1969 | 20 July 1969 | –",
+            "| Mohammad Hidayatullah | 20 July 1969 | 24 August 1969 | –",
+            "| V. V. Giri | 24 August 1969 | 24 August 1974 | 1969",
+            "| Fakhruddin Ali Ahmed | 24 August 1974 | 11 February 1977 | 1974",
+        ]
+        XCTAssertNil(WebPageRead.count(lines: lines, title: "List of presidents of India", question: "fifth president of india"))
+    }
+
+    func testSummaryTablesWithoutDatesAreNotCounted() throws {
+        let lines = Self.pmRows + ["‖",
+            "| Name | Party | Length of term", "| Narendra Modi | BJP | 12 years", "| Indira Gandhi | INC | 11 years", "| Jawaharlal Nehru | INC | 16 years"]
+        let count = try XCTUnwrap(WebPageRead.count(lines: lines, title: "List of prime ministers of India", question: "first prime minister of india"))
+        XCTAssertEqual(count.usual, "Jawaharlal Nehru")
+    }
+
+    func testANavigationBoxWithANestedTableIsDroppedWhole() {
+        let html = """
+        <table class="navbox"><tr><td><table class="nowraplinks"><tr><td>Inner</td></tr></table></td></tr>
+        <tr><td>Outer row after the inner table</td></tr></table>
+        <p>Kept paragraph.</p>
+        """
+        let all = WebPageRead.lines(fromArticleHTML: html).joined(separator: "\n")
+        XCTAssertFalse(all.contains("Outer row"), all)
+        XCTAssertFalse(all.contains("Inner"), all)
+        XCTAssertTrue(all.contains("Kept paragraph."), all)
+    }
 }
