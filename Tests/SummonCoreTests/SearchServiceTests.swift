@@ -157,7 +157,9 @@ final class SearchServiceTests: XCTestCase {
         let result = try MdfindSpotlightIndex.runBoundedCommand(
             executableURL: scriptURL,
             arguments: [],
-            timeout: 1,
+            // The script must print before the limit; under a load average of 14 (2026-12-07) a
+            // 1 s limit expired before the shell started, so the limit leaves room for that.
+            timeout: 4,
             maximumOutputBytes: 64 * 1_024
         )
         let paths = MdfindSpotlightIndex.paths(
@@ -183,7 +185,9 @@ final class SearchServiceTests: XCTestCase {
         let result = try MdfindSpotlightIndex.runBoundedCommand(
             executableURL: scriptURL,
             arguments: [],
-            timeout: 1,
+            // The script must print before the limit; under a load average of 14 (2026-12-07) a
+            // 1 s limit expired before the shell started, so the limit leaves room for that.
+            timeout: 4,
             maximumOutputBytes: 64 * 1_024
         )
         let paths = MdfindSpotlightIndex.paths(
