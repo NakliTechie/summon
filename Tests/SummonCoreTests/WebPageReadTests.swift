@@ -220,4 +220,48 @@ final class WebPageReadTests: XCTestCase {
         XCTAssertFalse(all.contains("Inner"), all)
         XCTAssertTrue(all.contains("Kept paragraph."), all)
     }
+
+    // Second Codex round on 2026-12-07.
+
+    func testNumberedMinistriesBesideAnUnnumberedHolderListGiveNoCount() {
+        let lines = [
+            "| Portrait | Name | Term of office", "| Alpha One | 1 January 1900 | 1 January 1901",
+            "| Beta Two | 1 January 1901 | 1 January 1902", "| Gamma Three | 1 January 1902 | 1 January 1903", "‖",
+            "| No. | Ministry | Term of office", "| 1 | First ministry | 1 January 1900 | 1 January 1901",
+            "| 2 | Second ministry | 1 January 1901 | 1 January 1902", "| 3 | Third ministry | 1 January 1902 | 1 January 1903",
+        ]
+        XCTAssertNil(WebPageRead.count(lines: lines, title: "List of premiers of Somewhere", question: "third premier of somewhere"))
+    }
+
+    func testAContinuationRowNeverGivesALaterCellAsAHolder() throws {
+        let lines = [
+            "| Name | Term of office | Party", "| Alpha One | 1 January 1900 | 1 January 1904 | Labour",
+            "| 1 January 1902 | Labour | Second ministry", "| Beta Two | 1 January 1904 | 1 January 1908 | Liberal",
+        ]
+        let second = try XCTUnwrap(WebPageRead.count(
+            lines: lines, title: "List of premiers of Somewhere", question: "second premier of somewhere"))
+        XCTAssertEqual(second.usual, "Beta Two")
+    }
+
+    func testAnEraSectionWithOneHolderStillCounts() throws {
+        let lines = [
+            "| Name | Term of office", "| Alpha One | 1 January 1900 | 1 January 1904", "| Alpha One portrait note", "‖",
+            "| Name | Term of office", "| Beta Two | 1 January 1910 | 1 January 1914", "| Gamma Three | 1 January 1914 | 1 January 1918",
+        ]
+        let second = try XCTUnwrap(WebPageRead.count(
+            lines: lines, title: "List of premiers of Somewhere", question: "second premier of somewhere"))
+        XCTAssertEqual(second.usual, "Beta Two")
+    }
+
+    func testANumberedCountListsUnnumberedActingHoldersAsOtherEntries() throws {
+        let lines = [
+            "| Nº | Portrait | Name (Birth–Death) | Term of office",
+            "| 2 | Adolphe Thiers (1797–1877) | 31 August 1871 | 24 May 1873",
+            "| — | Jules Dufaure Acting (1798–1881) | 24 May 1873 | 24 May 1873",
+            "| 3 | Patrice de MacMahon (1808–1893) | 24 May 1873 | 30 January 1879",
+        ]
+        let third = try XCTUnwrap(WebPageRead.count(
+            lines: lines, title: "List of presidents of France", question: "third president of france"))
+        XCTAssertTrue(third.others.contains("Jules Dufaure"), "\(third.others)")
+    }
 }

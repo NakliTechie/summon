@@ -614,8 +614,8 @@ public final class SummonAIService: @unchecked Sendable {
             let source = WebAnswerSource.line(answer: completion.text, question: query, hits: hits, preferred: page)
             var text = source.map { completion.text + "\n\n" + $0 } ?? completion.text
             // The count worked out on the Mac is shown under the model's answer. An answer that names
-            // neither counted entry, or names another entry of the list ("the third was Morarji
-            // Desai, not Indira Gandhi"), is replaced by it.
+            // neither counted entry, names another entry of the list ("the third was Morarji
+            // Desai"), or denies something, is replaced by it.
             if let count {
                 let answer = completion.text
                 let named = count.names.contains { answer.localizedCaseInsensitiveContains($0) }
@@ -623,7 +623,10 @@ public final class SummonAIService: @unchecked Sendable {
                     answer.localizedCaseInsensitiveContains(other)
                         && !count.names.contains { $0.localizedCaseInsensitiveContains(other) }
                 }
-                text = named && !contradicted ? text + "\n" + count.line : count.line
+                // "Indira Gandhi was not the third" names the counted entry to deny it.
+                let denies = answer.range(of: #"\b(?:not|never|isn't|wasn't|incorrect|wrong)\b"#,
+                                          options: [.regularExpression, .caseInsensitive]) != nil
+                text = named && !contradicted && !denies ? text + "\n" + count.line : count.line
             }
             return .answer(text: text, rung: completion.rung, sources: hits, note: note)
         }

@@ -226,15 +226,24 @@ public enum WebPageRead {
         let lists = split(lines).tables.filter(isListTable)
         guard !lists.isEmpty else { return nil }
         let numbered = lists.filter { numberHeader($0) }
+        // Unnumbered tables beside numbered ones are fine when they list the same thing (France's
+        // provisional heads, under the same "Name (Birth–Death)" header). Anything else (holders
+        // beside numbered ministries) leaves the Mac unable to tell which list the question means.
+        if !numbered.isEmpty {
+            let numberedNames = Set(numbered.compactMap(nameHeader))
+            let sameList = lists.allSatisfy { numberHeader($0) || nameHeader($0).map(numberedNames.contains) == true }
+            guard sameList else { return nil }
+        }
         if !numbered.isEmpty {
             var names: [String] = []
             var matches: [String] = []
-            for row in numbered.flatMap({ $0.dropFirst() }) {
+            for row in numbered.flatMap({ $0.dropFirst() }) where row.range(of: fullDate, options: .regularExpression) != nil {
                 let cells = row.dropFirst(2).components(separatedBy: " | ")
-                guard let number = Int(cells.first?.trimmingCharacters(in: .whitespaces) ?? ""),
-                      let name = entryName(cells.dropFirst()) else { continue }
+                let mark = cells.first?.trimmingCharacters(in: .whitespaces) ?? ""
+                // Unnumbered rows ("—", acting holders) never take a number but stay list entries.
+                guard let name = entryName(cells.dropFirst()) else { continue }
                 if !names.contains(name) { names.append(name) }
-                if number == n, !matches.contains(name) { matches.append(name) }
+                if Int(mark) == n, !matches.contains(name) { matches.append(name) }
             }
             guard matches.count == 1, let usual = matches.first else { return nil }
             return WebPageCount(position: n, usual: usual, withActing: nil, acting: [], page: title,
@@ -272,9 +281,15 @@ public enum WebPageRead {
     static func isListTable(_ table: [String]) -> Bool {
         let header = table.prefix(2).joined(separator: " ").lowercased()
         guard header.contains("term") || header.contains("office") else { return false }
-        // A numbered section can hold one holder (France's Second Republic); an unnumbered table needs two.
-        let dated = table.dropFirst().filter { $0.range(of: fullDate, options: .regularExpression) != nil }.count
-        return dated >= (numberHeader(table) ? 1 : 2)
+        // A section can hold one holder (France's Second Republic); summary tables hold no full dates.
+        return table.dropFirst().contains { $0.range(of: fullDate, options: .regularExpression) != nil }
+    }
+
+    /// The header cell that names the entries ("Name (Birth–Death)"), lowercased.
+    static func nameHeader(_ table: [String]) -> String? {
+        table.first?.dropFirst(2).components(separatedBy: " | ")
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+            .first { $0.hasPrefix("name") }
     }
 
     /// The table numbers its entries in its first column.
@@ -284,19 +299,19 @@ public enum WebPageRead {
         return ["no.", "no", "nº", "n°", "#", "number"].contains(cell)
     }
 
-    /// The first cell that reads as a person's name, up to a bracket or an "MP for" note.
+    /// The row's first non-empty cell, up to a bracket or an "MP for" note, when it reads as a
+    /// person's name. Only the first cell is taken: a continuation row ("Labour | Second ministry")
+    /// must not yield a later cell as a holder.
     static func entryName(_ cells: ArraySlice<String>) -> String? {
-        for cell in cells {
-            var name = cell.replacingOccurrences(of: "\u{200B}", with: "")
-            for stop in ["(", "[", " MP for ", " MP ", " Acting", " acting", "†"] {
-                if let range = name.range(of: stop) { name = String(name[..<range.lowerBound]) }
-            }
-            name = name.trimmingCharacters(in: .whitespaces)
-            if name.count >= 3, name.first?.isLetter == true, name.range(of: fullDate, options: .regularExpression) == nil {
-                return name
-            }
+        guard var name = cells.map({ $0.replacingOccurrences(of: "\u{200B}", with: "").trimmingCharacters(in: .whitespaces) })
+            .first(where: { !$0.isEmpty }) else { return nil }
+        for stop in ["(", "[", " MP for ", " MP ", " Acting", " acting", "†"] {
+            if let range = name.range(of: stop) { name = String(name[..<range.lowerBound]) }
         }
-        return nil
+        name = name.trimmingCharacters(in: .whitespaces)
+        guard name.count >= 3, name.first?.isLetter == true, name.range(of: fullDate, options: .regularExpression) == nil
+        else { return nil }
+        return name
     }
 
     /// A "List of" article whose title holds every content word of the question ("prime minister"

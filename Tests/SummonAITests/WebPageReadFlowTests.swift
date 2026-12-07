@@ -158,4 +158,16 @@ final class WebPageReadFlowTests: XCTestCase {
         XCTAssertTrue(text.hasPrefix("Counted on this Mac"), text)
         XCTAssertFalse(text.contains("Nehru, not"), text)
     }
+
+    func testAnAnswerDenyingTheCountedEntryIsReplacedByTheCount() async throws {
+        let log = PromptLog()
+        let (service, _) = try service(log: log, reader: FakeReader(lines: articleLines),
+                                       text: "Indira Gandhi was not the third prime minister.")
+        let provider = FakeAuthorizedWebSearchProvider(host: "127.0.0.1", hits: [listHit])
+
+        let outcome = try await service.searchAndAnswer(query: "who was the third prime minister of India", provider: provider)
+
+        guard case let .answer(text, _, _, _) = outcome else { return XCTFail("expected an answer, got \(outcome)") }
+        XCTAssertTrue(text.hasPrefix("Counted on this Mac"), text)
+    }
 }
