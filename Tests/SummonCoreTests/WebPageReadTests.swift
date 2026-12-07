@@ -157,7 +157,6 @@ final class WebPageReadTests: XCTestCase {
         let third = try XCTUnwrap(WebPageRead.count(lines: lines, title: france, question: "third president of france"))
         XCTAssertEqual(third.usual, "Patrice de MacMahon")
         XCTAssertNil(third.withActing)
-        XCTAssertTrue(third.others.contains("Jules Grévy"))
         let first = try XCTUnwrap(WebPageRead.count(lines: lines, title: france, question: "first president of france"))
         XCTAssertEqual(first.usual, "Louis-Napoléon Bonaparte")
     }
@@ -247,10 +246,33 @@ final class WebPageReadTests: XCTestCase {
         XCTAssertNil(WebPageRead.count(lines: lines, title: "List of premiers of Somewhere", question: "third premier of somewhere"))
     }
 
-    func testTablesUnderDifferentNameHeadersGiveNoCount() {
+    func testASummaryWithANameColumnIsNotAListTable() throws {
+        // "Name | Office | Since" lists current offices, not holders over time.
         let lines = [
             "| Name | Office | Since", "| Prime minister | Head of government | 1 January 2020",
             "| Deputy | Deputy head | 1 January 2021", "‖",
+            "| Name | Term of office", "| Alpha One | 1 January 1900 | 1 January 1901",
+            "| Beta Two | 1 January 1901 | 1 January 1902",
+        ]
+        let first = try XCTUnwrap(WebPageRead.count(
+            lines: lines, title: "List of premiers of Somewhere", question: "first premier of somewhere"))
+        XCTAssertEqual(first.usual, "Alpha One")
+    }
+
+    func testAPortraitPlaceholderIsNotAName() throws {
+        let lines = [
+            "| No. | Portrait | Name | Term of office", "| 1 | No portrait | Alpha One | 1 January 1900 | 1 January 1901",
+            "| 2 | Beta Two | 1 January 1901 | 1 January 1902",
+        ]
+        let first = try XCTUnwrap(WebPageRead.count(
+            lines: lines, title: "List of premiers of Somewhere", question: "first premier of somewhere"))
+        XCTAssertEqual(first.usual, "Alpha One")
+    }
+
+    func testTablesUnderDifferentNameHeadersGiveNoCount() {
+        let lines = [
+            "| Name of deputy | Term", "| Gamma Three | 1 January 1900 | 1 January 1901",
+            "| Delta Four | 1 January 1901 | 1 January 1902", "‖",
             "| Name (born – died) | Term of office", "| Alpha One | 1 January 1900 | 1 January 1901",
             "| Beta Two | 1 January 1901 | 1 January 1902",
         ]
@@ -275,17 +297,5 @@ final class WebPageReadTests: XCTestCase {
         let second = try XCTUnwrap(WebPageRead.count(
             lines: lines, title: "List of premiers of Somewhere", question: "second premier of somewhere"))
         XCTAssertEqual(second.usual, "Beta Two")
-    }
-
-    func testANumberedCountListsUnnumberedActingHoldersAsOtherEntries() throws {
-        let lines = [
-            "| Nº | Portrait | Name (Birth–Death) | Term of office",
-            "| 2 | Adolphe Thiers (1797–1877) | 31 August 1871 | 24 May 1873",
-            "| — | Jules Dufaure Acting (1798–1881) | 24 May 1873 | 24 May 1873",
-            "| 3 | Patrice de MacMahon (1808–1893) | 24 May 1873 | 30 January 1879",
-        ]
-        let third = try XCTUnwrap(WebPageRead.count(
-            lines: lines, title: "List of presidents of France", question: "third president of france"))
-        XCTAssertTrue(third.others.contains("Jules Dufaure"), "\(third.others)")
     }
 }

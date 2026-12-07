@@ -613,22 +613,10 @@ public final class SummonAIService: @unchecked Sendable {
             // Name the result the answer came from, checked on the Mac; the model is not trusted to cite.
             let source = WebAnswerSource.line(answer: completion.text, question: query, hits: hits, preferred: page)
             var text = source.map { completion.text + "\n\n" + $0 } ?? completion.text
-            // The count worked out on the Mac is shown under the model's answer. An answer that names
-            // neither counted entry, names another entry of the list ("the third was Morarji
-            // Desai"), or denies something, is replaced by it.
-            if let count {
-                let answer = completion.text
-                let named = count.names.contains { answer.localizedCaseInsensitiveContains($0) }
-                let contradicted = count.others.contains { other in
-                    answer.localizedCaseInsensitiveContains(other)
-                        && !count.names.contains { $0.localizedCaseInsensitiveContains(other) }
-                }
-                // "Indira Gandhi was not the third" names the counted entry to deny it.
-                let plain = answer.replacingOccurrences(of: "\u{2019}", with: "'")
-                let denies = plain.range(of: #"\b(?:not|never|no|isn't|wasn't|aren't|weren't|incorrect|wrong|rather than|instead of)\b"#,
-                                         options: [.regularExpression, .caseInsensitive]) != nil
-                text = named && !contradicted && !denies ? text + "\n" + count.line : count.line
-            }
+            // A count worked out on the Mac replaces the model's prose: no check of the prose can tell
+            // "Indira Gandhi was the fourth" from "Indira Gandhi was the third". The count line names
+            // the page it came from.
+            if let count { text = count.line }
             return .answer(text: text, rung: completion.rung, sources: hits, note: note)
         }
         return .answer(

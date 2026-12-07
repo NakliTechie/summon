@@ -211,7 +211,7 @@ public enum WebPageRead {
     ///
     /// Only a "List of" article whose title holds the question's words is counted, so a count is
     /// never taken from a table about something else. A list split across several tables (France,
-    /// one per republic) is read as one, in page order. A list table has "term" or "office" in its
+    /// one per republic) is read as one, in page order. A list table has "term" or "took office" in its
     /// header and full dates in its rows, which leaves out summary tables.
     ///
     /// When the page numbers its entries ("No.", "Nº"), the number decides: the count is the row
@@ -229,7 +229,6 @@ public enum WebPageRead {
         // unable to tell which list the question means.
         guard !lists.isEmpty, Set(lists.compactMap(nameHeader)).count == 1 else { return nil }
         if lists.contains(where: numberHeader) {
-            var names: [String] = []
             var matches: [String] = []
             for table in lists {
                 let numbered = numberHeader(table)
@@ -239,13 +238,11 @@ public enum WebPageRead {
                     // provisional heads) never take a number but stay list entries.
                     let mark = numbered ? cells.first?.trimmingCharacters(in: .whitespaces) ?? "" : ""
                     guard let name = entryName(numbered ? cells.dropFirst() : cells[...]) else { continue }
-                    if !names.contains(name) { names.append(name) }
                     if Int(mark) == n, !matches.contains(name) { matches.append(name) }
                 }
             }
             guard matches.count == 1, let usual = matches.first else { return nil }
-            return WebPageCount(position: n, usual: usual, withActing: nil, acting: [], page: title,
-                                others: names.filter { $0 != usual })
+            return WebPageCount(position: n, usual: usual, withActing: nil, acting: [], page: title)
         }
         var entries: [(name: String, acting: Bool)] = []
         var lastName: String?
@@ -265,22 +262,21 @@ public enum WebPageRead {
         let usual = entries.filter { !$0.acting }
         guard n <= usual.count else { return nil }
         let withActing = n <= entries.count && entries[n - 1].name != usual[n - 1].name ? entries[n - 1].name : nil
-        let chosen = Set([usual[n - 1].name] + (withActing.map { [$0] } ?? []))
         return WebPageCount(position: n, usual: usual[n - 1].name, withActing: withActing,
-                            acting: entries.filter(\.acting).map(\.name), page: title,
-                            others: entries.map(\.name).filter { !chosen.contains($0) })
+                            acting: entries.filter(\.acting).map(\.name), page: title)
     }
 
     /// "15 August 1947", "August 15, 1947" or "1947-08-15".
     static let fullDate = #"\b\d{1,2} "# + months + #" \d{3,4}\b|\b"# + months + #" \d{1,2}, \d{3,4}\b|\b\d{4}-\d{2}-\d{2}\b"#
     private static let months = "(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 
-    /// A table of office holders: "term" or "office" in its header rows, a "Name…" column that
+    /// A table of office holders: "term" or "took office" in its header rows (a "Name | Office |
+    /// Since" summary has neither), a "Name…" column that
     /// comes first after the number and portrait columns (so a row's first non-empty cell after
     /// the number is the name, as rows drop their empty portrait cell), and full dates in its rows.
     static func isListTable(_ table: [String]) -> Bool {
         let header = table.prefix(2).joined(separator: " ").lowercased()
-        guard header.contains("term") || header.contains("office"), nameHeader(table) != nil else { return false }
+        guard header.contains("term") || header.contains("took office"), nameHeader(table) != nil else { return false }
         let cells = (table.first ?? "").dropFirst(2).components(separatedBy: " | ")
             .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
         let beforeName = cells.prefix { !$0.hasPrefix("name") }
@@ -308,8 +304,12 @@ public enum WebPageRead {
     /// person's name. Only the first cell is taken: a continuation row ("Labour | Second ministry")
     /// must not yield a later cell as a holder.
     static func entryName(_ cells: ArraySlice<String>) -> String? {
+        // An empty portrait cell drops out of the row; a placeholder ("No portrait") is skipped.
         guard var name = cells.map({ $0.replacingOccurrences(of: "\u{200B}", with: "").trimmingCharacters(in: .whitespaces) })
-            .first(where: { !$0.isEmpty }) else { return nil }
+            .first(where: { cell in
+                let lower = cell.lowercased()
+                return !cell.isEmpty && !["portrait", "image", "photo", "picture"].contains { lower.contains($0) }
+            }) else { return nil }
         for stop in ["(", "[", " MP for ", " MP ", " Acting", " acting", "†"] {
             if let range = name.range(of: stop) { name = String(name[..<range.lowerBound]) }
         }
@@ -406,19 +406,6 @@ public struct WebPageCount: Sendable, Equatable {
     public let withActing: String?
     public let acting: [String]
     public let page: String
-    /// The other entries of the list: an answer naming one of them contradicts the count.
-    public let others: [String]
-
-    public init(position: Int, usual: String, withActing: String?, acting: [String], page: String, others: [String] = []) {
-        self.position = position
-        self.usual = usual
-        self.withActing = withActing
-        self.acting = acting
-        self.page = page
-        self.others = others
-    }
-
-    public var names: [String] { [usual] + (withActing.map { [$0] } ?? []) }
 
     /// The checked line the answer card shows.
     public var line: String {

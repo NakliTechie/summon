@@ -82,9 +82,9 @@ final class WebPageReadFlowTests: XCTestCase {
         XCTAssertTrue(prompt.contains("| Gulzarilal Nanda (acting) | 65 | 27 May 1964"), prompt)
         XCTAssertTrue(prompt.contains("Counted on this Mac from List of prime ministers of India: the 3rd is Indira Gandhi"), prompt)
         guard case let .answer(text, _, _, _) = outcome else { return XCTFail("expected an answer, got \(outcome)") }
-        XCTAssertTrue(text.contains("From: List of prime ministers of India"), "the source line names the page: \(text)")
-        XCTAssertTrue(text.hasPrefix("Lal Bahadur Shastri"), text)
-        XCTAssertTrue(text.contains("counting Gulzarilal Nanda as well, the 3rd is Lal Bahadur Shastri."), text)
+        // The Mac's count replaces the model's prose and names the page it came from.
+        XCTAssertEqual(text, "Counted on this Mac from List of prime ministers of India: the 3rd is Indira Gandhi, "
+            + "leaving out acting holders; counting Gulzarilal Nanda as well, the 3rd is Lal Bahadur Shastri.")
         let hosts = try core.journal.allEntries().compactMap { entry -> String? in
             if case .egressRequested(_, let host) = entry.action { return host }
             return nil
