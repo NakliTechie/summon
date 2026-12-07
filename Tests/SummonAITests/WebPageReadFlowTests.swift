@@ -162,7 +162,7 @@ final class WebPageReadFlowTests: XCTestCase {
     func testAnAnswerDenyingTheCountedEntryIsReplacedByTheCount() async throws {
         let log = PromptLog()
         let (service, _) = try service(log: log, reader: FakeReader(lines: articleLines),
-                                       text: "Indira Gandhi was not the third prime minister.")
+                                       text: "Indira Gandhi wasn\u{2019}t the third prime minister.")
         let provider = FakeAuthorizedWebSearchProvider(host: "127.0.0.1", hits: [listHit])
 
         let outcome = try await service.searchAndAnswer(query: "who was the third prime minister of India", provider: provider)

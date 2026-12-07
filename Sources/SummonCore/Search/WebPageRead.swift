@@ -224,26 +224,24 @@ public enum WebPageRead {
     public static func count(lines: [String], title: String, question: String) -> WebPageCount? {
         guard let n = ordinal(in: question), titleMatches(title, question: question) else { return nil }
         let lists = split(lines).tables.filter(isListTable)
-        guard !lists.isEmpty else { return nil }
-        let numbered = lists.filter { numberHeader($0) }
-        // Unnumbered tables beside numbered ones are fine when they list the same thing (France's
-        // provisional heads, under the same "Name (Birth–Death)" header). Anything else (holders
-        // beside numbered ministries) leaves the Mac unable to tell which list the question means.
-        if !numbered.isEmpty {
-            let numberedNames = Set(numbered.compactMap(nameHeader))
-            let sameList = lists.allSatisfy { numberHeader($0) || nameHeader($0).map(numberedNames.contains) == true }
-            guard sameList else { return nil }
-        }
-        if !numbered.isEmpty {
+        // Every list table must name its entries under one header ("Name (Birth–Death)"): tables
+        // under different headers (holders beside a summary of the current office) leave the Mac
+        // unable to tell which list the question means.
+        guard !lists.isEmpty, Set(lists.compactMap(nameHeader)).count == 1 else { return nil }
+        if lists.contains(where: numberHeader) {
             var names: [String] = []
             var matches: [String] = []
-            for row in numbered.flatMap({ $0.dropFirst() }) where row.range(of: fullDate, options: .regularExpression) != nil {
-                let cells = row.dropFirst(2).components(separatedBy: " | ")
-                let mark = cells.first?.trimmingCharacters(in: .whitespaces) ?? ""
-                // Unnumbered rows ("—", acting holders) never take a number but stay list entries.
-                guard let name = entryName(cells.dropFirst()) else { continue }
-                if !names.contains(name) { names.append(name) }
-                if Int(mark) == n, !matches.contains(name) { matches.append(name) }
+            for table in lists {
+                let numbered = numberHeader(table)
+                for row in table.dropFirst() where row.range(of: fullDate, options: .regularExpression) != nil {
+                    let cells = row.dropFirst(2).components(separatedBy: " | ")
+                    // Unnumbered rows ("—", acting holders) and unnumbered tables (France's
+                    // provisional heads) never take a number but stay list entries.
+                    let mark = numbered ? cells.first?.trimmingCharacters(in: .whitespaces) ?? "" : ""
+                    guard let name = entryName(numbered ? cells.dropFirst() : cells[...]) else { continue }
+                    if !names.contains(name) { names.append(name) }
+                    if Int(mark) == n, !matches.contains(name) { matches.append(name) }
+                }
             }
             guard matches.count == 1, let usual = matches.first else { return nil }
             return WebPageCount(position: n, usual: usual, withActing: nil, acting: [], page: title,
@@ -277,10 +275,17 @@ public enum WebPageRead {
     static let fullDate = #"\b\d{1,2} "# + months + #" \d{3,4}\b|\b"# + months + #" \d{1,2}, \d{3,4}\b|\b\d{4}-\d{2}-\d{2}\b"#
     private static let months = "(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 
-    /// A table of office holders: "term" or "office" in its header rows, and full dates in its rows.
+    /// A table of office holders: "term" or "office" in its header rows, a "Name…" column that
+    /// comes first after the number and portrait columns (so a row's first non-empty cell after
+    /// the number is the name, as rows drop their empty portrait cell), and full dates in its rows.
     static func isListTable(_ table: [String]) -> Bool {
         let header = table.prefix(2).joined(separator: " ").lowercased()
-        guard header.contains("term") || header.contains("office") else { return false }
+        guard header.contains("term") || header.contains("office"), nameHeader(table) != nil else { return false }
+        let cells = (table.first ?? "").dropFirst(2).components(separatedBy: " | ")
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+        let beforeName = cells.prefix { !$0.hasPrefix("name") }
+        let allowed: Set<String> = ["no.", "no", "nº", "n°", "#", "number", "portrait", "image", "picture", "photo", ""]
+        guard beforeName.allSatisfy(allowed.contains) else { return false }
         // A section can hold one holder (France's Second Republic); summary tables hold no full dates.
         return table.dropFirst().contains { $0.range(of: fullDate, options: .regularExpression) != nil }
     }

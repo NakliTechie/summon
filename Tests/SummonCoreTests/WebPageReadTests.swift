@@ -230,7 +230,31 @@ final class WebPageReadTests: XCTestCase {
             "| No. | Ministry | Term of office", "| 1 | First ministry | 1 January 1900 | 1 January 1901",
             "| 2 | Second ministry | 1 January 1901 | 1 January 1902", "| 3 | Third ministry | 1 January 1902 | 1 January 1903",
         ]
+        // The ministries table names no holders ("Ministry", not "Name…"), so only the holder list counts.
+        XCTAssertEqual(WebPageRead.count(lines: lines, title: "List of premiers of Somewhere",
+                                         question: "third premier of somewhere")?.usual, "Gamma Three")
+        let numberedMinistries = lines.map { $0.replacingOccurrences(of: "| Portrait | Name |", with: "| No. | Portrait | Name |") }
+        XCTAssertEqual(WebPageRead.count(lines: numberedMinistries, title: "List of premiers of Somewhere",
+                                         question: "third premier of somewhere")?.usual, nil,
+                       "holders numbered 1–2 with no numbers in their rows give no number 3")
+    }
+
+    func testANameColumnAfterAnotherColumnIsNotRead() {
+        let lines = [
+            "| No. | Party | Name | Term of office", "| 1 | Labour | Jane Doe | 1 January 1900 | 1 January 1901",
+            "| 2 | Liberal | John Roe | 1 January 1901 | 1 January 1902", "| 3 | Labour | Ann Poe | 1 January 1902 | 1 January 1903",
+        ]
         XCTAssertNil(WebPageRead.count(lines: lines, title: "List of premiers of Somewhere", question: "third premier of somewhere"))
+    }
+
+    func testTablesUnderDifferentNameHeadersGiveNoCount() {
+        let lines = [
+            "| Name | Office | Since", "| Prime minister | Head of government | 1 January 2020",
+            "| Deputy | Deputy head | 1 January 2021", "‖",
+            "| Name (born – died) | Term of office", "| Alpha One | 1 January 1900 | 1 January 1901",
+            "| Beta Two | 1 January 1901 | 1 January 1902",
+        ]
+        XCTAssertNil(WebPageRead.count(lines: lines, title: "List of premiers of Somewhere", question: "first premier of somewhere"))
     }
 
     func testAContinuationRowNeverGivesALaterCellAsAHolder() throws {

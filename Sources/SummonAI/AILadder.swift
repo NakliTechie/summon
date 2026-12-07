@@ -624,8 +624,9 @@ public final class SummonAIService: @unchecked Sendable {
                         && !count.names.contains { $0.localizedCaseInsensitiveContains(other) }
                 }
                 // "Indira Gandhi was not the third" names the counted entry to deny it.
-                let denies = answer.range(of: #"\b(?:not|never|isn't|wasn't|incorrect|wrong)\b"#,
-                                          options: [.regularExpression, .caseInsensitive]) != nil
+                let plain = answer.replacingOccurrences(of: "\u{2019}", with: "'")
+                let denies = plain.range(of: #"\b(?:not|never|no|isn't|wasn't|aren't|weren't|incorrect|wrong|rather than|instead of)\b"#,
+                                         options: [.regularExpression, .caseInsensitive]) != nil
                 text = named && !contradicted && !denies ? text + "\n" + count.line : count.line
             }
             return .answer(text: text, rung: completion.rung, sources: hits, note: note)
