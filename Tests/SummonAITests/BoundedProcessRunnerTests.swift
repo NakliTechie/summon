@@ -67,10 +67,12 @@ final class BoundedProcessRunnerTests: XCTestCase {
             try BoundedProcessRunner.run(
                 executableURL: script,
                 arguments: [childPID.path, grandchildPID.path, leafPID.path, ready.path],
-                timeout: 1.5
+                // The script needs three process spawns before it is ready. Under a load average
+                // of 14 that took over 1.5 s (2026-12-07), so the limit leaves room for setup.
+                timeout: 5
             )
         )
-        XCTAssertTrue(FileManager.default.fileExists(atPath: ready.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: ready.path), "the process tree was not ready before the timeout")
 
         let recordedPIDs = try [childPID, grandchildPID, leafPID].map(readPID(from:))
         defer {
