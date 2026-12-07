@@ -617,9 +617,9 @@ public final class LauncherPanelController: NSObject, NSTextFieldDelegate, NSTab
             effectView?.isHidden = reduceTransparency
             let increaseContrast = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
             searchFocusView.layer?.borderWidth = increaseContrast ? 3 : 2
-            searchFocusView.layer?.borderColor = Tokens.System.accent.cgColor
-            searchFocusView.layer?.backgroundColor = Tokens.System.accent
-                .withAlphaComponent(increaseContrast ? 0.16 : 0.08)
+            searchFocusView.layer?.borderColor = Tokens.System.accentVivid.cgColor
+            searchFocusView.layer?.backgroundColor = Tokens.System.accentVivid
+                .withAlphaComponent(increaseContrast ? 0.18 : 0.10)
                 .cgColor
         }
     }

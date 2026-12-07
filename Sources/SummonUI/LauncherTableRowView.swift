@@ -16,7 +16,7 @@ final class LauncherTableRowView: NSTableRowView {
         )
         if isEmphasized {
             // Soft accent wash — readable on vibrancy materials in light and dark.
-            Tokens.System.accent.withAlphaComponent(0.22).setFill()
+            Tokens.System.accentVivid.withAlphaComponent(0.24).setFill()
         } else {
             NSColor.unemphasizedSelectedContentBackgroundColor.setFill()
         }

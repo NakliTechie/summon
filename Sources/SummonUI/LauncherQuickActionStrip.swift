@@ -89,16 +89,24 @@ final class LauncherQuickActionStrip: NSView {
     }
 
     private func applySelection() {
-        for (index, chip) in chips.enumerated() {
-            let selected = index == selectedIndex
-            chip.layer?.borderColor = (selected
-                ? Tokens.System.accent
-                : Tokens.System.separator.withAlphaComponent(0.5)).cgColor
-            chip.layer?.backgroundColor = selected
-                ? Tokens.System.accent.withAlphaComponent(0.18).cgColor
-                : NSColor.clear.cgColor
-            chip.contentTintColor = selected ? Tokens.System.accent : Tokens.System.secondaryLabel
+        // Layer colours are resolved once, so resolve them in this view's appearance.
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            for (index, chip) in chips.enumerated() {
+                let selected = index == selectedIndex
+                chip.layer?.borderColor = (selected
+                    ? Tokens.System.accentVivid
+                    : Tokens.System.separator.withAlphaComponent(0.5)).cgColor
+                chip.layer?.backgroundColor = selected
+                    ? Tokens.System.accentVivid.withAlphaComponent(0.20).cgColor
+                    : NSColor.clear.cgColor
+                chip.contentTintColor = selected ? Tokens.System.accentVivid : Tokens.System.secondaryLabel
+            }
         }
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applySelection()
     }
 
     @objc private func chipClicked(_ sender: NSButton) {

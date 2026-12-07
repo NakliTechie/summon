@@ -16,4 +16,12 @@ final class TokenContrastTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(label): contrast \(ratio) < 4.5")
         }
     }
+
+    /// The dark-appearance accent (focus ring, chips, selection, links) reads as text on the dark
+    /// panel; corporate blue there is what made the launcher look flat.
+    func testAccentOnDarkMeetsWCAG_AA() {
+        XCTAssertGreaterThanOrEqual(Tokens.Color.accentOnDark.contrastRatio(against: Tokens.Color.darkPanel), 4.5)
+        XCTAssertLessThan(Tokens.Color.accent.contrastRatio(against: Tokens.Color.darkPanel), 3)
+        XCTAssertGreaterThanOrEqual(Tokens.Color.accent.contrastRatio(against: Tokens.Color.surface), 4.5)
+    }
 }

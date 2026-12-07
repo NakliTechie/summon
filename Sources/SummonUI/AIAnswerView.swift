@@ -52,7 +52,11 @@ final class AIAnswerView: NSView {
     private let scrollView = NSScrollView(frame: .zero)
     let answerText = AnswerTextView(frame: .zero)
     private var attributed = NSAttributedString()
-    private static let bodyFont = NSFont.systemFont(ofSize: 12, weight: .regular)
+    /// The answer one step above its title and sources, so it reads first (2026-11-02: answer,
+    /// title and sources sat at nearly one size).
+    private static let bodyFont = NSFont.systemFont(ofSize: 13, weight: .regular)
+    /// Source rows sit one step below the answer.
+    private static let sourceFont = NSFont.systemFont(ofSize: 12, weight: .regular)
 
     /// Plain text for Copy/Insert: the answer, then its sources as "title — url" lines.
     private(set) var answer = ""
@@ -187,14 +191,17 @@ final class AIAnswerView: NSView {
         for row in rows {
             let link: [NSAttributedString.Key: Any] = [AnswerTextView.sourceURL: row.url.absoluteString, .toolTip: row.url.absoluteString]
             string.append(NSAttributedString(string: "\n"))
-            string.append(NSAttributedString(string: row.title, attributes: Self.bodyAttributes.merging(link) { $1 }))
+            string.append(NSAttributedString(
+                string: row.title,
+                attributes: [.font: Self.sourceFont, .foregroundColor: Tokens.System.label].merging(link) { $1 }
+            ))
             string.append(NSAttributedString(
                 string: "  " + row.host,
                 attributes: [.font: Tokens.TypeScale.caption, .foregroundColor: Tokens.System.secondaryLabel].merging(link) { $1 }
             ))
             string.append(NSAttributedString(
                 string: " ›",
-                attributes: [.font: Self.bodyFont, .foregroundColor: Tokens.System.accentText].merging(link) { $1 }
+                attributes: [.font: Self.sourceFont, .foregroundColor: Tokens.System.accentText].merging(link) { $1 }
             ))
         }
     }

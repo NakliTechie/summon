@@ -33,7 +33,7 @@ extension LauncherPanelController {
             && (responder === searchField || responder === editor)
         searchFocusView.isHidden = !hasFocus
         searchIconView.contentTintColor = hasFocus
-            ? Tokens.System.accent
+            ? Tokens.System.accentVivid
             : Tokens.System.secondaryLabel
     }
 

@@ -31,6 +31,10 @@ public enum Tokens {
         public static let textDim = RGBA(r: 0x4E, g: 0x57, b: 0x66)
         /// `#1F5FA6` — corporate blue
         public static let accent = RGBA(r: 0x1F, g: 0x5F, b: 0xA6)
+        /// `#6FA8F0` — the accent on dark surfaces, where `accent` is about 2:1.
+        public static let accentOnDark = RGBA(r: 0x6F, g: 0xA8, b: 0xF0)
+        /// `#1E1E1E` — about what the dark launcher panel resolves to, for contrast checks.
+        public static let darkPanel = RGBA(r: 0x1E, g: 0x1E, b: 0x1E)
         /// `#B9770C` — propose-don't-dispose only; never decorative
         public static let staged = RGBA(r: 0xB9, g: 0x77, b: 0x0C)
         /// `#2F8F4E`
@@ -96,12 +100,16 @@ public enum Tokens {
         public static var separator: NSColor { .separatorColor }
         /// Corporate blue is the brand accent in every appearance.
         public static var accent: NSColor { Color.accent.nsColor }
+        /// The accent for focus rings, chips and the selection wash: corporate blue on light
+        /// surfaces, the lighter `accentText` blue on dark ones, where `#1F5FA6` sits at about 2:1
+        /// and reads as flat (Chirag, 2026-11-02: "colour scheme is quite dull").
+        public static var accentVivid: NSColor { accentText }
         /// The accent as text or a glyph: corporate blue on light surfaces, a lighter
         /// blue on dark ones. `#1F5FA6` on the dark panel is about 2:1; this is above 5:1.
         public static var accentText: NSColor {
             NSColor(name: nil) { appearance in
                 appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                    ? NSColor(srgbRed: 0x6F / 255.0, green: 0xA8 / 255.0, blue: 0xF0 / 255.0, alpha: 1)
+                    ? Color.accentOnDark.nsColor
                     : Color.accent.nsColor
             }
         }
