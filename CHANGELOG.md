@@ -3,6 +3,20 @@
 Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
 ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
+## Unreleased
+
+### Added
+
+- Web answers to list and ordinal questions ("who was the third prime minister of India") read the
+  Wikipedia list article and count the entry on this Mac. The answer card shows the count and the
+  page it came from; where the page leaves out acting holders by number, both counts are shown.
+  Pages that mark acting holders by colour alone get no count.
+
+### Changed
+
+- Launcher on dark: a lighter blue for the focus ring, chips and selected row; the answer text is a
+  step larger than its sources.
+
 ## 0.9.6 — 2026-11-29
 
 ### Added

@@ -2,6 +2,12 @@
 
 ## Status
 
+**2026-12-08** — `main` = 0.9.6 plus unreleased work, pushed (`945a29e..6d49839`). Every `make verify` step passed at `6d49839`; `latency-hard` passed when rerun alone (314 ms) after the full run's live-Spotlight sample hit 2,056 ms at load 10. Five Codex review rounds; the fifth found nothing.
+
+- Web answers to list and ordinal questions read one Wikipedia "List of" article and count the entry on the Mac. A numbered list counts by its numbers across section tables; unnumbered tables count in page order, acting holders apart when rows say so. A list that marks acting holders by colour only gets no count. When the Mac has a count, the card shows only the count line, which names its page. Live: India's third PM (both counts), France's third president (MacMahon), India's fifth president (no count; the model's sourced answer).
+- Launcher on dark: lighter blue (#6FA8F0) for the focus ring, chips and selection; answer text 13 pt, sources 12 pt. Not yet seen in the live panel by the owner.
+- The network gate declares the Wikipedia page reader. Four timing tests allow for setup under load.
+
 **2026-11-29** — **0.9.5 released** (`0590b4d`, tag `v0.9.5`, notarized submission 386b5411 accepted 13:23 IST, tap `186a929`) and installed here: Developer ID signing and notarization (Apple accepted the first submission), Exa as an opt-in web search provider, public pages rebuilt (README, site, guide captions, no private references). Seven Codex review rounds on the batch; the last (688210d) found nothing.
 
 **2026-11-02, later** — **0.9.0 released** (`c3aa2cd`, tag `v0.9.0`, GitHub release with `Summon-0.9.0.zip`, tap `19d001d`) and installed on the M4 Pro from the tap. Six Codex review rounds; the last four edge cases are queued for 0.9.1. The usage log ships off by default (opt-in defaults key `UsageLog`).
