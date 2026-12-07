@@ -18,6 +18,7 @@ network_files="$({
         Sources || true
 } | LC_ALL=C sort)"
 expected_network_files="Sources/SummonCore/LocalModelClient.swift
+Sources/SummonCore/Search/WebPageRead.swift
 Sources/SummonCore/VerdictClient.swift
 Sources/SummonCore/WebSearch.swift"
 if [[ "$network_files" != "$expected_network_files" ]]; then
@@ -43,6 +44,8 @@ fi
 
 rg -q 'authorization\?\.permits\(url: url, purpose: \.userWeb\)' \
     Sources/SummonCore/WebSearch.swift
+rg -q 'authorization\?\.permits\(url: url, purpose: \.userWeb\)' \
+    Sources/SummonCore/Search/WebPageRead.swift
 rg -q 'authorization\?\.permits\(url: url, purpose: \.localModel\)' \
     Sources/SummonCore/LocalModelClient.swift
 rg -q 'authorization\?\.permits\(url: url, purpose: \.localModel\)' \
