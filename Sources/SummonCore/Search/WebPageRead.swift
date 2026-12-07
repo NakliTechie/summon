@@ -372,7 +372,8 @@ public struct WikipediaArticleReader: WikipediaArticleReading, Sendable {
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw WebSearchError.network("HTTP \(http.statusCode)")
         }
-        return WebPageRead.lines(fromArticleHTML: String(decoding: data, as: UTF8.self))
+        guard let html = String(bytes: data, encoding: .utf8) else { throw WebSearchError.network("the article is not UTF-8") }
+        return WebPageRead.lines(fromArticleHTML: html)
     }
 }
 
