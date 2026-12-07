@@ -123,7 +123,9 @@ final class SearchServiceTests: XCTestCase {
         let result = try MdfindSpotlightIndex.runBoundedCommand(
             executableURL: scriptURL,
             arguments: [],
-            timeout: 2,
+            // The script ends on its own; the limit only catches a hang. A 2 s limit expired at a
+            // load average above 14 (2026-12-07) before 10,000 lines were printed.
+            timeout: 15,
             maximumOutputBytes: 64 * 1_024
         )
         let paths = MdfindSpotlightIndex.paths(
