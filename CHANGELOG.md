@@ -3,6 +3,18 @@
 Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
 ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
+## Unreleased
+
+### Changed
+
+- Screenshots get a name far more often: on 8 screenshots that 0.9.7 left unnamed, 17 of 21
+  proposed names are now kept, up from 3. A name is words that stand together on one line of
+  the screenshot's text, optionally followed by "screenshot" ("whatsapp screenshot").
+- A name is stricter about meaning: it never joins words from two places in the text, and any
+  "not", "never", "no", "false", "n't" word or "≠" elsewhere on its line, or just across a line
+  break, rejects it.
+- A screenshot with no text gets its tags without asking the model for a name.
+
 ## 0.9.7 — 2026-12-08
 
 ### Added
