@@ -149,6 +149,13 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertNil(ScreenshotNaming.groundedTitle("Balance zero", facts: unequal))
         XCTAssertNil(ScreenshotNaming.groundedTitle("check done", facts: unequal))
         XCTAssertEqual(ScreenshotNaming.groundedTitle("balance not zero", facts: unequal), "balance not zero")
+        // Codex review of 053dc5b.
+        let saved = ScreenshotNaming.Facts(text: "No\nScreenshot saved", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("saved screenshot", facts: saved), "the No across the line break")
+        let neither = ScreenshotNaming.Facts(text: "Neither Alice nor Bob paid", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Bob paid", facts: neither))
+        let angle = ScreenshotNaming.Facts(text: "Balance <> zero", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("balance zero", facts: angle))
     }
 
     /// Codex review of 2d7b34b: long text of one repeated word stays fast.

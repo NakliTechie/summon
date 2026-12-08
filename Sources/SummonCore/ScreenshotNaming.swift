@@ -96,7 +96,7 @@ public enum ScreenshotNaming {
 
     /// Words that turn a phrase around; a title may not skip one that sits between its words.
     static let negations: Set<String> = [
-        "not", "no", "never", "none", "nothing", "nobody", "without", "cannot", "unable",
+        "not", "no", "never", "none", "nothing", "nobody", "neither", "nor", "without", "cannot", "unable",
         "fail", "fails", "failed", "failing", "failure",
         "cant", "isnt", "wasnt", "didnt", "dont", "doesnt", "wont", "hasnt", "havent", "hadnt",
         "arent", "werent", "couldnt", "shouldnt", "wouldnt", "nahi", "nahin", "नहीं", "न", "मत",
@@ -150,7 +150,7 @@ public enum ScreenshotNaming {
 
     /// The title is one run: words next to each other, in order, on one line of the text, so
     /// every word between is in the title. A run whose line holds a negation outside the run,
-    /// or whose neighbouring word across a line break is one, does not count, so a run never
+    /// or whose line has one as the word just across either line break, does not count, so a run never
     /// drops a "not" before or after it ("delivered today" from "has not in fact been
     /// delivered today"). Titles joined from two places in the text were dropped after four
     /// Codex review rounds (fe39a1d to 033acdf) each found a join that misstated the
@@ -161,10 +161,10 @@ public enum ScreenshotNaming {
             let line = lines[place.line], end = place.start + title.count
             let outside = line[..<place.start] + line[end...]
             if outside.contains(where: isNegation) { continue }
-            if place.start == 0, place.line > 0, lines[place.line - 1].last.map(isNegation) == true { continue }
-            if end == line.count, place.line + 1 < lines.count, lines[place.line + 1].first.map(isNegation) == true {
-                continue
-            }
+            // The words across the line breaks count wherever the run sits, so a free word or a
+            // label at the line's edge never hides them ("No / Screenshot saved"; Codex review of 053dc5b).
+            if place.line > 0, lines[place.line - 1].last.map(isNegation) == true { continue }
+            if place.line + 1 < lines.count, lines[place.line + 1].first.map(isNegation) == true { continue }
             return true
         }
         return false
@@ -176,9 +176,11 @@ public enum ScreenshotNaming {
     /// "iPhone" stays one word. Titles and screenshot text go through the same rule.
     static func words(_ text: String) -> [String] {
         let wordCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "'"))
-        // "≠" and "!=" say "not", so they ground as that word ("balance ≠ zero"; Codex review of 033acdf).
+        // "≠", "!=" and "<>" say "not", so they ground as that word ("balance ≠ zero"; Codex
+        // reviews of 033acdf and 053dc5b).
         return text.replacingOccurrences(of: "’", with: "'")
             .replacingOccurrences(of: "≠", with: " not ").replacingOccurrences(of: "!=", with: " not ")
+            .replacingOccurrences(of: "<>", with: " not ")
             .components(separatedBy: wordCharacters.inverted)
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "'")) }
             .filter { !$0.isEmpty }
