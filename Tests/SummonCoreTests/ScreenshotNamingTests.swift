@@ -148,7 +148,9 @@ final class ScreenshotNamingTests: XCTestCase {
         let unequal = ScreenshotNaming.Facts(text: "Balance ≠ zero\nCheck != done", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("Balance zero", facts: unequal))
         XCTAssertNil(ScreenshotNaming.groundedTitle("check done", facts: unequal))
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("balance not zero", facts: unequal), "balance not zero")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("balance not zero", facts: unequal), "a symbol is not the word not")
+        let jsx = ScreenshotNaming.Facts(text: "<div>Payment <>received</></div>", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Payment not received", facts: jsx), "Codex review of db26f15")
         // Codex review of 053dc5b.
         let saved = ScreenshotNaming.Facts(text: "No\nScreenshot saved", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("saved screenshot", facts: saved), "the No across the line break")

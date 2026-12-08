@@ -102,10 +102,13 @@ public enum ScreenshotNaming {
         "arent", "werent", "couldnt", "shouldnt", "wouldnt", "nahi", "nahin", "नहीं", "न", "मत",
     ]
 
-    /// A negation word: one of `negations`, or any word ending in "n't" ("hasn't", "aren't";
-    /// Codex review of 0dfb4cb).
+    /// What "≠", "!=" and "<>" become in `words`: a word no model title contains.
+    static let unequalMark = "unequalmark"
+
+    /// A negation word: one of `negations`, the marker for "≠", or any word ending in "n't"
+    /// ("hasn't", "aren't"; Codex review of 0dfb4cb).
     static func isNegation(_ word: String) -> Bool {
-        negations.contains(word) || word.hasSuffix("n't")
+        negations.contains(word) || word == unequalMark || word.hasSuffix("n't")
     }
 
     /// Words true of every screenshot, so a title may end with one the text need not show
@@ -176,11 +179,12 @@ public enum ScreenshotNaming {
     /// "iPhone" stays one word. Titles and screenshot text go through the same rule.
     static func words(_ text: String) -> [String] {
         let wordCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "'"))
-        // "≠", "!=" and "<>" say "not", so they ground as that word ("balance ≠ zero"; Codex
-        // reviews of 033acdf and 053dc5b).
+        // "≠", "!=" and "<>" may say "not equal", so each becomes a negation marker that blocks a
+        // run and that no title word matches; read as "not", "<>" in code would ground a false
+        // "not" (Codex reviews of 033acdf, 053dc5b and db26f15).
         return text.replacingOccurrences(of: "’", with: "'")
-            .replacingOccurrences(of: "≠", with: " not ").replacingOccurrences(of: "!=", with: " not ")
-            .replacingOccurrences(of: "<>", with: " not ")
+            .replacingOccurrences(of: "≠", with: " \(unequalMark) ").replacingOccurrences(of: "!=", with: " \(unequalMark) ")
+            .replacingOccurrences(of: "<>", with: " \(unequalMark) ")
             .components(separatedBy: wordCharacters.inverted)
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "'")) }
             .filter { !$0.isEmpty }
