@@ -95,13 +95,20 @@ public enum ScreenshotNaming {
 
     /// Words that turn a phrase around; a title may not skip one that sits between its words.
     static let negations: Set<String> = [
-        "not", "no", "never", "none", "without", "failed", "cannot", "can't", "cant", "unable",
-        "isn't", "wasn't", "didn't", "don't", "won't", "nahi", "nahin", "नहीं", "न", "मत",
+        "not", "no", "never", "none", "nothing", "nobody", "without", "failed", "cannot", "unable",
+        "cant", "isnt", "wasnt", "didnt", "dont", "doesnt", "wont", "hasnt", "havent", "hadnt",
+        "arent", "werent", "couldnt", "shouldnt", "wouldnt", "nahi", "nahin", "नहीं", "न", "मत",
     ]
 
-    /// Words true of every screenshot, so a title may carry one the text does not show
-    /// ("whatsapp screenshot"). When the text shows it, it is grounded like any other word, so
-    /// it cannot hide a negation next to it (Codex review of 2d7b34b).
+    /// A negation word: one of `negations`, or any word ending in "n't" ("hasn't", "aren't";
+    /// Codex review of 0dfb4cb).
+    static func isNegation(_ word: String) -> Bool {
+        negations.contains(word) || word.hasSuffix("n't")
+    }
+
+    /// Words true of every screenshot, so a title may end with one the text need not show
+    /// ("whatsapp screenshot"). Anywhere else in the title it is grounded like any other word,
+    /// so it cannot hide a negation (Codex reviews of 2d7b34b and 0dfb4cb).
     static let freeWords: Set<String> = ["screenshot", "screenshots"]
 
     /// The model's title, kept only when the screenshot says it: 2 to 6 words, two of them
@@ -110,17 +117,22 @@ public enum ScreenshotNaming {
     /// confirmation"). Any negation in the text between the two runs, on any line, or directly
     /// before or after a run, rejects the title. So word order, roles and negation survive
     /// ("Bob paid Alice" never becomes "Alice paid Bob"; Codex reviews of fe39a1d, e5de85f and
-    /// 2d7b34b), and Vision's labels never count. "screenshot" may be added when the text does
-    /// not show it, but never makes the whole title. Otherwise nil.
+    /// 2d7b34b), and Vision's labels never count. "screenshot" may end the title without the text
+    /// showing it, but never makes the whole title. Otherwise nil.
     public static func groundedTitle(_ proposal: String?, facts: Facts) -> String? {
         guard let proposal else { return nil }
         let title = words(proposal)
         // At least two different words, so a repeated word ("emergic emergic emergic") is no title.
         guard (2...6).contains(title.count), Set(title).count >= 2 else { return nil }
         let lines = facts.text.components(separatedBy: .newlines).map(words).filter { !$0.isEmpty }
-        let shown = Set(lines.joined())
-        let grounded = title.filter { !freeWords.contains($0) || shown.contains($0) }
-        guard !grounded.isEmpty, spansInOrder(grounded, lines: lines) else { return nil }
+        // A free word may only end the title, never right after a negation ("not screenshot";
+        // Codex review of 0dfb4cb). Anywhere else it is grounded like any other word.
+        var grounded = title
+        if let last = title.last, freeWords.contains(last) {
+            grounded.removeLast()
+            guard let before = grounded.last, !isNegation(before) else { return nil }
+        }
+        guard spansInOrder(grounded, lines: lines) else { return nil }
         let joined = title.joined(separator: " ")
         return joined.count <= 60 ? joined : nil
     }
@@ -136,31 +148,52 @@ public enum ScreenshotNaming {
         return found
     }
 
+    /// Words before and after a run, on its line, in which a negation rejects the run, so a run
+    /// never drops the "not" in front of it ("received today" from "not yet received today").
+    static let negationReachBefore = 3
+    static let negationReachAfter = 2
+
     /// The title is one run (contiguous, so every word between is in the title), or two runs in
-    /// reading order, one of at least two words, with no negation anywhere in the text between
-    /// them. A run with a negation directly before or after it in the text does not count, so a
-    /// run never drops the "not" in front of it ("received today" from "not received today").
+    /// reading order with no negation anywhere in the text between them. Of two runs, one has at
+    /// least two words, and a one-word run comes first and starts its line, as an app or site
+    /// name does ("indigo" + "flight confirmation"), so a later lone word never swaps roles
+    /// ("Alice paid" + "Bob"; Codex review of 0dfb4cb). A run with a negation within
+    /// `negationReachBefore` words before it or `negationReachAfter` after it does not count.
     /// Negations are counted once up front, so long text stays fast (Codex review of 2d7b34b).
     static func spansInOrder(_ title: [String], lines: [[String]]) -> Bool {
+        guard !title.isEmpty else { return false }
         let flat = lines.flatMap { $0 }
         var lineStart: [Int] = []
         var offset = 0
         for line in lines { lineStart.append(offset); offset += line.count }
         // negationsBefore[i]: how many negations sit in flat[0..<i].
         var negationsBefore = [0]
-        for word in flat { negationsBefore.append(negationsBefore.last! + (negations.contains(word) ? 1 : 0)) }
-        func isNegation(_ index: Int) -> Bool { flat.indices.contains(index) && negations.contains(flat[index]) }
-        // Where a run starts in the whole text, leaving out any with a negation next to it.
-        func starts(of run: [String]) -> [Int] {
+        for word in flat { negationsBefore.append(negationsBefore.last! + (isNegation(word) ? 1 : 0)) }
+        func negationIn(_ from: Int, _ to: Int) -> Bool {
+            let low = max(0, from), high = min(flat.count, to)
+            return low < high && negationsBefore[high] != negationsBefore[low]
+        }
+        // Where a run starts in the whole text, leaving out any with a negation near it; with
+        // `lineStartOnly`, only runs that start their line.
+        func starts(of run: [String], lineStartOnly: Bool = false) -> [Int] {
             occurrences(of: run, in: lines)
+                .filter { !lineStartOnly || $0.start == 0 }
+                .filter { place in
+                    // The reach stays on the run's line, plus the one word next to it across a
+                    // line break (a sentence wrapped onto the next line).
+                    let start = lineStart[place.line] + place.start, end = start + run.count
+                    let lineEnd = lineStart[place.line] + lines[place.line].count
+                    let before = min(start - 1, max(lineStart[place.line], start - negationReachBefore))
+                    let after = max(end + 1, min(lineEnd, end + negationReachAfter))
+                    return !negationIn(before, start) && !negationIn(end, after)
+                }
                 .map { lineStart[$0.line] + $0.start }
-                .filter { !isNegation($0 - 1) && !isNegation($0 + run.count) }
         }
         if !starts(of: title).isEmpty { return true }
         for cut in 1..<title.count {
             let head = Array(title[..<cut]), tail = Array(title[cut...])
-            guard head.count >= 2 || tail.count >= 2 else { continue }
-            let headEnds = starts(of: head).map { $0 + head.count }
+            guard tail.count >= 2 else { continue }
+            let headEnds = starts(of: head, lineStartOnly: head.count == 1).map { $0 + head.count }
             guard !headEnds.isEmpty else { continue }
             for tailStart in starts(of: tail) {
                 // The latest head that ends at or before the tail starts leaves the shortest gap.
@@ -170,7 +203,7 @@ public enum ScreenshotNaming {
                     if headEnds[mid] <= tailStart { low = mid + 1 } else { high = mid }
                 }
                 guard low > 0 else { continue }
-                if negationsBefore[tailStart] == negationsBefore[headEnds[low - 1]] { return true }
+                if !negationIn(headEnds[low - 1], tailStart) { return true }
             }
         }
         return false

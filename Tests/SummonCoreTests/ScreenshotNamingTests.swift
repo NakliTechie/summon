@@ -64,7 +64,8 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertEqual(ScreenshotNaming.groundedTitle("Bob paid Alice", facts: paid), "bob paid alice")
         let lines = ScreenshotNaming.Facts(text: "Flight confirmation\nIndiGo 6E 2134", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("IndiGo flight confirmation", facts: lines), "runs must keep reading order")
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("flight confirmation indigo", facts: lines), "flight confirmation indigo")
+        // Codex review of 0dfb4cb: a lone word may only lead, so this order is no longer kept.
+        XCTAssertNil(ScreenshotNaming.groundedTitle("flight confirmation indigo", facts: lines), "a lone word never trails")
     }
 
     func testLabelsTagButNeverName() {
@@ -99,6 +100,29 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertNil(ScreenshotNaming.groundedTitle("भुगतान मिला", facts: after), "the negation right after the run")
         let build = ScreenshotNaming.Facts(text: "summon — main\nSwift build log", labels: [])
         XCTAssertEqual(ScreenshotNaming.groundedTitle("summon swift build", facts: build), "summon swift build")
+    }
+
+    /// Codex review of 0dfb4cb: a nearby negation, a contraction, a trailing lone word and a
+    /// misplaced "screenshot" each misstated the screenshot.
+    func testNegationsNearARunContractionsAndLoneWordsAreCaught() {
+        let yet = ScreenshotNaming.Facts(text: "Payment not yet received today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("received today", facts: yet), "a not two words before")
+        let wrapped = ScreenshotNaming.Facts(text: "Payment has not\nbeen received today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("been received today", facts: wrapped), "a not at the end of the line before")
+        let hasnt = ScreenshotNaming.Facts(text: "Payment hasn\u{2019}t been received today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Payment received today", facts: hasnt))
+        XCTAssertNil(ScreenshotNaming.groundedTitle("been received today", facts: hasnt))
+        let plain = ScreenshotNaming.Facts(text: "Payment hasnt been received today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("been received today", facts: plain), "OCR without the apostrophe")
+        let paid = ScreenshotNaming.Facts(text: "Alice paid invoice 123.\nBob paid Alice.", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Alice paid Bob", facts: paid), "a later lone word swaps roles")
+        let not = ScreenshotNaming.Facts(text: "not", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("not screenshot", facts: not))
+        let chat = ScreenshotNaming.Facts(text: "WhatsApp\nChats Calls Updates", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("screenshot WhatsApp", facts: chat), "an added screenshot only ends the title")
+        let shownWord = ScreenshotNaming.Facts(text: "summon\nScreenshots folder", labels: [])
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("Summon screenshot", facts: shownWord), "summon screenshot",
+                       "a trailing screenshot is free even when the text shows the word")
     }
 
     /// Codex review of 2d7b34b: long text of one repeated word stays fast.
