@@ -109,7 +109,7 @@ public enum ScreenshotNaming {
     /// Words true of every screenshot, so a title may end with one the text need not show
     /// ("whatsapp screenshot"). Anywhere else in the title it is grounded like any other word,
     /// so it cannot hide a negation (Codex reviews of 2d7b34b and 0dfb4cb).
-    static let freeWords: Set<String> = ["screenshot", "screenshots"]
+    static let freeWords: Set<String> = ["screenshot"]
 
     /// The model's title, kept only when the screenshot says it: 2 to 6 words, two of them
     /// different, that appear, in order and next to each other, on one line of its text, or as
@@ -148,18 +148,15 @@ public enum ScreenshotNaming {
         return found
     }
 
-    /// Words before and after a run, on its line, in which a negation rejects the run, so a run
-    /// never drops the "not" in front of it ("received today" from "not yet received today").
-    static let negationReachBefore = 3
-    static let negationReachAfter = 2
-
-    /// The title is one run (contiguous, so every word between is in the title), or two runs in
-    /// reading order with no negation anywhere in the text between them. Of two runs, one has at
-    /// least two words, and a one-word run comes first and starts its line, as an app or site
-    /// name does ("indigo" + "flight confirmation"), so a later lone word never swaps roles
-    /// ("Alice paid" + "Bob"; Codex review of 0dfb4cb). A run with a negation within
-    /// `negationReachBefore` words before it or `negationReachAfter` after it does not count.
-    /// Negations are counted once up front, so long text stays fast (Codex review of 2d7b34b).
+    /// The title is one run (contiguous, so every word between is in the title), or two runs
+    /// laid out as a heading and a line: the first starts a line, the second, of at least two
+    /// words, starts a later line, with no negation anywhere in the text between them
+    /// ("indigo" + "flight confirmation"). So two runs never join the middles of unrelated
+    /// sentences ("Alice" + "paid Alice"; Codex reviews of 0dfb4cb and 0e6a9a8). A run whose
+    /// line holds a negation outside the run, or whose neighbouring word across a line break is
+    /// one, does not count, so a run never drops a "not" before or after it ("delivered today"
+    /// from "has not in fact been delivered today"). Negations are counted once up front, so
+    /// long text stays fast (Codex review of 2d7b34b).
     static func spansInOrder(_ title: [String], lines: [[String]]) -> Bool {
         guard !title.isEmpty else { return false }
         let flat = lines.flatMap { $0 }
@@ -173,18 +170,17 @@ public enum ScreenshotNaming {
             let low = max(0, from), high = min(flat.count, to)
             return low < high && negationsBefore[high] != negationsBefore[low]
         }
-        // Where a run starts in the whole text, leaving out any with a negation near it; with
-        // `lineStartOnly`, only runs that start their line.
+        // Where a run starts in the whole text, leaving out any with a negation on its line
+        // outside it or right next to it across a line break; with `lineStartOnly`, only runs
+        // that start their line.
         func starts(of run: [String], lineStartOnly: Bool = false) -> [Int] {
             occurrences(of: run, in: lines)
                 .filter { !lineStartOnly || $0.start == 0 }
                 .filter { place in
-                    // The reach stays on the run's line, plus the one word next to it across a
-                    // line break (a sentence wrapped onto the next line).
                     let start = lineStart[place.line] + place.start, end = start + run.count
                     let lineEnd = lineStart[place.line] + lines[place.line].count
-                    let before = min(start - 1, max(lineStart[place.line], start - negationReachBefore))
-                    let after = max(end + 1, min(lineEnd, end + negationReachAfter))
+                    let before = min(start - 1, lineStart[place.line])
+                    let after = max(end + 1, lineEnd)
                     return !negationIn(before, start) && !negationIn(end, after)
                 }
                 .map { lineStart[$0.line] + $0.start }
@@ -193,9 +189,10 @@ public enum ScreenshotNaming {
         for cut in 1..<title.count {
             let head = Array(title[..<cut]), tail = Array(title[cut...])
             guard tail.count >= 2 else { continue }
-            let headEnds = starts(of: head, lineStartOnly: head.count == 1).map { $0 + head.count }
+            // A head run starts its line, so where it ends is enough to place it.
+            let headEnds = starts(of: head, lineStartOnly: true).map { $0 + head.count }
             guard !headEnds.isEmpty else { continue }
-            for tailStart in starts(of: tail) {
+            for tailStart in starts(of: tail, lineStartOnly: true) {
                 // The latest head that ends at or before the tail starts leaves the shortest gap.
                 var low = 0, high = headEnds.count
                 while low < high {

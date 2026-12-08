@@ -125,6 +125,21 @@ final class ScreenshotNamingTests: XCTestCase {
                        "a trailing screenshot is free even when the text shows the word")
     }
 
+    /// Codex review of 0e6a9a8: a far negation on the run's line, two runs joined mid-sentence,
+    /// and the plural "screenshots".
+    func testAFarNegationMidSentenceJoinsAndPluralsAreCaught() {
+        let far = ScreenshotNaming.Facts(text: "Order has not in fact been delivered today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("delivered today", facts: far))
+        let both = ScreenshotNaming.Facts(text: "Alice paid Bob\nBob paid Alice", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Alice paid Alice", facts: both))
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("Bob paid Alice", facts: both), "bob paid alice")
+        let bank = ScreenshotNaming.Facts(text: "Bank", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Bank screenshots", facts: bank))
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("Bank screenshot", facts: bank), "bank screenshot")
+        let heading = ScreenshotNaming.Facts(text: "Zomato\nOrder #4521\nPaneer tikka", labels: [])
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("Zomato paneer tikka", facts: heading), "zomato paneer tikka")
+    }
+
     /// Codex review of 2d7b34b: long text of one repeated word stays fast.
     func testLongRepetitiveTextStaysFast() {
         let text = Array(repeating: "a b", count: 1_500).joined(separator: " ")
