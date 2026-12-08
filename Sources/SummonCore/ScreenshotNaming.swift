@@ -126,7 +126,8 @@ public enum ScreenshotNaming {
         guard let proposal else { return nil }
         let title = words(proposal)
         // At least two different words, so a repeated word ("emergic emergic emergic") is no title.
-        guard (2...6).contains(title.count), Set(title).count >= 2 else { return nil }
+        // A title holding "≠", "!=" or "<>" is no name (Codex review of b53ff80).
+        guard (2...6).contains(title.count), Set(title).count >= 2, !title.contains(unequalMark) else { return nil }
         let lines = facts.text.components(separatedBy: .newlines).map(words).filter { !$0.isEmpty }
         // A free word may only end the title, never right after a negation ("not screenshot";
         // Codex review of 0dfb4cb). Anywhere else it is grounded like any other word.
