@@ -696,7 +696,7 @@ public final class SummonCore: @unchecked Sendable {
 
 public enum SummonVersion {
     /// Single product version — packaging (cask, Info.plist, release zip) must match.
-    public static let string = "0.9.7"
+    public static let string = "0.9.8"
 }
 
 extension SummonCore {
