@@ -99,30 +99,28 @@ public enum ScreenshotNaming {
         "isn't", "wasn't", "didn't", "don't", "won't", "nahi", "nahin", "नहीं", "न", "मत",
     ]
 
-    /// Words true of every screenshot, so a title may carry them without the text showing them
-    /// ("whatsapp screenshot"). They never count as the title's grounding.
+    /// Words true of every screenshot, so a title may carry one the text does not show
+    /// ("whatsapp screenshot"). When the text shows it, it is grounded like any other word, so
+    /// it cannot hide a negation next to it (Codex review of 2d7b34b).
     static let freeWords: Set<String> = ["screenshot", "screenshots"]
 
-    /// The most runs a title may be built from.
-    static let maxRuns = 3
-
-    /// The model's title, kept only when the screenshot says it: 2 to 6 words whose words other
-    /// than "screenshot" appear in the text as at most three runs, each run in order and next to
-    /// each other on one line, the runs in reading order ("indigo" + "flight confirmation").
-    /// Any negation in the text between two runs, on any line, rejects the title. So word
-    /// order, roles and negation survive ("Bob paid Alice" never becomes "Alice paid Bob"), and
-    /// Vision's labels never count. Otherwise nil. (Codex reviews of fe39a1d and e5de85f allowed
-    /// two runs, one of 2+ words; on 2026-12-08 that kept 3 of 24 live titles, so single-word
-    /// runs and a third run are allowed, still in reading order.)
+    /// The model's title, kept only when the screenshot says it: 2 to 6 words, two of them
+    /// different, that appear, in order and next to each other, on one line of its text, or as
+    /// two such runs in reading order where one has at least two words ("indigo" + "flight
+    /// confirmation"). Any negation in the text between the two runs, on any line, or directly
+    /// before or after a run, rejects the title. So word order, roles and negation survive
+    /// ("Bob paid Alice" never becomes "Alice paid Bob"; Codex reviews of fe39a1d, e5de85f and
+    /// 2d7b34b), and Vision's labels never count. "screenshot" may be added when the text does
+    /// not show it, but never makes the whole title. Otherwise nil.
     public static func groundedTitle(_ proposal: String?, facts: Facts) -> String? {
         guard let proposal else { return nil }
         let title = words(proposal)
         // At least two different words, so a repeated word ("emergic emergic emergic") is no title.
         guard (2...6).contains(title.count), Set(title).count >= 2 else { return nil }
-        let grounded = title.filter { !freeWords.contains($0) }
-        guard !grounded.isEmpty else { return nil }
         let lines = facts.text.components(separatedBy: .newlines).map(words).filter { !$0.isEmpty }
-        guard spansInOrder(grounded, lines: lines) else { return nil }
+        let shown = Set(lines.joined())
+        let grounded = title.filter { !freeWords.contains($0) || shown.contains($0) }
+        guard !grounded.isEmpty, spansInOrder(grounded, lines: lines) else { return nil }
         let joined = title.joined(separator: " ")
         return joined.count <= 60 ? joined : nil
     }
@@ -138,35 +136,44 @@ public enum ScreenshotNaming {
         return found
     }
 
-    /// The title is at most `maxRuns` runs of the text's words, each contiguous on one line (so
-    /// every word inside a run is in the title), the runs in reading order, with no negation
-    /// anywhere in the text between two runs.
+    /// The title is one run (contiguous, so every word between is in the title), or two runs in
+    /// reading order, one of at least two words, with no negation anywhere in the text between
+    /// them. A run with a negation directly before or after it in the text does not count, so a
+    /// run never drops the "not" in front of it ("received today" from "not received today").
+    /// Negations are counted once up front, so long text stays fast (Codex review of 2d7b34b).
     static func spansInOrder(_ title: [String], lines: [[String]]) -> Bool {
         let flat = lines.flatMap { $0 }
         var lineStart: [Int] = []
         var offset = 0
         for line in lines { lineStart.append(offset); offset += line.count }
-        // Each run's start, as a position in the whole text.
-        func starts(of run: ArraySlice<String>) -> [Int] {
-            occurrences(of: Array(run), in: lines).map { lineStart[$0.line] + $0.start }
+        // negationsBefore[i]: how many negations sit in flat[0..<i].
+        var negationsBefore = [0]
+        for word in flat { negationsBefore.append(negationsBefore.last! + (negations.contains(word) ? 1 : 0)) }
+        func isNegation(_ index: Int) -> Bool { flat.indices.contains(index) && negations.contains(flat[index]) }
+        // Where a run starts in the whole text, leaving out any with a negation next to it.
+        func starts(of run: [String]) -> [Int] {
+            occurrences(of: run, in: lines)
+                .map { lineStart[$0.line] + $0.start }
+                .filter { !isNegation($0 - 1) && !isNegation($0 + run.count) }
         }
-        // Whether `rest` fits as at most `runs` runs, the first starting at or after `from`
-        // (nil for the title's first run, which may start anywhere).
-        func fits(_ rest: ArraySlice<String>, from: Int?, runs: Int) -> Bool {
-            if rest.isEmpty { return true }
-            guard runs > 0 else { return false }
-            for length in stride(from: rest.count, through: 1, by: -1) {
-                let run = rest.prefix(length)
-                for start in starts(of: run) {
-                    if let from {
-                        guard start >= from, !flat[from..<start].contains(where: negations.contains) else { continue }
-                    }
-                    if fits(rest.dropFirst(length), from: start + length, runs: runs - 1) { return true }
+        if !starts(of: title).isEmpty { return true }
+        for cut in 1..<title.count {
+            let head = Array(title[..<cut]), tail = Array(title[cut...])
+            guard head.count >= 2 || tail.count >= 2 else { continue }
+            let headEnds = starts(of: head).map { $0 + head.count }
+            guard !headEnds.isEmpty else { continue }
+            for tailStart in starts(of: tail) {
+                // The latest head that ends at or before the tail starts leaves the shortest gap.
+                var low = 0, high = headEnds.count
+                while low < high {
+                    let mid = (low + high) / 2
+                    if headEnds[mid] <= tailStart { low = mid + 1 } else { high = mid }
                 }
+                guard low > 0 else { continue }
+                if negationsBefore[tailStart] == negationsBefore[headEnds[low - 1]] { return true }
             }
-            return false
         }
-        return fits(title[...], from: nil, runs: maxRuns)
+        return false
     }
 
     /// Words as names use them: lowercased, any script, digits count, an apostrophe stays inside

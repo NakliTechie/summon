@@ -85,21 +85,30 @@ final class ScreenshotNamingTests: XCTestCase {
     func testWordsInOtherScriptsAreGroundedToo() {
         let hindi = ScreenshotNaming.Facts(text: "भारत की राजधानी नई दिल्ली", labels: [])
         XCTAssertEqual(ScreenshotNaming.groundedTitle("राजधानी नई दिल्ली", facts: hindi), "राजधानी नई दिल्ली")
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("राजधानी दिल्ली", facts: hindi), "राजधानी दिल्ली", "two one-word runs in order")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("राजधानी दिल्ली", facts: hindi), "two one-word runs are not a title")
     }
 
-    /// 2026-12-08: the two-run rule kept 3 of 24 live titles. Single-word runs and a third run
-    /// count, still in reading order and with no negation between runs; four runs do not.
-    func testATitleMayJoinUpToThreeRunsInReadingOrder() {
-        let build = ScreenshotNaming.Facts(text: "summon — main\nSwift build log\nBuild succeeded in 41 s", labels: [])
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("summon build", facts: build), "summon build")
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("summon build succeeded", facts: build), "summon build succeeded")
-        XCTAssertNil(ScreenshotNaming.groundedTitle("build summon", facts: build), "runs keep reading order")
-        let scattered = ScreenshotNaming.Facts(text: "alpha x beta y gamma z delta", labels: [])
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("alpha beta gamma", facts: scattered), "alpha beta gamma")
-        XCTAssertNil(ScreenshotNaming.groundedTitle("alpha beta gamma delta", facts: scattered), "four runs")
-        let failed = ScreenshotNaming.Facts(text: "Codex\nreview never finished", labels: [])
-        XCTAssertNil(ScreenshotNaming.groundedTitle("codex finished", facts: failed), "a negation between single-word runs")
+    /// Codex review of 2d7b34b: loose single words can reverse roles, and a run can drop the
+    /// negation right in front of it.
+    func testLooseWordsNeverReverseRolesAndARunKeepsItsNegation() {
+        let accounts = ScreenshotNaming.Facts(text: "Alice account\nBob paid Alice\nBob account", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Alice paid Bob", facts: accounts))
+        let late = ScreenshotNaming.Facts(text: "Payment not received today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("received today", facts: late), "the not in front of the run")
+        let after = ScreenshotNaming.Facts(text: "भुगतान मिला नहीं", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("भुगतान मिला", facts: after), "the negation right after the run")
+        let build = ScreenshotNaming.Facts(text: "summon — main\nSwift build log", labels: [])
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("summon swift build", facts: build), "summon swift build")
+    }
+
+    /// Codex review of 2d7b34b: long text of one repeated word stays fast.
+    func testLongRepetitiveTextStaysFast() {
+        let text = Array(repeating: "a b", count: 1_500).joined(separator: " ")
+        let facts = ScreenshotNaming.Facts(text: text, labels: [])
+        let start = Date()
+        XCTAssertNil(ScreenshotNaming.groundedTitle("a b a z b a", facts: facts))
+        XCTAssertNil(ScreenshotNaming.groundedTitle("a a b b", facts: facts))
+        XCTAssertLessThan(Date().timeIntervalSince(start), 2)
     }
 
     func testScreenshotIsAFreeWordButNeverTheWholeTitle() {
@@ -108,6 +117,9 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertNil(ScreenshotNaming.groundedTitle("Screenshot of WhatsApp", facts: chat), "of is not in the text")
         XCTAssertNil(ScreenshotNaming.groundedTitle("screenshot screenshots", facts: chat), "nothing from the text")
         XCTAssertNil(ScreenshotNaming.groundedTitle("WhatsApp screenshot window", facts: chat), "window is not in the text")
+        let shown = ScreenshotNaming.Facts(text: "Screenshot not received today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Screenshot received today", facts: shown),
+                     "a screenshot the text shows is grounded, so the not between counts")
     }
 
     func testTheCaptureTimeStaysInTheName() {
