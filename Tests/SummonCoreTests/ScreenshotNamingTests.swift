@@ -162,6 +162,8 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertNil(ScreenshotNaming.groundedTitle("Bob paid", facts: neither))
         let nowhere = ScreenshotNaming.Facts(text: "Nowhere was payment received", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("payment received", facts: nowhere), "Codex review of a3bdaf9")
+        let flag = ScreenshotNaming.Facts(text: "Success: false", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Success screenshot", facts: flag), "Codex review of 3164d3a")
         let angle = ScreenshotNaming.Facts(text: "Balance <> zero", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("balance zero", facts: angle))
     }
