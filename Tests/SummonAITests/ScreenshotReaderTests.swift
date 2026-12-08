@@ -5,6 +5,18 @@ import XCTest
 
 /// Answers with its text exactly, as a model's short title would come back (FakeModelRung
 /// appends an echo of the prompt, which the grounding check rightly rejects).
+/// A rung that records whether it was asked.
+private final class AskedRung: ModelRung, @unchecked Sendable {
+    let id: ModelRungID = .fake
+    let displayName = "AskedRung"
+    private(set) var asked = 0
+    func availability() async -> RungAvailability { .available }
+    func complete(prompt: String) async throws -> ModelCompletion {
+        asked += 1
+        return ModelCompletion(text: "photo of a receipt", rung: .fake, egressSummary: "")
+    }
+}
+
 private struct ExactRung: ModelRung, Sendable {
     let id: ModelRungID = .fake
     let displayName = "ExactRung"
@@ -63,6 +75,18 @@ final class ScreenshotReaderTests: XCTestCase {
 
         let empty = await grounded.planScreenshotName(facts: ScreenshotNaming.Facts(text: " ", labels: []))
         XCTAssertEqual(empty, ScreenshotNaming.Plan(title: nil, tags: []), "nothing to read: leave the file alone")
+    }
+
+    /// A screenshot with labels but no text gets its tags, and the model is not asked for a title
+    /// it could only guess (live, 2026-12-08: "Mac showing battery status" for a text-free image).
+    func testAScreenshotWithNoTextIsTaggedWithoutAskingTheModel() async throws {
+        let rung = AskedRung()
+        let service = SummonAIService(ladder: AILadder(rungs: [rung]))
+        let plan = await service.planScreenshotName(facts: ScreenshotNaming.Facts(
+            text: " \n", labels: [.init(identifier: "receipt", confidence: 0.8)]
+        ))
+        XCTAssertEqual(plan, ScreenshotNaming.Plan(title: nil, tags: ["receipt"]))
+        XCTAssertEqual(rung.asked, 0)
     }
 
     /// Live: Vision and the real local model (Apple FM on this Mac) name drawn screenshots.

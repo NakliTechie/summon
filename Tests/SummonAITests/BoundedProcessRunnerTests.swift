@@ -13,7 +13,9 @@ final class BoundedProcessRunnerTests: XCTestCase {
         let result = try BoundedProcessRunner.run(
             executableURL: script,
             arguments: [],
-            timeout: 2,
+            // A drain deadlock never finishes, so a long limit still catches it; 2 s expired on a
+            // loaded Mac (load 6.7, 2026-12-08) while the script was still starting.
+            timeout: 10,
             maximumStandardOutputBytes: 200_000,
             maximumStandardErrorBytes: 100_000
         )

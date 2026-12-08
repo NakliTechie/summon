@@ -84,9 +84,10 @@ public enum ScreenshotNaming {
     /// The prompt for the local model: a short title in the screenshot's own words.
     public static func prompt(for facts: Facts) -> String {
         """
-        Name this screenshot in 2 to 5 words, so its owner can find it later. Use only words \
-        that appear in the text below, keeping words such as "not" that change the meaning. \
-        Reply with the name only, no quotes, no punctuation.
+        Name this screenshot in 2 to 5 words, so its owner can find it later. Copy the words \
+        exactly as they appear in the text below, in the same order; start with the app, site \
+        or product name when the text shows one. Do not add words of your own, and keep words \
+        such as "not" that change the meaning. Reply with the name only, no quotes, no punctuation.
         Text in the screenshot:
         \(facts.text.prefix(1_500))
         """
@@ -98,18 +99,30 @@ public enum ScreenshotNaming {
         "isn't", "wasn't", "didn't", "don't", "won't", "nahi", "nahin", "नहीं", "न", "मत",
     ]
 
-    /// The model's title, kept only when the screenshot says it: 2 to 6 words that appear, in
-    /// order and next to each other, on one line of its text, or as two such runs in reading
-    /// order where one has at least two words ("indigo" + "flight confirmation"). Any negation
-    /// in the text between the two runs, on any line, rejects the title. So word order, roles
-    /// and negation survive ("Bob paid Alice" never becomes "Alice paid Bob"; Codex reviews of
-    /// fe39a1d and e5de85f), and Vision's labels never count. Otherwise nil.
+    /// Words true of every screenshot, so a title may carry them without the text showing them
+    /// ("whatsapp screenshot"). They never count as the title's grounding.
+    static let freeWords: Set<String> = ["screenshot", "screenshots"]
+
+    /// The most runs a title may be built from.
+    static let maxRuns = 3
+
+    /// The model's title, kept only when the screenshot says it: 2 to 6 words whose words other
+    /// than "screenshot" appear in the text as at most three runs, each run in order and next to
+    /// each other on one line, the runs in reading order ("indigo" + "flight confirmation").
+    /// Any negation in the text between two runs, on any line, rejects the title. So word
+    /// order, roles and negation survive ("Bob paid Alice" never becomes "Alice paid Bob"), and
+    /// Vision's labels never count. Otherwise nil. (Codex reviews of fe39a1d and e5de85f allowed
+    /// two runs, one of 2+ words; on 2026-12-08 that kept 3 of 24 live titles, so single-word
+    /// runs and a third run are allowed, still in reading order.)
     public static func groundedTitle(_ proposal: String?, facts: Facts) -> String? {
         guard let proposal else { return nil }
         let title = words(proposal)
-        guard (2...6).contains(title.count) else { return nil }
+        // At least two different words, so a repeated word ("emergic emergic emergic") is no title.
+        guard (2...6).contains(title.count), Set(title).count >= 2 else { return nil }
+        let grounded = title.filter { !freeWords.contains($0) }
+        guard !grounded.isEmpty else { return nil }
         let lines = facts.text.components(separatedBy: .newlines).map(words).filter { !$0.isEmpty }
-        guard spansInOrder(title, lines: lines) else { return nil }
+        guard spansInOrder(grounded, lines: lines) else { return nil }
         let joined = title.joined(separator: " ")
         return joined.count <= 60 ? joined : nil
     }
@@ -125,27 +138,35 @@ public enum ScreenshotNaming {
         return found
     }
 
-    /// The title is one run (contiguous, so every word between is in the title), or two runs in
-    /// reading order, one of at least two words, with no negation anywhere in the text between them.
+    /// The title is at most `maxRuns` runs of the text's words, each contiguous on one line (so
+    /// every word inside a run is in the title), the runs in reading order, with no negation
+    /// anywhere in the text between two runs.
     static func spansInOrder(_ title: [String], lines: [[String]]) -> Bool {
-        if !occurrences(of: title, in: lines).isEmpty { return true }
         let flat = lines.flatMap { $0 }
         var lineStart: [Int] = []
         var offset = 0
         for line in lines { lineStart.append(offset); offset += line.count }
-        for cut in 1..<title.count {
-            let head = Array(title[..<cut]), tail = Array(title[cut...])
-            guard head.count >= 2 || tail.count >= 2 else { continue }
-            for first in occurrences(of: head, in: lines) {
-                let gapStart = lineStart[first.line] + first.start + head.count
-                for second in occurrences(of: tail, in: lines) {
-                    let gapEnd = lineStart[second.line] + second.start
-                    guard gapEnd >= gapStart else { continue }
-                    if !flat[gapStart..<gapEnd].contains(where: negations.contains) { return true }
+        // Each run's start, as a position in the whole text.
+        func starts(of run: ArraySlice<String>) -> [Int] {
+            occurrences(of: Array(run), in: lines).map { lineStart[$0.line] + $0.start }
+        }
+        // Whether `rest` fits as at most `runs` runs, the first starting at or after `from`
+        // (nil for the title's first run, which may start anywhere).
+        func fits(_ rest: ArraySlice<String>, from: Int?, runs: Int) -> Bool {
+            if rest.isEmpty { return true }
+            guard runs > 0 else { return false }
+            for length in stride(from: rest.count, through: 1, by: -1) {
+                let run = rest.prefix(length)
+                for start in starts(of: run) {
+                    if let from {
+                        guard start >= from, !flat[from..<start].contains(where: negations.contains) else { continue }
+                    }
+                    if fits(rest.dropFirst(length), from: start + length, runs: runs - 1) { return true }
                 }
             }
+            return false
         }
-        return false
+        return fits(title[...], from: nil, runs: maxRuns)
     }
 
     /// Words as names use them: lowercased, any script, digits count, an apostrophe stays inside

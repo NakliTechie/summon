@@ -28,6 +28,10 @@ extension SummonAIService {
     /// the grounding check. With no model, or no grounded title, only the tags are kept.
     public func planScreenshotName(facts: ScreenshotNaming.Facts) async -> ScreenshotNaming.Plan {
         guard !facts.isEmpty else { return ScreenshotNaming.Plan(title: nil, tags: []) }
+        // With no text there is nothing a title could be grounded in, so the model is not asked.
+        guard !facts.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return ScreenshotNaming.plan(proposal: nil, facts: facts)
+        }
         let span = UsageLog.span("screenshot.name", ["textChars": String(facts.text.count), "labels": String(facts.labels.count)])
         // What a screenshot shows never reaches the usage log (Codex review of badc748).
         let proposal = try? await ladder.complete(prompt: ScreenshotNaming.prompt(for: facts), logContent: false).text

@@ -35,6 +35,7 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertNil(ScreenshotNaming.groundedTitle("Zomato dinner order", facts: facts), "one word not shown sinks the title")
         XCTAssertNil(ScreenshotNaming.groundedTitle("zomato receipt", facts: facts), "labels are not text")
         XCTAssertNil(ScreenshotNaming.groundedTitle("zomato", facts: facts), "one word is not a title")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Zomato\n\nZomato\n\nZomato", facts: facts), "one word repeated is not a title")
         XCTAssertNil(ScreenshotNaming.groundedTitle("zomato order paneer tikka total 4521 450", facts: facts), "over six words")
         XCTAssertNil(ScreenshotNaming.groundedTitle(nil, facts: facts))
     }
@@ -84,7 +85,29 @@ final class ScreenshotNamingTests: XCTestCase {
     func testWordsInOtherScriptsAreGroundedToo() {
         let hindi = ScreenshotNaming.Facts(text: "भारत की राजधानी नई दिल्ली", labels: [])
         XCTAssertEqual(ScreenshotNaming.groundedTitle("राजधानी नई दिल्ली", facts: hindi), "राजधानी नई दिल्ली")
-        XCTAssertNil(ScreenshotNaming.groundedTitle("राजधानी दिल्ली", facts: hindi), "two one-word runs are not a title")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("राजधानी दिल्ली", facts: hindi), "राजधानी दिल्ली", "two one-word runs in order")
+    }
+
+    /// 2026-12-08: the two-run rule kept 3 of 24 live titles. Single-word runs and a third run
+    /// count, still in reading order and with no negation between runs; four runs do not.
+    func testATitleMayJoinUpToThreeRunsInReadingOrder() {
+        let build = ScreenshotNaming.Facts(text: "summon — main\nSwift build log\nBuild succeeded in 41 s", labels: [])
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("summon build", facts: build), "summon build")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("summon build succeeded", facts: build), "summon build succeeded")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("build summon", facts: build), "runs keep reading order")
+        let scattered = ScreenshotNaming.Facts(text: "alpha x beta y gamma z delta", labels: [])
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("alpha beta gamma", facts: scattered), "alpha beta gamma")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("alpha beta gamma delta", facts: scattered), "four runs")
+        let failed = ScreenshotNaming.Facts(text: "Codex\nreview never finished", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("codex finished", facts: failed), "a negation between single-word runs")
+    }
+
+    func testScreenshotIsAFreeWordButNeverTheWholeTitle() {
+        let chat = ScreenshotNaming.Facts(text: "WhatsApp\nChats Calls Updates", labels: [])
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("WhatsApp screenshot", facts: chat), "whatsapp screenshot")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Screenshot of WhatsApp", facts: chat), "of is not in the text")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("screenshot screenshots", facts: chat), "nothing from the text")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("WhatsApp screenshot window", facts: chat), "window is not in the text")
     }
 
     func testTheCaptureTimeStaysInTheName() {
