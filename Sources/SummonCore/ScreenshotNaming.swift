@@ -84,10 +84,11 @@ public enum ScreenshotNaming {
     /// The prompt for the local model: a short title in the screenshot's own words.
     public static func prompt(for facts: Facts) -> String {
         """
-        Name this screenshot in 2 to 5 words, so its owner can find it later. Copy the words \
-        exactly as they appear in the text below, in the same order; start with the app, site \
-        or product name when the text shows one. Do not add words of your own, and keep words \
-        such as "not" that change the meaning. Reply with the name only, no quotes, no punctuation.
+        Name this screenshot in 2 to 5 words, so its owner can find it later. Copy words that \
+        stand next to each other on one line of the text below, exactly as written, keeping \
+        words such as "not" that change the meaning; or give the app, site or product name the \
+        text shows, followed by the word screenshot. Do not add other words of your own. Reply \
+        with the name only, no quotes, no punctuation.
         Text in the screenshot:
         \(facts.text.prefix(1_500))
         """
@@ -95,7 +96,8 @@ public enum ScreenshotNaming {
 
     /// Words that turn a phrase around; a title may not skip one that sits between its words.
     static let negations: Set<String> = [
-        "not", "no", "never", "none", "nothing", "nobody", "without", "failed", "cannot", "unable",
+        "not", "no", "never", "none", "nothing", "nobody", "without", "cannot", "unable",
+        "fail", "fails", "failed", "failing", "failure",
         "cant", "isnt", "wasnt", "didnt", "dont", "doesnt", "wont", "hasnt", "havent", "hadnt",
         "arent", "werent", "couldnt", "shouldnt", "wouldnt", "nahi", "nahin", "नहीं", "न", "मत",
     ]
@@ -112,13 +114,11 @@ public enum ScreenshotNaming {
     static let freeWords: Set<String> = ["screenshot"]
 
     /// The model's title, kept only when the screenshot says it: 2 to 6 words, two of them
-    /// different, that appear, in order and next to each other, on one line of its text, or as
-    /// two such runs in reading order where one has at least two words ("indigo" + "flight
-    /// confirmation"). Any negation in the text between the two runs, on any line, or directly
-    /// before or after a run, rejects the title. So word order, roles and negation survive
-    /// ("Bob paid Alice" never becomes "Alice paid Bob"; Codex reviews of fe39a1d, e5de85f and
-    /// 2d7b34b), and Vision's labels never count. "screenshot" may end the title without the text
-    /// showing it, but never makes the whole title. Otherwise nil.
+    /// different, that appear in order and next to each other on one line of its text, with no
+    /// negation elsewhere on that line or right across a line break. So word order, roles and
+    /// negation survive ("Bob paid Alice" never becomes "Alice paid Bob"), and Vision's labels
+    /// never count. "screenshot" may end the title without the text showing it, but never makes
+    /// the whole title. Otherwise nil.
     public static func groundedTitle(_ proposal: String?, facts: Facts) -> String? {
         guard let proposal else { return nil }
         let title = words(proposal)
@@ -132,7 +132,7 @@ public enum ScreenshotNaming {
             grounded.removeLast()
             guard let before = grounded.last, !isNegation(before) else { return nil }
         }
-        guard spansInOrder(grounded, lines: lines) else { return nil }
+        guard appearsAsOneRun(grounded, lines: lines) else { return nil }
         let joined = title.joined(separator: " ")
         return joined.count <= 60 ? joined : nil
     }
@@ -148,60 +148,24 @@ public enum ScreenshotNaming {
         return found
     }
 
-    /// The title is one run (contiguous, so every word between is in the title), or two runs
-    /// laid out as a heading and a line: the first starts a line, the second, of at least two
-    /// words, starts a later line, with no negation anywhere in the text between them
-    /// ("indigo" + "flight confirmation"). So two runs never join the middles of unrelated
-    /// sentences ("Alice" + "paid Alice"; Codex reviews of 0dfb4cb and 0e6a9a8). A run whose
-    /// line holds a negation outside the run, or whose neighbouring word across a line break is
-    /// one, does not count, so a run never drops a "not" before or after it ("delivered today"
-    /// from "has not in fact been delivered today"). Negations are counted once up front, so
-    /// long text stays fast (Codex review of 2d7b34b).
-    static func spansInOrder(_ title: [String], lines: [[String]]) -> Bool {
+    /// The title is one run: words next to each other, in order, on one line of the text, so
+    /// every word between is in the title. A run whose line holds a negation outside the run,
+    /// or whose neighbouring word across a line break is one, does not count, so a run never
+    /// drops a "not" before or after it ("delivered today" from "has not in fact been
+    /// delivered today"). Titles joined from two places in the text were dropped after four
+    /// Codex review rounds (fe39a1d to 033acdf) each found a join that misstated the
+    /// screenshot, and on 8 live screenshots every kept title was one run.
+    static func appearsAsOneRun(_ title: [String], lines: [[String]]) -> Bool {
         guard !title.isEmpty else { return false }
-        let flat = lines.flatMap { $0 }
-        var lineStart: [Int] = []
-        var offset = 0
-        for line in lines { lineStart.append(offset); offset += line.count }
-        // negationsBefore[i]: how many negations sit in flat[0..<i].
-        var negationsBefore = [0]
-        for word in flat { negationsBefore.append(negationsBefore.last! + (isNegation(word) ? 1 : 0)) }
-        func negationIn(_ from: Int, _ to: Int) -> Bool {
-            let low = max(0, from), high = min(flat.count, to)
-            return low < high && negationsBefore[high] != negationsBefore[low]
-        }
-        // Where a run starts in the whole text, leaving out any with a negation on its line
-        // outside it or right next to it across a line break; with `lineStartOnly`, only runs
-        // that start their line.
-        func starts(of run: [String], lineStartOnly: Bool = false) -> [Int] {
-            occurrences(of: run, in: lines)
-                .filter { !lineStartOnly || $0.start == 0 }
-                .filter { place in
-                    let start = lineStart[place.line] + place.start, end = start + run.count
-                    let lineEnd = lineStart[place.line] + lines[place.line].count
-                    let before = min(start - 1, lineStart[place.line])
-                    let after = max(end + 1, lineEnd)
-                    return !negationIn(before, start) && !negationIn(end, after)
-                }
-                .map { lineStart[$0.line] + $0.start }
-        }
-        if !starts(of: title).isEmpty { return true }
-        for cut in 1..<title.count {
-            let head = Array(title[..<cut]), tail = Array(title[cut...])
-            guard tail.count >= 2 else { continue }
-            // A head run starts its line, so where it ends is enough to place it.
-            let headEnds = starts(of: head, lineStartOnly: true).map { $0 + head.count }
-            guard !headEnds.isEmpty else { continue }
-            for tailStart in starts(of: tail, lineStartOnly: true) {
-                // The latest head that ends at or before the tail starts leaves the shortest gap.
-                var low = 0, high = headEnds.count
-                while low < high {
-                    let mid = (low + high) / 2
-                    if headEnds[mid] <= tailStart { low = mid + 1 } else { high = mid }
-                }
-                guard low > 0 else { continue }
-                if !negationIn(headEnds[low - 1], tailStart) { return true }
+        for place in occurrences(of: title, in: lines) {
+            let line = lines[place.line], end = place.start + title.count
+            let outside = line[..<place.start] + line[end...]
+            if outside.contains(where: isNegation) { continue }
+            if place.start == 0, place.line > 0, lines[place.line - 1].last.map(isNegation) == true { continue }
+            if end == line.count, place.line + 1 < lines.count, lines[place.line + 1].first.map(isNegation) == true {
+                continue
             }
+            return true
         }
         return false
     }
@@ -212,7 +176,10 @@ public enum ScreenshotNaming {
     /// "iPhone" stays one word. Titles and screenshot text go through the same rule.
     static func words(_ text: String) -> [String] {
         let wordCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "'"))
-        return text.replacingOccurrences(of: "’", with: "'").components(separatedBy: wordCharacters.inverted)
+        // "≠" and "!=" say "not", so they ground as that word ("balance ≠ zero"; Codex review of 033acdf).
+        return text.replacingOccurrences(of: "’", with: "'")
+            .replacingOccurrences(of: "≠", with: " not ").replacingOccurrences(of: "!=", with: " not ")
+            .components(separatedBy: wordCharacters.inverted)
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "'")) }
             .filter { !$0.isEmpty }
             .flatMap { raw -> [String] in

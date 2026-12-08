@@ -31,7 +31,8 @@ final class ScreenshotNamingTests: XCTestCase {
     }
 
     func testATitleIsKeptOnlyWhenEveryWordIsInTheText() {
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("Zomato paneer tikka.", facts: facts), "zomato paneer tikka")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("Paneer tikka 450.", facts: facts), "paneer tikka 450")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Zomato paneer tikka", facts: facts), "words from two lines are not one run")
         XCTAssertNil(ScreenshotNaming.groundedTitle("Zomato dinner order", facts: facts), "one word not shown sinks the title")
         XCTAssertNil(ScreenshotNaming.groundedTitle("zomato receipt", facts: facts), "labels are not text")
         XCTAssertNil(ScreenshotNaming.groundedTitle("zomato", facts: facts), "one word is not a title")
@@ -80,7 +81,7 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertEqual(ScreenshotNaming.groundedTitle("testLoginRejectsEmptyPassword", facts: code),
                        "test login rejects empty password")
         let flight = ScreenshotNaming.Facts(text: "IndiGo 6E 2134\nFlight confirmation", labels: [])
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("IndiGo flight confirmation", facts: flight), "indigo flight confirmation")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("IndiGo 6E 2134", facts: flight), "indigo 6e 2134")
     }
 
     func testWordsInOtherScriptsAreGroundedToo() {
@@ -99,7 +100,8 @@ final class ScreenshotNamingTests: XCTestCase {
         let after = ScreenshotNaming.Facts(text: "भुगतान मिला नहीं", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("भुगतान मिला", facts: after), "the negation right after the run")
         let build = ScreenshotNaming.Facts(text: "summon — main\nSwift build log", labels: [])
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("summon swift build", facts: build), "summon swift build")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("summon swift build", facts: build), "two lines")
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("swift build log", facts: build), "swift build log")
     }
 
     /// Codex review of 0dfb4cb: a nearby negation, a contraction, a trailing lone word and a
@@ -125,8 +127,8 @@ final class ScreenshotNamingTests: XCTestCase {
                        "a trailing screenshot is free even when the text shows the word")
     }
 
-    /// Codex review of 0e6a9a8: a far negation on the run's line, two runs joined mid-sentence,
-    /// and the plural "screenshots".
+    /// Codex reviews of 0e6a9a8 and 033acdf: a far negation on the run's line, words joined
+    /// from two places, the plural "screenshots", other forms of fail, and "≠".
     func testAFarNegationMidSentenceJoinsAndPluralsAreCaught() {
         let far = ScreenshotNaming.Facts(text: "Order has not in fact been delivered today", labels: [])
         XCTAssertNil(ScreenshotNaming.groundedTitle("delivered today", facts: far))
@@ -137,7 +139,16 @@ final class ScreenshotNamingTests: XCTestCase {
         XCTAssertNil(ScreenshotNaming.groundedTitle("Bank screenshots", facts: bank))
         XCTAssertEqual(ScreenshotNaming.groundedTitle("Bank screenshot", facts: bank), "bank screenshot")
         let heading = ScreenshotNaming.Facts(text: "Zomato\nOrder #4521\nPaneer tikka", labels: [])
-        XCTAssertEqual(ScreenshotNaming.groundedTitle("Zomato paneer tikka", facts: heading), "zomato paneer tikka")
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Zomato paneer tikka", facts: heading), "a heading and a line are two runs")
+        let separate = ScreenshotNaming.Facts(text: "Alice\npaid Bob\nBob\npaid Alice", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Alice paid Alice", facts: separate))
+        // Codex review of 033acdf: other forms of fail, and symbols that say not.
+        let fail = ScreenshotNaming.Facts(text: "Order will fail to arrive today", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("arrive today", facts: fail))
+        let unequal = ScreenshotNaming.Facts(text: "Balance ≠ zero\nCheck != done", labels: [])
+        XCTAssertNil(ScreenshotNaming.groundedTitle("Balance zero", facts: unequal))
+        XCTAssertNil(ScreenshotNaming.groundedTitle("check done", facts: unequal))
+        XCTAssertEqual(ScreenshotNaming.groundedTitle("balance not zero", facts: unequal), "balance not zero")
     }
 
     /// Codex review of 2d7b34b: long text of one repeated word stays fast.
