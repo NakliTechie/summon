@@ -2,7 +2,7 @@
 
 ## Status
 
-**2026-12-08** — `main` = 0.9.6 plus unreleased work, pushed (`945a29e..6d49839`). Every `make verify` step passed at `6d49839`; `latency-hard` passed when rerun alone (314 ms) after the full run's live-Spotlight sample hit 2,056 ms at load 10. Five Codex review rounds; the fifth found nothing.
+**2026-12-08** — **0.9.7 released** (`e0371d3`, tag `v0.9.7`, notarized submission 2f7b6aa3 accepted 09:05 IST, tap `6f8c2d0`, asset hash matches the cask) and installed here from the tap; `app.launch` logs 0.9.7. Before the release: `main` pushed (`945a29e..6d49839`). Every `make verify` step passed at `6d49839`; `latency-hard` passed when rerun alone (314 ms) after the full run's live-Spotlight sample hit 2,056 ms at load 10. Five Codex review rounds; the fifth found nothing.
 
 - Web answers to list and ordinal questions read one Wikipedia "List of" article and count the entry on the Mac. A numbered list counts by its numbers across section tables; unnumbered tables count in page order, acting holders apart when rows say so. A list that marks acting holders by colour only gets no count. When the Mac has a count, the card shows only the count line, which names its page. Live: India's third PM (both counts), France's third president (MacMahon), India's fifth president (no count; the model's sourced answer).
 - Launcher on dark: lighter blue (#6FA8F0) for the focus ring, chips and selection; answer text 13 pt, sources 12 pt. Not yet seen in the live panel by the owner.
