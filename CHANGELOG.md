@@ -3,7 +3,7 @@
 Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
 ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
-## Unreleased
+## 0.9.7 — 2026-12-08
 
 ### Added
 
