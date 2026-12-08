@@ -96,7 +96,7 @@ public enum ScreenshotNaming {
 
     /// Words that turn a phrase around; a title may not skip one that sits between its words.
     static let negations: Set<String> = [
-        "not", "no", "never", "none", "nothing", "nobody", "neither", "nor", "without", "cannot", "unable",
+        "not", "no", "never", "none", "nothing", "nobody", "nowhere", "neither", "nor", "without", "cannot", "unable",
         "fail", "fails", "failed", "failing", "failure",
         "cant", "isnt", "wasnt", "didnt", "dont", "doesnt", "wont", "hasnt", "havent", "hadnt",
         "arent", "werent", "couldnt", "shouldnt", "wouldnt", "nahi", "nahin", "नहीं", "न", "मत",
