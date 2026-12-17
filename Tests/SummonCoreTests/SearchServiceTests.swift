@@ -179,9 +179,11 @@ final class SearchServiceTests: XCTestCase {
             name: "partial-trailing-path",
             body: """
             printf '/tmp/summon-complete.txt\n/tmp/summon-interrupted'
-            while :; do :; done
+            exec /bin/sleep 600
             """
         )
+        // The script waits idle (exec sleep) rather than spinning, so the test adds no CPU
+        // load of its own to the machine it is timing out on.
         defer { try? FileManager.default.removeItem(at: scriptURL.deletingLastPathComponent()) }
 
         let result = try MdfindSpotlightIndex.runBoundedCommand(

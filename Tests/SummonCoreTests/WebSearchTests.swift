@@ -126,6 +126,32 @@ final class WebSearchTests: XCTestCase {
         XCTAssertTrue(hits[1].snippet.contains("a & b"))    // entity decoded
     }
 
+    func testSearXNGParseDropsLinksThatCannotOpenBeforeTheLimit() throws {
+        let json = """
+        {"results":[
+          {"title":"Redirect A","url":"http:///go/v1/AZlpQ","content":"no host"},
+          {"title":"Gulzarilal Nanda","url":"https://en.wikipedia.org/wiki/Gulzarilal_Nanda","content":"acting PM"},
+          {"title":"Relative","url":"/go/v1/abc","content":"relative"},
+          {"title":"Script","url":"javascript:alert(1)","content":"script"},
+          {"title":"Shastri","url":"HTTPS://example.org/shastri","content":"second PM"},
+          {"title":"Third","url":"https://example.com/third","content":"over the limit"}
+        ]}
+        """
+        let hits = try SearXNGClient.parse(Data(json.utf8), limit: 2)
+        XCTAssertEqual(hits.map(\.title), ["Gulzarilal Nanda", "Shastri"])
+        XCTAssertFalse(WebHit.isOpenableLink("http:///go/v1/AZlpQ"))
+        XCTAssertFalse(WebHit.isOpenableLink("ftp://example.org/file"))
+        XCTAssertTrue(WebHit.isOpenableLink("http://127.0.0.1:8888/page"))
+        XCTAssertTrue(WebHit.isOpenableLink("http://[::1]:8888/page"))
+        XCTAssertTrue(WebHit.isOpenableLink("HTTPS://EXAMPLE.COM:443/%7Euser"))
+        XCTAssertFalse(WebHit.isOpenableLink("//example.com/page"))
+        XCTAssertFalse(WebHit.isOpenableLink("https%3A%2F%2Fexample.com/page"))
+    }
+
+    func testSearXNGParseRejectsNonJSON() {
+        XCTAssertThrowsError(try SearXNGClient.parse(Data("<html>".utf8), limit: 5))
+    }
+
     func testWikipediaSearchRequiresEgressAuthorization() async {
         let client = WikipediaSearchClient()
         do {

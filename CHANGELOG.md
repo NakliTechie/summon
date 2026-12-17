@@ -3,6 +3,14 @@
 Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
 ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
+## Unreleased
+
+### Fixed
+
+- Web answers no longer list sources whose link cannot open. Local SearXNG results with a link
+  that has no host (such as `http:///go/v1/…`) or is not http or https are dropped before the
+  result limit, so the answer still gets its full set of sources.
+
 ## 0.9.8 — 2026-12-08
 
 ### Changed

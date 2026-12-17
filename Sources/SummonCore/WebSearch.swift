@@ -166,16 +166,36 @@ public struct SearXNGClient: AuthorizedWebSearchProvider, Sendable {
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw WebSearchError.network("HTTP \(http.statusCode)")
         }
+        return try Self.parse(data, limit: limit)
+    }
+
+    /// SearXNG's JSON: `{"results": [{"title", "url", "content"}]}`. Some engines return
+    /// redirect links with no host (`http:///go/v1/…`, seen 2026-12-07); a source row with
+    /// such a link cannot open, so those rows are dropped before the limit applies.
+    static func parse(_ data: Data, limit: Int) throws -> [WebHit] {
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let results = obj["results"] as? [[String: Any]] else {
             throw WebSearchError.decode
         }
-        return results.prefix(limit).compactMap { row in
+        let hits: [WebHit] = results.compactMap { row in
             guard let title = row["title"] as? String,
-                  let link = row["url"] as? String else { return nil }
+                  let link = row["url"] as? String,
+                  WebHit.isOpenableLink(link) else { return nil }
             let snippet = (row["content"] as? String) ?? ""
             return WebHit(title: title, url: link, snippet: snippet)
         }
+        return Array(hits.prefix(limit))
+    }
+}
+
+extension WebHit {
+    /// True when `link` is an http or https URL with a non-empty host.
+    static func isOpenableLink(_ link: String) -> Bool {
+        guard let components = URLComponents(string: link),
+              let scheme = components.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = components.host, !host.isEmpty else { return false }
+        return true
     }
 }
 
