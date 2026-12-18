@@ -45,12 +45,15 @@ public enum WebAnswerSource {
         return "From: \(hit.title)" + (site.map { " (\($0))" } ?? "")
     }
 
-    /// "The sources do not say …": there is no answer to attribute.
-    static func saysSourcesDoNotAnswer(_ answer: String) -> Bool {
+    /// "The sources do not say …" or "I cannot answer this question": there is no answer to
+    /// attribute. The second form came from Apple FM on 2026-12-18 ("I cannot answer this question
+    /// as it is not listed in the provided sources") and got the "No result above" line instead.
+    public static func saysSourcesDoNotAnswer(_ answer: String) -> Bool {
         answer.range(
             of: #"\b(?:sources?|results?)\b[^.]{0,40}\b(?:do not|don't|does not|doesn't|did not|cannot|can't)\s+"#
                 + #"(?:\w+\s+){0,2}(?:answer|say|mention|state|contain|include|provide|specify|give|tell)\b"#
-                + #"|\bno (?:information|answer|mention)\b|\bnot (?:mentioned|stated|answered)\b"#,
+                + #"|\b(?:cannot|can't|can ?not|unable to|am not able to)\s+(?:\w+\s+){0,1}answer\b"#
+                + #"|\bno (?:information|answer|mention)\b|\bnot (?:mentioned|stated|answered|listed)\b"#,
             options: [.regularExpression, .caseInsensitive]
         ) != nil
     }

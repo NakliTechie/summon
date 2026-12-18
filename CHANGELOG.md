@@ -3,6 +3,12 @@
 Notable changes to Summon. Versions follow semver. Releases up to 0.9.4 shipped
 ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
+## Unreleased
+
+### Fixed
+
+- Web answers to "when is the next …" questions. The prompt now carries today's date, and Summon reads the dates in the results itself: each one with a year, from today on, earliest first, goes to the model with its source. When the model refuses or fails, the card shows the earliest of those dates, said to be found on this Mac, with the words around it. On "when is the next metallica concert?" all 5 runs named 28 January 2027 (4 from the model, 1 from the Mac); before, the model said it could not answer. A refusal worded "I cannot answer this question" no longer gets the "No result above states this answer" line. Dates the page gives about itself or its tickets ("Updated 20 December 2026", "on sale", "published") are left out, a date keeps the day its source wrote, and an answer that names a date is never replaced.
+
 ## 0.9.9 — 2026-12-18
 
 ### Changed

@@ -600,16 +600,24 @@ public final class SummonAIService: @unchecked Sendable {
            let read = await readPage(question: query, searchQuery: searchQuery, hits: hits, actor: actor) {
             (page, count) = (read.page, read.count)
         }
+        // For a "next" question the Mac reads the dates on or after today from the snippets the
+        // model sees, so the model is given them and a refusal or failure still gets the earliest.
+        let snippetCharacters = note == nil ? provider.promptSnippetCharacters : fallbackProvider.promptSnippetCharacters
+        let now = Date()
+        let upcoming = WebUpcomingDates.wantsDate(query)
+            ? WebUpcomingDates.found(in: hits, snippetCharacters: snippetCharacters, now: now) : []
         // Synthesize an answer on-device when a model is available; otherwise return
         // the results themselves so web search still works without Apple Intelligence
         // (the on-device model is optional — the fetch already succeeded).
         if let completion = try? await ladder.complete(
             prompt: WebEnrich.enrichPrompt(
-                question: query, hits: hits,
-                snippetCharacters: note == nil ? provider.promptSnippetCharacters : fallbackProvider.promptSnippetCharacters,
-                page: page
+                question: query, hits: hits, snippetCharacters: snippetCharacters, page: page,
+                today: now, upcoming: upcoming
             )
         ) {
+            if WebUpcomingDates.isRefusal(completion.text), let line = WebUpcomingDates.answerLine(upcoming) {
+                return .answer(text: line, rung: completion.rung, sources: hits, note: note)
+            }
             // Name the result the answer came from, checked on the Mac; the model is not trusted to cite.
             let source = WebAnswerSource.line(answer: completion.text, question: query, hits: hits, preferred: page)
             var text = source.map { completion.text + "\n\n" + $0 } ?? completion.text
@@ -618,6 +626,9 @@ public final class SummonAIService: @unchecked Sendable {
             // the page it came from.
             if let count { text = count.line }
             return .answer(text: text, rung: completion.rung, sources: hits, note: note)
+        }
+        if let line = WebUpcomingDates.answerLine(upcoming) {
+            return .answer(text: line, rung: .mlx, sources: hits, note: note)
         }
         return .answer(
             text: "On-device answer synthesis is unavailable on this Mac — showing the top web results:",

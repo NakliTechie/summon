@@ -586,8 +586,12 @@ public enum WebEnrich {
     /// Build a prompt for L1/L0 from hits + question.
     /// `page` is an article read in full for a list or ordinal question (`WebPageRead`); it goes
     /// first, with its own numbering, because it is the fuller source.
+    /// `today` (now, unless a test fixes it) goes into the prompt, so "next" and "latest" can be read
+    /// against it; nil leaves it out. `upcoming` lists
+    /// the dates the Mac found for a "next" question (`WebUpcomingDates`).
     public static func enrichPrompt(
-        question: String, hits: [WebHit], snippetCharacters: Int = 200, page: WebHit? = nil
+        question: String, hits: [WebHit], snippetCharacters: Int = 200, page: WebHit? = nil,
+        today: Date? = Date(), upcoming: [WebUpcomingDates.Found] = []
     ) -> String {
         var lines = [
             "Answer the question using only the sources below. Be concise.",
@@ -597,8 +601,9 @@ public enum WebEnrich {
                 + "stage, set, change, create, open, or do anything on this Mac, and you "
                 + "must NEVER claim you did or that anything was staged. If the sources "
                 + "do not answer the question, say so plainly.",
-            "Question: \(question)",
         ]
+        if let today { lines.append("Today's date is \(WebUpcomingDates.day(today)).") }
+        lines.append("Question: \(question)")
         if let page {
             lines.append("Page read in full: \(page.title) — \(page.url)")
             lines.append("Count \"first\", \"second\" or \"how many\" from this page's rows, top to bottom; the same "
@@ -612,6 +617,7 @@ public enum WebEnrich {
         for (i, h) in hits.enumerated() {
             lines.append("\(i + 1). \(h.title) — \(h.url)\n   \(h.snippet.prefix(snippetCharacters))")
         }
+        lines += WebUpcomingDates.promptLines(upcoming, hits: hits)
         return lines.joined(separator: "\n")
     }
 

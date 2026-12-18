@@ -77,4 +77,44 @@ final class WebSearchFlowBatteryTests: XCTestCase {
         XCTAssertEqual(sources.count, 3, "the fetched results are returned")
         XCTAssertFalse(text.isEmpty)
     }
+
+    // MARK: - "Next" questions (2026-12-18)
+
+    private let concerts = FakeAuthorizedWebSearchProvider(
+        host: "example.com",
+        hits: [WebHit(title: "Tour", url: "https://example.com/tour", snippet: "Live: Jan 28, 2099. Sphere. Las Vegas.")]
+    )
+
+    func testARefusalOnANextQuestionGetsTheEarliestDateFoundOnTheMac() async throws {
+        let service = try makeService(
+            model: FakeModelRung(cannedText: "I cannot answer this question as it is not listed in the provided sources."),
+            webEnabled: true)
+        try service.grantWebSearchConsentAlways()
+        let outcome = try await service.searchAndAnswer(query: "when is the next concert?", provider: concerts)
+        guard case let .answer(text, _, _, _) = outcome else { return XCTFail("expected answer, got \(outcome)") }
+        XCTAssertTrue(text.hasPrefix("Found on this Mac: the earliest date from today in the results is 28 January 2099"), text)
+    }
+
+    func testNoModelOnANextQuestionStillGivesTheDate() async throws {
+        let service = try makeService(model: nil, webEnabled: true)
+        try service.grantWebSearchConsentAlways()
+        let outcome = try await service.searchAndAnswer(query: "when is the next concert?", provider: concerts)
+        guard case let .answer(text, _, _, _) = outcome else { return XCTFail("expected answer, got \(outcome)") }
+        XCTAssertTrue(text.hasPrefix("Found on this Mac"), text)
+    }
+
+    func testAnAnswerOnANextQuestionStandsAndOtherQuestionsAreUntouched() async throws {
+        let service = try makeService(model: FakeModelRung(cannedText: "The next show is 28 January 2099 at the Sphere."),
+                                      webEnabled: true)
+        try service.grantWebSearchConsentAlways()
+        let answered = try await service.searchAndAnswer(query: "when is the next concert?", provider: concerts)
+        guard case let .answer(text, _, _, _) = answered else { return XCTFail("expected answer, got \(answered)") }
+        XCTAssertTrue(text.hasPrefix("The next show is 28 January 2099"), text)
+        let refusing = try makeService(model: FakeModelRung(cannedText: "I cannot answer this question."), webEnabled: true)
+        try refusing.grantWebSearchConsentAlways()
+        let other = try await refusing.searchAndAnswer(query: "where did the band form?", provider: concerts)
+        guard case let .answer(otherText, _, _, _) = other else { return XCTFail("expected answer, got \(other)") }
+        XCTAssertTrue(otherText.hasPrefix("I cannot answer this question."), otherText)
+        XCTAssertFalse(otherText.contains("Found on this Mac"), "the fake echoes its prompt; no Mac answer replaces it")
+    }
 }
