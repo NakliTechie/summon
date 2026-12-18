@@ -12,7 +12,7 @@
 
 cask "summon" do
   version "0.9.9"
-  sha256 "f8215321eb4824e3f055a591122e2ef757352a6d316038760d05aee96f00e9fc"
+  sha256 "5305d77093226de22c64739353ce0440b070bc3c61994d41065708b91f3cd6fc"
 
   url "https://github.com/NakliTechie/summon/releases/download/v#{version}/Summon-#{version}.zip"
   name "Summon"
