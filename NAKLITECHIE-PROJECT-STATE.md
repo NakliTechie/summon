@@ -2,6 +2,8 @@
 
 ## Status
 
+**2026-12-18, morning** — **0.9.9 released** (tag `v0.9.9`, notarized submission 665798c3 accepted, tap `266abd8`, downloaded asset hash matches the cask `5305d770…`) and installed here from the tap; `spctl` says Notarized Developer ID. Holds document heading mode for screenshot naming (`4c095b9`: `make verify` green, two Codex rounds, 4 findings fixed; 12 of 12 drawn documents named with their type, one run) and the hostless web-source fix (`6718b5b`). Not yet tried on real scans.
+
 **2026-12-17, morning** — On `main`, unreleased: web sources whose link has no host or is not http(s) are dropped before the result limit (`6718b5b`); the mdfind timeout test's helper waits idle. `make verify` exit 0; Codex cold review found no bugs and its four URL cases were added (WebSearchTests 13/13 after). Which SearXNG engine emits hostless links is unknown (Docker was off). Document-type check through screenshot naming: the model named the type in 11 of 12 drawn documents, the grounding check kept 4; details in `plan/pending.md`. File-index timing skipped: load average 7–8.
 
 **2026-12-08, evening** — **0.9.8 released** (tag `v0.9.8`, notarized submission 7e5246a0 accepted, tap `fcde9ae`, downloaded asset hash matches the cask `f8215321…`) and installed here from the tap; `spctl` says Notarized Developer ID and `app.launch` logs 0.9.8 at 16:13 IST. Holds the screenshot naming fix below; code unchanged from `567c768` apart from the version string.
