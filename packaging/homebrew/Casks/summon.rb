@@ -11,7 +11,7 @@
 # Local dry-run: `make cask-local` injects a file:// url + the local zip's sha256.
 
 cask "summon" do
-  version "0.9.8"
+  version "0.9.9"
   sha256 "f8215321eb4824e3f055a591122e2ef757352a6d316038760d05aee96f00e9fc"
 
   url "https://github.com/NakliTechie/summon/releases/download/v#{version}/Summon-#{version}.zip"
