@@ -5,6 +5,10 @@ ad-hoc signed; from 0.9.5 they are Developer ID signed and notarized by Apple.
 
 ## Unreleased
 
+### Changed
+
+- Screenshots of documents are named by their heading line, as written ("gift letter", "form w-2 wage and tax statement 2025", "tax invoice"). The heading must sit in the top three lines, name a kind of document, and share a word with the model's own proposal; a negation on that line or just across its line breaks rules it out. On 12 drawn sample documents, 12 names now carry the document type, up from 4.
+
 ### Fixed
 
 - Web answers no longer list sources whose link cannot open. Local SearXNG results with a link

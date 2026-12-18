@@ -189,6 +189,58 @@ final class ScreenshotNamingTests: XCTestCase {
                      "a screenshot the text shows is grounded, so the not between counts")
     }
 
+    func testADocumentIsNamedByItsWholeHeadingWhenTheModelAgrees() {
+        let gift = ScreenshotNaming.Facts(
+            text: "Gift Letter\nI, John Doe, am giving my daughter Jane Doe 25,000\nThis is a gift and does not need to be repaid",
+            labels: [])
+        XCTAssertEqual(ScreenshotNaming.plan(proposal: "John Doe Gift Letter", facts: gift).title, "gift letter",
+                       "the heading wins over a name joined from two lines")
+        let w2 = ScreenshotNaming.Facts(text: "Form W-2 Wage and Tax Statement 2025\nEmployer: Acme Corp", labels: [])
+        XCTAssertEqual(ScreenshotNaming.plan(proposal: "Acme Corp W-2", facts: w2).title,
+                       "form w-2 wage and tax statement 2025", "a form number agrees, punctuation kept")
+        let loan = ScreenshotNaming.Facts(text: "Uniform Residential Loan Application (Form 1003)\nBorrower: Jane Doe", labels: [])
+        XCTAssertEqual(ScreenshotNaming.plan(proposal: "Jane Doe loan application", facts: loan).title,
+                       "uniform residential loan application (form 1003)")
+        let invoice = ScreenshotNaming.Facts(text: "ACME TRADERS\nTAX INVOICE\nInvoice No. 0412", labels: [])
+        XCTAssertEqual(ScreenshotNaming.plan(proposal: "Tax invoice", facts: invoice).title, "tax invoice",
+                       "the heading may sit below a letterhead")
+    }
+
+    func testAHeadingNeedsTheModelATypeWordTheTopAndNoNegation() {
+        let gift = ScreenshotNaming.Facts(text: "Gift Letter\nSigned 3 Nov", labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("Holiday photo", facts: gift), "the model must agree")
+        XCTAssertNil(ScreenshotNaming.documentHeading("a of the", facts: gift), "small words never agree")
+        let portal = ScreenshotNaming.Facts(text: "Portal\nDownload the invoice below\nAccount overview", labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("download status", facts: portal),
+                     "agreement on a word that is not the document's kind")
+        let wide = ScreenshotNaming.Facts(text: "Invoice " + String(repeating: "界", count: 52), labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("invoice", facts: wide), "over 150 bytes")
+        let cjk = (0..<6).map { String(repeating: $0 % 2 == 0 ? "界" : "国", count: 9) }.joined(separator: " ")
+        XCTAssertNil(ScreenshotNaming.groundedTitle(cjk, facts: .init(text: cjk, labels: [])),
+                     "59 characters but 167 bytes")
+        let control = ScreenshotNaming.Facts(text: "Tax\u{0000}\u{200B} Invoice", labels: [])
+        XCTAssertEqual(ScreenshotNaming.documentHeading("tax invoice", facts: control), "tax invoice",
+                       "control and format characters are dropped")
+        let tabbed = ScreenshotNaming.Facts(text: "Tax\tInvoice", labels: [])
+        XCTAssertEqual(ScreenshotNaming.documentHeading("tax invoice", facts: tabbed), "tax invoice", "a tab keeps words apart")
+        XCTAssertNil(ScreenshotNaming.documentHeading(nil, facts: gift))
+        let chat = ScreenshotNaming.Facts(text: "WhatsApp\nChats Calls Updates", labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("WhatsApp chats", facts: chat), "no document word")
+        let deep = ScreenshotNaming.Facts(text: "Inbox\nToday\nMeeting at 4\nQuarterly report attached", labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("Quarterly report", facts: deep), "below the top three lines is body text")
+        let denied = ScreenshotNaming.Facts(text: "Not a valid invoice\nTotal 450", labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("valid invoice", facts: denied), "a negation on the line")
+        let broken = ScreenshotNaming.Facts(text: "This is not\nTax Invoice\nTotal 450", labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("Tax invoice", facts: broken), "a negation just across the break")
+        let after = ScreenshotNaming.Facts(text: "Tax Invoice\nnot issued\nTotal 450", labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("Tax invoice", facts: after), "a negation just after the break")
+        let long = ScreenshotNaming.Facts(
+            text: "Statement of account for the period from one November to thirty November", labels: [])
+        XCTAssertNil(ScreenshotNaming.documentHeading("statement of account", facts: long), "over ten words")
+        XCTAssertEqual(ScreenshotNaming.plan(proposal: "WhatsApp screenshot", facts: chat).title, "whatsapp screenshot",
+                       "with no heading the grounded title stands")
+    }
+
     func testTheCaptureTimeStaysInTheName() {
         XCTAssertEqual(ScreenshotNaming.stamp(originalName: "Screenshot 2026-11-29 at 18.40.12.png", created: Date()),
                        "2026-11-29 at 18.40.12")

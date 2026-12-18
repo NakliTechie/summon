@@ -4,7 +4,8 @@ import Foundation
 /// automatic and on by default, amending "propose, don't dispose" for this one feature).
 /// Apple Vision reads the text and labels; a local model proposes a short title. A title is
 /// kept only when every word is in the screenshot's own text and no negation between those
-/// words is lost, so a name never claims something the picture does not say. Vision's image
+/// words is lost, so a name never claims something the picture does not say. A document's
+/// heading line, whole, is the name when the model's proposal agrees with it. Vision's image
 /// labels become Finder tags, never names. The capture time stays in the file name, so files
 /// still sort by when they were taken.
 public enum ScreenshotNaming {
@@ -138,7 +139,7 @@ public enum ScreenshotNaming {
         }
         guard appearsAsOneRun(grounded, lines: lines) else { return nil }
         let joined = title.joined(separator: " ")
-        return joined.count <= 60 ? joined : nil
+        return fitsInAName(joined) ? joined : nil
     }
 
     /// Where `run` appears as consecutive words: (line, start) pairs in reading order.
@@ -195,9 +196,83 @@ public enum ScreenshotNaming {
             }
     }
 
-    /// The grounded model title (or none) and the tags from Vision's labels.
+    /// The name and tags for one screenshot. A document's heading line wins when the model's
+    /// proposal agrees with it; otherwise the grounded model title (or none). Tags come from
+    /// Vision's labels.
     public static func plan(proposal: String?, facts: Facts) -> Plan {
-        Plan(title: groundedTitle(proposal, facts: facts), tags: tags(from: facts.labels))
+        Plan(title: documentHeading(proposal, facts: facts) ?? groundedTitle(proposal, facts: facts),
+             tags: tags(from: facts.labels))
+    }
+
+    /// Words that say a line names a kind of document ("Gift Letter", "Form W-2 Wage and Tax
+    /// Statement", "Tax Invoice"). Matched against `words`, so case and punctuation do not matter.
+    static let documentWords: Set<String> = [
+        "statement", "invoice", "receipt", "bill", "form", "stub", "payslip", "letter", "report", "return",
+        "application", "agreement", "contract", "declaration", "declarations", "certificate", "policy",
+        "quotation", "estimate", "appraisal", "verification", "schedule", "deed", "lease", "affidavit",
+        "notice", "challan", "passbook", "transcript", "licence", "license", "permit", "voucher",
+        "memorandum", "prescription",
+    ]
+
+    /// At most 60 characters and 150 bytes, so the title, the capture time and the extension
+    /// stay under the 255-byte file name limit in any script (Codex review of the heading mode).
+    static func fitsInAName(_ title: String) -> Bool {
+        title.count <= 60 && title.utf8.count <= 150
+    }
+
+    /// How many lines from the top a heading may sit; below that a line is body text.
+    static let headingLines = 3
+
+    /// Document heading mode (decided 2026-12-18 after a 12-document check: the model named
+    /// the type in 11 but the one-run check kept 4, because its names joined a party from one
+    /// line to the type from another). A whole line near the top that names a kind of document
+    /// becomes the name as written, when the model's proposal shares a word with it, so the
+    /// model still has to read the picture as that document: the shared word is the kind of
+    /// document or a form number. The whole line is kept, so no
+    /// word between is dropped; a negation on the line or just across its line breaks rules it
+    /// out, as for a run. Control characters are dropped. 1 to 10 words and `fitsInAName`, else nil.
+    public static func documentHeading(_ proposal: String?, facts: Facts) -> String? {
+        guard let proposal else { return nil }
+        let proposed = Set(loose(proposal))
+        guard !proposed.isEmpty else { return nil }
+        let rawLines = facts.text.components(separatedBy: .newlines).filter { !words($0).isEmpty }
+        let lines = rawLines.map(words)
+        for index in 0..<min(headingLines, lines.count) {
+            let line = lines[index]
+            guard (1...10).contains(line.count), line.contains(where: documentWords.contains),
+                  !line.contains(where: isNegation) else { continue }
+            if index > 0, lines[index - 1].last.map(isNegation) == true { continue }
+            if index + 1 < lines.count, lines[index + 1].first.map(isNegation) == true { continue }
+            // The shared word must be the document's kind or a form number ("invoice", "w-2"),
+            // so a line such as "Download the invoice below" never wins on "download" alone
+            // (Codex review of the heading mode).
+            let shared = proposed.intersection(loose(rawLines[index]))
+            guard shared.contains(where: { documentWords.contains($0) || $0.rangeOfCharacter(from: .decimalDigits) != nil })
+            else { continue }
+            // A tab is whitespace and a control character: it becomes a space, so words stay apart.
+            let visible = String(String.UnicodeScalarView(rawLines[index].unicodeScalars.compactMap { scalar in
+                CharacterSet.whitespaces.contains(scalar) ? " " : CharacterSet.controlCharacters.contains(scalar) ? nil : scalar
+            }))
+            let title = visible.components(separatedBy: .whitespaces).filter { !$0.isEmpty }
+                .joined(separator: " ").lowercased()
+                .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+            guard !title.isEmpty, fitsInAName(title) else { continue }
+            return title
+        }
+        return nil
+    }
+
+    /// Words for agreement between a proposal and a heading: split on spaces, outer punctuation
+    /// removed, inner hyphens and dots kept ("w-2", "1099-nec"), lowercased, and only words that
+    /// carry meaning (three or more letters, or any digit), so "of" or "a" never makes agreement.
+    static func loose(_ text: String) -> [String] {
+        let skip: Set<String> = ["the", "and", "for", "from", "with", "screenshot"]
+        return text.lowercased().components(separatedBy: .whitespacesAndNewlines)
+            .map { $0.trimmingCharacters(in: CharacterSet.alphanumerics.inverted) }
+            .filter { word in
+                !word.isEmpty && !skip.contains(word)
+                    && (word.count >= 3 || word.rangeOfCharacter(from: .decimalDigits) != nil)
+            }
     }
 
     /// The capture time from macOS's own name ("2026-11-29 at 18.40.12", with " PM" on a
