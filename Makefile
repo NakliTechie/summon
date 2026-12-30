@@ -9,7 +9,7 @@ BUILD_FLAGS :=
 # (on 2026-11-15 make verify added its CLI calls to ~/Library/Logs/Summon/usage.jsonl).
 export SUMMON_USAGE_LOG := 0
 
-.PHONY: build test verify release release-finish clean cli-e2e lint no-model-launcher extension-omission app cask-local distribution-local l1-probe battery walkthrough latency-soft latency-hard network-sovereignty version-consistency help
+.PHONY: eval-web-answers build test verify release release-finish clean cli-e2e lint no-model-launcher extension-omission app cask-local distribution-local l1-probe battery walkthrough latency-soft latency-hard network-sovereignty version-consistency help
 
 help:
 	@echo "Targets: build test verify app cask-local l1-probe walkthrough release clean …"
@@ -35,6 +35,12 @@ l1-probe: build
 	echo "l1-probe: ai complete (staged)"; \
 	"$$BIN" ai complete "Reply with exactly one word: pong"; \
 	echo "l1-probe: live availability and completion exercised"
+
+# The model's part of the 1,000-question web-answer set (fixtures/web-answers), on this Mac's
+# on-device model, about 45 minutes. Run on a quiet machine; the timings are part of the report.
+# SUMMON_WEB_EVAL_LIMIT=N runs the first N rows.
+eval-web-answers: build
+	SUMMON_RUN_WEB_EVAL=1 $(SWIFT) test $(BUILD_FLAGS) --filter WebAnswerEvalTests 2>&1 | grep -E 'web-eval|error|failed'
 
 # Deterministic-surface battery: 1000+ generated queries through the headless
 # launcher surface, asserting no-throw / correct-kind / no-sensitive-bleed at scale.

@@ -1,0 +1,5002 @@
+[
+ {
+  "id": 1,
+  "kind": "next",
+  "question": "when is the next Metallica concert?"
+ },
+ {
+  "id": 2,
+  "kind": "next",
+  "question": "when is the next Taylor Swift concert?"
+ },
+ {
+  "id": 3,
+  "kind": "next",
+  "question": "Taylor Swift upcoming concerts"
+ },
+ {
+  "id": 4,
+  "kind": "next",
+  "question": "when is the next Coldplay concert?"
+ },
+ {
+  "id": 5,
+  "kind": "next",
+  "question": "when is Coldplay touring next?"
+ },
+ {
+  "id": 6,
+  "kind": "next",
+  "question": "when is the next Ed Sheeran concert?"
+ },
+ {
+  "id": 7,
+  "kind": "next",
+  "question": "next Ed Sheeran show date"
+ },
+ {
+  "id": 8,
+  "kind": "next",
+  "question": "Arijit Singh upcoming concerts"
+ },
+ {
+  "id": 9,
+  "kind": "next",
+  "question": "next Arijit Singh show date"
+ },
+ {
+  "id": 10,
+  "kind": "next",
+  "question": "next AP Dhillon show date"
+ },
+ {
+  "id": 11,
+  "kind": "next",
+  "question": "AP Dhillon upcoming concerts"
+ },
+ {
+  "id": 12,
+  "kind": "next",
+  "question": "Diljit Dosanjh upcoming concerts"
+ },
+ {
+  "id": 13,
+  "kind": "next",
+  "question": "when is the next Diljit Dosanjh concert?"
+ },
+ {
+  "id": 14,
+  "kind": "next",
+  "question": "when is Beyonce touring next?"
+ },
+ {
+  "id": 15,
+  "kind": "next",
+  "question": "next Billie Eilish show date"
+ },
+ {
+  "id": 16,
+  "kind": "next",
+  "question": "when is Billie Eilish touring next?"
+ },
+ {
+  "id": 17,
+  "kind": "next",
+  "question": "when is the next Bruno Mars concert?"
+ },
+ {
+  "id": 18,
+  "kind": "next",
+  "question": "Bruno Mars upcoming concerts"
+ },
+ {
+  "id": 19,
+  "kind": "next",
+  "question": "next The Weeknd show date"
+ },
+ {
+  "id": 20,
+  "kind": "next",
+  "question": "The Weeknd upcoming concerts"
+ },
+ {
+  "id": 21,
+  "kind": "next",
+  "question": "when is the next Dua Lipa concert?"
+ },
+ {
+  "id": 22,
+  "kind": "next",
+  "question": "next Imagine Dragons show date"
+ },
+ {
+  "id": 23,
+  "kind": "next",
+  "question": "Imagine Dragons upcoming concerts"
+ },
+ {
+  "id": 24,
+  "kind": "next",
+  "question": "next Iron Maiden show date"
+ },
+ {
+  "id": 25,
+  "kind": "next",
+  "question": "when is Iron Maiden touring next?"
+ },
+ {
+  "id": 26,
+  "kind": "next",
+  "question": "next Foo Fighters show date"
+ },
+ {
+  "id": 27,
+  "kind": "next",
+  "question": "when is the next Foo Fighters concert?"
+ },
+ {
+  "id": 28,
+  "kind": "next",
+  "question": "Green Day upcoming concerts"
+ },
+ {
+  "id": 29,
+  "kind": "next",
+  "question": "when is the next Green Day concert?"
+ },
+ {
+  "id": 30,
+  "kind": "next",
+  "question": "Pearl Jam upcoming concerts"
+ },
+ {
+  "id": 31,
+  "kind": "next",
+  "question": "when is Pearl Jam touring next?"
+ },
+ {
+  "id": 32,
+  "kind": "next",
+  "question": "when is the next Red Hot Chili Peppers concert?"
+ },
+ {
+  "id": 33,
+  "kind": "next",
+  "question": "when is Red Hot Chili Peppers touring next?"
+ },
+ {
+  "id": 34,
+  "kind": "next",
+  "question": "when is the next Guns N' Roses concert?"
+ },
+ {
+  "id": 35,
+  "kind": "next",
+  "question": "next Guns N' Roses show date"
+ },
+ {
+  "id": 36,
+  "kind": "next",
+  "question": "when is the next AC/DC concert?"
+ },
+ {
+  "id": 37,
+  "kind": "next",
+  "question": "when is AC/DC touring next?"
+ },
+ {
+  "id": 38,
+  "kind": "next",
+  "question": "when is Bon Jovi touring next?"
+ },
+ {
+  "id": 39,
+  "kind": "next",
+  "question": "when is the next Bon Jovi concert?"
+ },
+ {
+  "id": 40,
+  "kind": "next",
+  "question": "next Bruce Springsteen show date"
+ },
+ {
+  "id": 41,
+  "kind": "next",
+  "question": "Bruce Springsteen upcoming concerts"
+ },
+ {
+  "id": 42,
+  "kind": "next",
+  "question": "when is the next Elton John concert?"
+ },
+ {
+  "id": 43,
+  "kind": "next",
+  "question": "when is Paul McCartney touring next?"
+ },
+ {
+  "id": 44,
+  "kind": "next",
+  "question": "next The Rolling Stones show date"
+ },
+ {
+  "id": 45,
+  "kind": "next",
+  "question": "when is The Rolling Stones touring next?"
+ },
+ {
+  "id": 46,
+  "kind": "next",
+  "question": "U2 upcoming concerts"
+ },
+ {
+  "id": 47,
+  "kind": "next",
+  "question": "when is the next U2 concert?"
+ },
+ {
+  "id": 48,
+  "kind": "next",
+  "question": "when is the next Radiohead concert?"
+ },
+ {
+  "id": 49,
+  "kind": "next",
+  "question": "when is the next Muse concert?"
+ },
+ {
+  "id": 50,
+  "kind": "next",
+  "question": "when is the next Linkin Park concert?"
+ },
+ {
+  "id": 51,
+  "kind": "next",
+  "question": "when is Arctic Monkeys touring next?"
+ },
+ {
+  "id": 52,
+  "kind": "next",
+  "question": "when is the next Arctic Monkeys concert?"
+ },
+ {
+  "id": 53,
+  "kind": "next",
+  "question": "when is Kendrick Lamar touring next?"
+ },
+ {
+  "id": 54,
+  "kind": "next",
+  "question": "next Kendrick Lamar show date"
+ },
+ {
+  "id": 55,
+  "kind": "next",
+  "question": "when is Drake touring next?"
+ },
+ {
+  "id": 56,
+  "kind": "next",
+  "question": "when is the next Drake concert?"
+ },
+ {
+  "id": 57,
+  "kind": "next",
+  "question": "when is the next Travis Scott concert?"
+ },
+ {
+  "id": 58,
+  "kind": "next",
+  "question": "when is Travis Scott touring next?"
+ },
+ {
+  "id": 59,
+  "kind": "next",
+  "question": "Post Malone upcoming concerts"
+ },
+ {
+  "id": 60,
+  "kind": "next",
+  "question": "next Post Malone show date"
+ },
+ {
+  "id": 61,
+  "kind": "next",
+  "question": "Olivia Rodrigo upcoming concerts"
+ },
+ {
+  "id": 62,
+  "kind": "next",
+  "question": "when is the next Olivia Rodrigo concert?"
+ },
+ {
+  "id": 63,
+  "kind": "next",
+  "question": "when is the next Sabrina Carpenter concert?"
+ },
+ {
+  "id": 64,
+  "kind": "next",
+  "question": "next Sabrina Carpenter show date"
+ },
+ {
+  "id": 65,
+  "kind": "next",
+  "question": "when is the next Shakira concert?"
+ },
+ {
+  "id": 66,
+  "kind": "next",
+  "question": "next Shakira show date"
+ },
+ {
+  "id": 67,
+  "kind": "next",
+  "question": "when is the next Bad Bunny concert?"
+ },
+ {
+  "id": 68,
+  "kind": "next",
+  "question": "when is Bad Bunny touring next?"
+ },
+ {
+  "id": 69,
+  "kind": "next",
+  "question": "Karol G upcoming concerts"
+ },
+ {
+  "id": 70,
+  "kind": "next",
+  "question": "when is the next Karol G concert?"
+ },
+ {
+  "id": 71,
+  "kind": "next",
+  "question": "when is Blackpink touring next?"
+ },
+ {
+  "id": 72,
+  "kind": "next",
+  "question": "next Blackpink show date"
+ },
+ {
+  "id": 73,
+  "kind": "next",
+  "question": "Stray Kids upcoming concerts"
+ },
+ {
+  "id": 74,
+  "kind": "next",
+  "question": "when is Stray Kids touring next?"
+ },
+ {
+  "id": 75,
+  "kind": "next",
+  "question": "Twice upcoming concerts"
+ },
+ {
+  "id": 76,
+  "kind": "next",
+  "question": "next Twice show date"
+ },
+ {
+  "id": 77,
+  "kind": "next",
+  "question": "when is the next Seventeen concert?"
+ },
+ {
+  "id": 78,
+  "kind": "next",
+  "question": "next Seventeen show date"
+ },
+ {
+  "id": 79,
+  "kind": "next",
+  "question": "when is the next Adele concert?"
+ },
+ {
+  "id": 80,
+  "kind": "next",
+  "question": "when is Adele touring next?"
+ },
+ {
+  "id": 81,
+  "kind": "next",
+  "question": "Harry Styles upcoming concerts"
+ },
+ {
+  "id": 82,
+  "kind": "next",
+  "question": "next Harry Styles show date"
+ },
+ {
+  "id": 83,
+  "kind": "next",
+  "question": "next Lady Gaga show date"
+ },
+ {
+  "id": 84,
+  "kind": "next",
+  "question": "when is the next Lady Gaga concert?"
+ },
+ {
+  "id": 85,
+  "kind": "next",
+  "question": "when is the next Pink concert?"
+ },
+ {
+  "id": 86,
+  "kind": "next",
+  "question": "next Pink show date"
+ },
+ {
+  "id": 87,
+  "kind": "next",
+  "question": "when is Shawn Mendes touring next?"
+ },
+ {
+  "id": 88,
+  "kind": "next",
+  "question": "when is Justin Bieber touring next?"
+ },
+ {
+  "id": 89,
+  "kind": "next",
+  "question": "next Justin Bieber show date"
+ },
+ {
+  "id": 90,
+  "kind": "next",
+  "question": "next Sia show date"
+ },
+ {
+  "id": 91,
+  "kind": "next",
+  "question": "when is Sia touring next?"
+ },
+ {
+  "id": 92,
+  "kind": "next",
+  "question": "when is the next Hozier concert?"
+ },
+ {
+  "id": 93,
+  "kind": "next",
+  "question": "Hozier upcoming concerts"
+ },
+ {
+  "id": 94,
+  "kind": "next",
+  "question": "Lana Del Rey upcoming concerts"
+ },
+ {
+  "id": 95,
+  "kind": "next",
+  "question": "when is Mumford & Sons touring next?"
+ },
+ {
+  "id": 96,
+  "kind": "next",
+  "question": "next Mumford & Sons show date"
+ },
+ {
+  "id": 97,
+  "kind": "next",
+  "question": "when is the next The Killers concert?"
+ },
+ {
+  "id": 98,
+  "kind": "next",
+  "question": "next The Killers show date"
+ },
+ {
+  "id": 99,
+  "kind": "next",
+  "question": "when is the next Kings of Leon concert?"
+ },
+ {
+  "id": 100,
+  "kind": "next",
+  "question": "when is Tool touring next?"
+ },
+ {
+  "id": 101,
+  "kind": "next",
+  "question": "next Tool show date"
+ },
+ {
+  "id": 102,
+  "kind": "next",
+  "question": "Slipknot upcoming concerts"
+ },
+ {
+  "id": 103,
+  "kind": "next",
+  "question": "when is Slipknot touring next?"
+ },
+ {
+  "id": 104,
+  "kind": "next",
+  "question": "when is Avenged Sevenfold touring next?"
+ },
+ {
+  "id": 105,
+  "kind": "next",
+  "question": "next Avenged Sevenfold show date"
+ },
+ {
+  "id": 106,
+  "kind": "next",
+  "question": "when is Ghost touring next?"
+ },
+ {
+  "id": 107,
+  "kind": "next",
+  "question": "when is the next Ghost concert?"
+ },
+ {
+  "id": 108,
+  "kind": "next",
+  "question": "when is Rammstein touring next?"
+ },
+ {
+  "id": 109,
+  "kind": "next",
+  "question": "when is the next Rammstein concert?"
+ },
+ {
+  "id": 110,
+  "kind": "next",
+  "question": "Sleep Token upcoming concerts"
+ },
+ {
+  "id": 111,
+  "kind": "next",
+  "question": "when is Sleep Token touring next?"
+ },
+ {
+  "id": 112,
+  "kind": "next",
+  "question": "Bring Me the Horizon upcoming concerts"
+ },
+ {
+  "id": 113,
+  "kind": "next",
+  "question": "when is the next Bring Me the Horizon concert?"
+ },
+ {
+  "id": 114,
+  "kind": "next",
+  "question": "when is the next Disturbed concert?"
+ },
+ {
+  "id": 115,
+  "kind": "next",
+  "question": "Disturbed upcoming concerts"
+ },
+ {
+  "id": 116,
+  "kind": "next",
+  "question": "when is Megadeth touring next?"
+ },
+ {
+  "id": 117,
+  "kind": "next",
+  "question": "when is the next Megadeth concert?"
+ },
+ {
+  "id": 118,
+  "kind": "next",
+  "question": "when is Judas Priest touring next?"
+ },
+ {
+  "id": 119,
+  "kind": "next",
+  "question": "when is the next Scorpions concert?"
+ },
+ {
+  "id": 120,
+  "kind": "next",
+  "question": "Scorpions upcoming concerts"
+ },
+ {
+  "id": 121,
+  "kind": "next",
+  "question": "when is Def Leppard touring next?"
+ },
+ {
+  "id": 122,
+  "kind": "next",
+  "question": "next Def Leppard show date"
+ },
+ {
+  "id": 123,
+  "kind": "next",
+  "question": "when is the next Journey concert?"
+ },
+ {
+  "id": 124,
+  "kind": "next",
+  "question": "when is Journey touring next?"
+ },
+ {
+  "id": 125,
+  "kind": "next",
+  "question": "when is the next Eagles concert?"
+ },
+ {
+  "id": 126,
+  "kind": "next",
+  "question": "Eagles upcoming concerts"
+ },
+ {
+  "id": 127,
+  "kind": "next",
+  "question": "when is Fleetwood Mac touring next?"
+ },
+ {
+  "id": 128,
+  "kind": "next",
+  "question": "next Fleetwood Mac show date"
+ },
+ {
+  "id": 129,
+  "kind": "next",
+  "question": "Sting upcoming concerts"
+ },
+ {
+  "id": 130,
+  "kind": "next",
+  "question": "next Sting show date"
+ },
+ {
+  "id": 131,
+  "kind": "next",
+  "question": "when is Andrea Bocelli touring next?"
+ },
+ {
+  "id": 132,
+  "kind": "next",
+  "question": "Andrea Bocelli upcoming concerts"
+ },
+ {
+  "id": 133,
+  "kind": "next",
+  "question": "when is the next A. R. Rahman concert?"
+ },
+ {
+  "id": 134,
+  "kind": "next",
+  "question": "next A. R. Rahman show date"
+ },
+ {
+  "id": 135,
+  "kind": "next",
+  "question": "when is the next Shreya Ghoshal concert?"
+ },
+ {
+  "id": 136,
+  "kind": "next",
+  "question": "next Shreya Ghoshal show date"
+ },
+ {
+  "id": 137,
+  "kind": "next",
+  "question": "Sunidhi Chauhan upcoming concerts"
+ },
+ {
+  "id": 138,
+  "kind": "next",
+  "question": "when is the next Sunidhi Chauhan concert?"
+ },
+ {
+  "id": 139,
+  "kind": "next",
+  "question": "Badshah upcoming concerts"
+ },
+ {
+  "id": 140,
+  "kind": "next",
+  "question": "when is Badshah touring next?"
+ },
+ {
+  "id": 141,
+  "kind": "next",
+  "question": "next Honey Singh show date"
+ },
+ {
+  "id": 142,
+  "kind": "next",
+  "question": "when is Honey Singh touring next?"
+ },
+ {
+  "id": 143,
+  "kind": "next",
+  "question": "next King show date"
+ },
+ {
+  "id": 144,
+  "kind": "next",
+  "question": "King upcoming concerts"
+ },
+ {
+  "id": 145,
+  "kind": "next",
+  "question": "next Prateek Kuhad show date"
+ },
+ {
+  "id": 146,
+  "kind": "next",
+  "question": "when is the next Prateek Kuhad concert?"
+ },
+ {
+  "id": 147,
+  "kind": "next",
+  "question": "when is Anuv Jain touring next?"
+ },
+ {
+  "id": 148,
+  "kind": "next",
+  "question": "next Anuv Jain show date"
+ },
+ {
+  "id": 149,
+  "kind": "next",
+  "question": "Karan Aujla upcoming concerts"
+ },
+ {
+  "id": 150,
+  "kind": "next",
+  "question": "when is the next Karan Aujla concert?"
+ },
+ {
+  "id": 151,
+  "kind": "next",
+  "question": "next Sidhu Moose Wala tribute show date"
+ },
+ {
+  "id": 152,
+  "kind": "next",
+  "question": "when is the next Sidhu Moose Wala tribute concert?"
+ },
+ {
+  "id": 153,
+  "kind": "next",
+  "question": "when is Zakir Khan touring next?"
+ },
+ {
+  "id": 154,
+  "kind": "next",
+  "question": "Zakir Khan upcoming concerts"
+ },
+ {
+  "id": 155,
+  "kind": "next",
+  "question": "next Vir Das show date"
+ },
+ {
+  "id": 156,
+  "kind": "next",
+  "question": "when is Anirudh Ravichander touring next?"
+ },
+ {
+  "id": 157,
+  "kind": "next",
+  "question": "next Anirudh Ravichander show date"
+ },
+ {
+  "id": 158,
+  "kind": "next",
+  "question": "when is Shankar Mahadevan touring next?"
+ },
+ {
+  "id": 159,
+  "kind": "next",
+  "question": "Shankar Mahadevan upcoming concerts"
+ },
+ {
+  "id": 160,
+  "kind": "next",
+  "question": "when is Sonu Nigam touring next?"
+ },
+ {
+  "id": 161,
+  "kind": "next",
+  "question": "when is the next Sonu Nigam concert?"
+ },
+ {
+  "id": 162,
+  "kind": "next",
+  "question": "Atif Aslam upcoming concerts"
+ },
+ {
+  "id": 163,
+  "kind": "next",
+  "question": "when is the next Atif Aslam concert?"
+ },
+ {
+  "id": 164,
+  "kind": "next",
+  "question": "next Hans Zimmer show date"
+ },
+ {
+  "id": 165,
+  "kind": "next",
+  "question": "when is the next Hans Zimmer concert?"
+ },
+ {
+  "id": 166,
+  "kind": "next",
+  "question": "when is the next Ludovico Einaudi concert?"
+ },
+ {
+  "id": 167,
+  "kind": "next",
+  "question": "when is Ludovico Einaudi touring next?"
+ },
+ {
+  "id": 168,
+  "kind": "next",
+  "question": "Yanni upcoming concerts"
+ },
+ {
+  "id": 169,
+  "kind": "next",
+  "question": "Andre Rieu upcoming concerts"
+ },
+ {
+  "id": 170,
+  "kind": "next",
+  "question": "when is Andre Rieu touring next?"
+ },
+ {
+  "id": 171,
+  "kind": "next",
+  "question": "when is the next Lindsey Stirling concert?"
+ },
+ {
+  "id": 172,
+  "kind": "next",
+  "question": "when is Lindsey Stirling touring next?"
+ },
+ {
+  "id": 173,
+  "kind": "next",
+  "question": "when is the next Zara Larsson concert?"
+ },
+ {
+  "id": 174,
+  "kind": "next",
+  "question": "when is Calvin Harris touring next?"
+ },
+ {
+  "id": 175,
+  "kind": "next",
+  "question": "when is the next Calvin Harris concert?"
+ },
+ {
+  "id": 176,
+  "kind": "next",
+  "question": "when is the next Martin Garrix concert?"
+ },
+ {
+  "id": 177,
+  "kind": "next",
+  "question": "next Martin Garrix show date"
+ },
+ {
+  "id": 178,
+  "kind": "next",
+  "question": "when is the next David Guetta concert?"
+ },
+ {
+  "id": 179,
+  "kind": "next",
+  "question": "next David Guetta show date"
+ },
+ {
+  "id": 180,
+  "kind": "next",
+  "question": "when is the next Tiesto concert?"
+ },
+ {
+  "id": 181,
+  "kind": "next",
+  "question": "next Tiesto show date"
+ },
+ {
+  "id": 182,
+  "kind": "next",
+  "question": "Armin van Buuren upcoming concerts"
+ },
+ {
+  "id": 183,
+  "kind": "next",
+  "question": "next Armin van Buuren show date"
+ },
+ {
+  "id": 184,
+  "kind": "next",
+  "question": "Swedish House Mafia upcoming concerts"
+ },
+ {
+  "id": 185,
+  "kind": "next",
+  "question": "next Swedish House Mafia show date"
+ },
+ {
+  "id": 186,
+  "kind": "next",
+  "question": "when is the next Kygo concert?"
+ },
+ {
+  "id": 187,
+  "kind": "next",
+  "question": "when is Marshmello touring next?"
+ },
+ {
+  "id": 188,
+  "kind": "next",
+  "question": "next Marshmello show date"
+ },
+ {
+  "id": 189,
+  "kind": "next",
+  "question": "next Alan Walker show date"
+ },
+ {
+  "id": 190,
+  "kind": "next",
+  "question": "when is the next Alan Walker concert?"
+ },
+ {
+  "id": 191,
+  "kind": "next",
+  "question": "next Eminem show date"
+ },
+ {
+  "id": 192,
+  "kind": "next",
+  "question": "next Snoop Dogg show date"
+ },
+ {
+  "id": 193,
+  "kind": "next",
+  "question": "when is Snoop Dogg touring next?"
+ },
+ {
+  "id": 194,
+  "kind": "next",
+  "question": "SZA upcoming concerts"
+ },
+ {
+  "id": 195,
+  "kind": "next",
+  "question": "when is the next SZA concert?"
+ },
+ {
+  "id": 196,
+  "kind": "next",
+  "question": "when is the next Doja Cat concert?"
+ },
+ {
+  "id": 197,
+  "kind": "next",
+  "question": "Doja Cat upcoming concerts"
+ },
+ {
+  "id": 198,
+  "kind": "next",
+  "question": "Charli XCX upcoming concerts"
+ },
+ {
+  "id": 199,
+  "kind": "next",
+  "question": "next Chappell Roan show date"
+ },
+ {
+  "id": 200,
+  "kind": "next",
+  "question": "when is Chappell Roan touring next?"
+ },
+ {
+  "id": 201,
+  "kind": "next",
+  "question": "next Noah Kahan show date"
+ },
+ {
+  "id": 202,
+  "kind": "next",
+  "question": "when is Noah Kahan touring next?"
+ },
+ {
+  "id": 203,
+  "kind": "next",
+  "question": "next Zach Bryan show date"
+ },
+ {
+  "id": 204,
+  "kind": "next",
+  "question": "when is the next Zach Bryan concert?"
+ },
+ {
+  "id": 205,
+  "kind": "next",
+  "question": "when is Morgan Wallen touring next?"
+ },
+ {
+  "id": 206,
+  "kind": "next",
+  "question": "Morgan Wallen upcoming concerts"
+ },
+ {
+  "id": 207,
+  "kind": "next",
+  "question": "when is the next Luke Combs concert?"
+ },
+ {
+  "id": 208,
+  "kind": "next",
+  "question": "next Luke Combs show date"
+ },
+ {
+  "id": 209,
+  "kind": "next",
+  "question": "next Chris Stapleton show date"
+ },
+ {
+  "id": 210,
+  "kind": "next",
+  "question": "when is Chris Stapleton touring next?"
+ },
+ {
+  "id": 211,
+  "kind": "next",
+  "question": "when is the next Jason Aldean concert?"
+ },
+ {
+  "id": 212,
+  "kind": "next",
+  "question": "next Jason Aldean show date"
+ },
+ {
+  "id": 213,
+  "kind": "next",
+  "question": "when is the next Kenny Chesney concert?"
+ },
+ {
+  "id": 214,
+  "kind": "next",
+  "question": "when is Kenny Chesney touring next?"
+ },
+ {
+  "id": 215,
+  "kind": "next",
+  "question": "when is the next Carrie Underwood concert?"
+ },
+ {
+  "id": 216,
+  "kind": "next",
+  "question": "when is Carrie Underwood touring next?"
+ },
+ {
+  "id": 217,
+  "kind": "next",
+  "question": "when is the next Mariah Carey concert?"
+ },
+ {
+  "id": 218,
+  "kind": "next",
+  "question": "when is Mariah Carey touring next?"
+ },
+ {
+  "id": 219,
+  "kind": "next",
+  "question": "when is Celine Dion touring next?"
+ },
+ {
+  "id": 220,
+  "kind": "next",
+  "question": "when is the next Celine Dion concert?"
+ },
+ {
+  "id": 221,
+  "kind": "next",
+  "question": "when is the next Michael Buble concert?"
+ },
+ {
+  "id": 222,
+  "kind": "next",
+  "question": "next Michael Buble show date"
+ },
+ {
+  "id": 223,
+  "kind": "next",
+  "question": "when is the next Norah Jones concert?"
+ },
+ {
+  "id": 224,
+  "kind": "next",
+  "question": "when is Norah Jones touring next?"
+ },
+ {
+  "id": 225,
+  "kind": "next",
+  "question": "when is the next Jacob Collier concert?"
+ },
+ {
+  "id": 226,
+  "kind": "next",
+  "question": "Jacob Collier upcoming concerts"
+ },
+ {
+  "id": 227,
+  "kind": "next",
+  "question": "next Khruangbin show date"
+ },
+ {
+  "id": 228,
+  "kind": "next",
+  "question": "when is Khruangbin touring next?"
+ },
+ {
+  "id": 229,
+  "kind": "next",
+  "question": "Tame Impala upcoming concerts"
+ },
+ {
+  "id": 230,
+  "kind": "next",
+  "question": "when is Tame Impala touring next?"
+ },
+ {
+  "id": 231,
+  "kind": "next",
+  "question": "Gorillaz upcoming concerts"
+ },
+ {
+  "id": 232,
+  "kind": "next",
+  "question": "Massive Attack upcoming concerts"
+ },
+ {
+  "id": 233,
+  "kind": "next",
+  "question": "when is Depeche Mode touring next?"
+ },
+ {
+  "id": 234,
+  "kind": "next",
+  "question": "when is the next Depeche Mode concert?"
+ },
+ {
+  "id": 235,
+  "kind": "next",
+  "question": "when is the next Pet Shop Boys concert?"
+ },
+ {
+  "id": 236,
+  "kind": "next",
+  "question": "Pet Shop Boys upcoming concerts"
+ },
+ {
+  "id": 237,
+  "kind": "next",
+  "question": "when is Duran Duran touring next?"
+ },
+ {
+  "id": 238,
+  "kind": "next",
+  "question": "when is the next Duran Duran concert?"
+ },
+ {
+  "id": 239,
+  "kind": "next",
+  "question": "when is the next Simply Red concert?"
+ },
+ {
+  "id": 240,
+  "kind": "next",
+  "question": "when is Simply Red touring next?"
+ },
+ {
+  "id": 241,
+  "kind": "next",
+  "question": "Rick Astley upcoming concerts"
+ },
+ {
+  "id": 242,
+  "kind": "next",
+  "question": "next Rick Astley show date"
+ },
+ {
+  "id": 243,
+  "kind": "next",
+  "question": "next Sabaton show date"
+ },
+ {
+  "id": 244,
+  "kind": "next",
+  "question": "Sabaton upcoming concerts"
+ },
+ {
+  "id": 245,
+  "kind": "next",
+  "question": "when is the next Nightwish concert?"
+ },
+ {
+  "id": 246,
+  "kind": "next",
+  "question": "when is Nightwish touring next?"
+ },
+ {
+  "id": 247,
+  "kind": "next",
+  "question": "next Dream Theater show date"
+ },
+ {
+  "id": 248,
+  "kind": "next",
+  "question": "when is Dream Theater touring next?"
+ },
+ {
+  "id": 249,
+  "kind": "next",
+  "question": "when is Gojira touring next?"
+ },
+ {
+  "id": 250,
+  "kind": "next",
+  "question": "Gojira upcoming concerts"
+ },
+ {
+  "id": 251,
+  "kind": "next",
+  "question": "when is the next Lamb of God concert?"
+ },
+ {
+  "id": 252,
+  "kind": "next",
+  "question": "Lamb of God upcoming concerts"
+ },
+ {
+  "id": 253,
+  "kind": "next",
+  "question": "when is the next Korn concert?"
+ },
+ {
+  "id": 254,
+  "kind": "next",
+  "question": "next Korn show date"
+ },
+ {
+  "id": 255,
+  "kind": "next",
+  "question": "when is the next Deftones concert?"
+ },
+ {
+  "id": 256,
+  "kind": "next",
+  "question": "next Deftones show date"
+ },
+ {
+  "id": 257,
+  "kind": "next",
+  "question": "when is System of a Down touring next?"
+ },
+ {
+  "id": 258,
+  "kind": "next",
+  "question": "when is the next Queens of the Stone Age concert?"
+ },
+ {
+  "id": 259,
+  "kind": "next",
+  "question": "next Queens of the Stone Age show date"
+ },
+ {
+  "id": 260,
+  "kind": "next",
+  "question": "when is the next The Cure concert?"
+ },
+ {
+  "id": 261,
+  "kind": "next",
+  "question": "The Cure upcoming concerts"
+ },
+ {
+  "id": 262,
+  "kind": "next",
+  "question": "New Order upcoming concerts"
+ },
+ {
+  "id": 263,
+  "kind": "next",
+  "question": "next New Order show date"
+ },
+ {
+  "id": 264,
+  "kind": "next",
+  "question": "next Blur show date"
+ },
+ {
+  "id": 265,
+  "kind": "next",
+  "question": "when is the next Blur concert?"
+ },
+ {
+  "id": 266,
+  "kind": "next",
+  "question": "when is Oasis touring next?"
+ },
+ {
+  "id": 267,
+  "kind": "next",
+  "question": "next Oasis show date"
+ },
+ {
+  "id": 268,
+  "kind": "next",
+  "question": "Pulp upcoming concerts"
+ },
+ {
+  "id": 269,
+  "kind": "next",
+  "question": "when is the next Pulp concert?"
+ },
+ {
+  "id": 270,
+  "kind": "next",
+  "question": "The 1975 upcoming concerts"
+ },
+ {
+  "id": 271,
+  "kind": "next",
+  "question": "next The 1975 show date"
+ },
+ {
+  "id": 272,
+  "kind": "next",
+  "question": "when is Paramore touring next?"
+ },
+ {
+  "id": 273,
+  "kind": "next",
+  "question": "Paramore upcoming concerts"
+ },
+ {
+  "id": 274,
+  "kind": "next",
+  "question": "when is Fall Out Boy touring next?"
+ },
+ {
+  "id": 275,
+  "kind": "next",
+  "question": "next Fall Out Boy show date"
+ },
+ {
+  "id": 276,
+  "kind": "next",
+  "question": "when is the next Manchester United match?"
+ },
+ {
+  "id": 277,
+  "kind": "next",
+  "question": "when does Manchester United play next?"
+ },
+ {
+  "id": 278,
+  "kind": "next",
+  "question": "Manchester City upcoming fixtures"
+ },
+ {
+  "id": 279,
+  "kind": "next",
+  "question": "Liverpool next game"
+ },
+ {
+  "id": 280,
+  "kind": "next",
+  "question": "Arsenal next game"
+ },
+ {
+  "id": 281,
+  "kind": "next",
+  "question": "when is the next Arsenal match?"
+ },
+ {
+  "id": 282,
+  "kind": "next",
+  "question": "when is the next Chelsea match?"
+ },
+ {
+  "id": 283,
+  "kind": "next",
+  "question": "Chelsea upcoming fixtures"
+ },
+ {
+  "id": 284,
+  "kind": "next",
+  "question": "Tottenham next game"
+ },
+ {
+  "id": 285,
+  "kind": "next",
+  "question": "when does Tottenham play next?"
+ },
+ {
+  "id": 286,
+  "kind": "next",
+  "question": "when does Newcastle United play next?"
+ },
+ {
+  "id": 287,
+  "kind": "next",
+  "question": "Newcastle United next game"
+ },
+ {
+  "id": 288,
+  "kind": "next",
+  "question": "Aston Villa upcoming fixtures"
+ },
+ {
+  "id": 289,
+  "kind": "next",
+  "question": "when is the next Aston Villa match?"
+ },
+ {
+  "id": 290,
+  "kind": "next",
+  "question": "when is the next Real Madrid match?"
+ },
+ {
+  "id": 291,
+  "kind": "next",
+  "question": "Real Madrid upcoming fixtures"
+ },
+ {
+  "id": 292,
+  "kind": "next",
+  "question": "Barcelona next game"
+ },
+ {
+  "id": 293,
+  "kind": "next",
+  "question": "when is the next Barcelona match?"
+ },
+ {
+  "id": 294,
+  "kind": "next",
+  "question": "Atletico Madrid upcoming fixtures"
+ },
+ {
+  "id": 295,
+  "kind": "next",
+  "question": "Atletico Madrid next game"
+ },
+ {
+  "id": 296,
+  "kind": "next",
+  "question": "when is the next Bayern Munich match?"
+ },
+ {
+  "id": 297,
+  "kind": "next",
+  "question": "Bayern Munich next game"
+ },
+ {
+  "id": 298,
+  "kind": "next",
+  "question": "when is the next Borussia Dortmund match?"
+ },
+ {
+  "id": 299,
+  "kind": "next",
+  "question": "Borussia Dortmund next game"
+ },
+ {
+  "id": 300,
+  "kind": "next",
+  "question": "Juventus next game"
+ },
+ {
+  "id": 301,
+  "kind": "next",
+  "question": "when does Juventus play next?"
+ },
+ {
+  "id": 302,
+  "kind": "next",
+  "question": "when is the next Inter Milan match?"
+ },
+ {
+  "id": 303,
+  "kind": "next",
+  "question": "Inter Milan next game"
+ },
+ {
+  "id": 304,
+  "kind": "next",
+  "question": "AC Milan next game"
+ },
+ {
+  "id": 305,
+  "kind": "next",
+  "question": "AC Milan upcoming fixtures"
+ },
+ {
+  "id": 306,
+  "kind": "next",
+  "question": "Napoli upcoming fixtures"
+ },
+ {
+  "id": 307,
+  "kind": "next",
+  "question": "when is the next Napoli match?"
+ },
+ {
+  "id": 308,
+  "kind": "next",
+  "question": "when is the next PSG match?"
+ },
+ {
+  "id": 309,
+  "kind": "next",
+  "question": "when does Ajax play next?"
+ },
+ {
+  "id": 310,
+  "kind": "next",
+  "question": "Ajax next game"
+ },
+ {
+  "id": 311,
+  "kind": "next",
+  "question": "when does Benfica play next?"
+ },
+ {
+  "id": 312,
+  "kind": "next",
+  "question": "when is the next Benfica match?"
+ },
+ {
+  "id": 313,
+  "kind": "next",
+  "question": "when is the next Porto match?"
+ },
+ {
+  "id": 314,
+  "kind": "next",
+  "question": "when does Porto play next?"
+ },
+ {
+  "id": 315,
+  "kind": "next",
+  "question": "Celtic next game"
+ },
+ {
+  "id": 316,
+  "kind": "next",
+  "question": "when does Celtic play next?"
+ },
+ {
+  "id": 317,
+  "kind": "next",
+  "question": "Rangers upcoming fixtures"
+ },
+ {
+  "id": 318,
+  "kind": "next",
+  "question": "when is the next Rangers match?"
+ },
+ {
+  "id": 319,
+  "kind": "next",
+  "question": "Galatasaray upcoming fixtures"
+ },
+ {
+  "id": 320,
+  "kind": "next",
+  "question": "Al Nassr upcoming fixtures"
+ },
+ {
+  "id": 321,
+  "kind": "next",
+  "question": "Al Nassr next game"
+ },
+ {
+  "id": 322,
+  "kind": "next",
+  "question": "Inter Miami next game"
+ },
+ {
+  "id": 323,
+  "kind": "next",
+  "question": "when does LA Galaxy play next?"
+ },
+ {
+  "id": 324,
+  "kind": "next",
+  "question": "LA Galaxy upcoming fixtures"
+ },
+ {
+  "id": 325,
+  "kind": "next",
+  "question": "India national football team next game"
+ },
+ {
+  "id": 326,
+  "kind": "next",
+  "question": "when is the next India national football team match?"
+ },
+ {
+  "id": 327,
+  "kind": "next",
+  "question": "when does Mumbai City FC play next?"
+ },
+ {
+  "id": 328,
+  "kind": "next",
+  "question": "when is the next Mumbai City FC match?"
+ },
+ {
+  "id": 329,
+  "kind": "next",
+  "question": "Mohun Bagan upcoming fixtures"
+ },
+ {
+  "id": 330,
+  "kind": "next",
+  "question": "when does Mohun Bagan play next?"
+ },
+ {
+  "id": 331,
+  "kind": "next",
+  "question": "when is the next Kerala Blasters match?"
+ },
+ {
+  "id": 332,
+  "kind": "next",
+  "question": "Kerala Blasters next game"
+ },
+ {
+  "id": 333,
+  "kind": "next",
+  "question": "Bengaluru FC next game"
+ },
+ {
+  "id": 334,
+  "kind": "next",
+  "question": "Bengaluru FC upcoming fixtures"
+ },
+ {
+  "id": 335,
+  "kind": "next",
+  "question": "India cricket team upcoming fixtures"
+ },
+ {
+  "id": 336,
+  "kind": "next",
+  "question": "when is the next Australia cricket team match?"
+ },
+ {
+  "id": 337,
+  "kind": "next",
+  "question": "Australia cricket team next game"
+ },
+ {
+  "id": 338,
+  "kind": "next",
+  "question": "England cricket team next game"
+ },
+ {
+  "id": 339,
+  "kind": "next",
+  "question": "England cricket team upcoming fixtures"
+ },
+ {
+  "id": 340,
+  "kind": "next",
+  "question": "when does Pakistan cricket team play next?"
+ },
+ {
+  "id": 341,
+  "kind": "next",
+  "question": "when is the next Pakistan cricket team match?"
+ },
+ {
+  "id": 342,
+  "kind": "next",
+  "question": "when is the next South Africa cricket team match?"
+ },
+ {
+  "id": 343,
+  "kind": "next",
+  "question": "South Africa cricket team upcoming fixtures"
+ },
+ {
+  "id": 344,
+  "kind": "next",
+  "question": "when is the next New Zealand cricket team match?"
+ },
+ {
+  "id": 345,
+  "kind": "next",
+  "question": "New Zealand cricket team upcoming fixtures"
+ },
+ {
+  "id": 346,
+  "kind": "next",
+  "question": "when is the next Sri Lanka cricket team match?"
+ },
+ {
+  "id": 347,
+  "kind": "next",
+  "question": "Sri Lanka cricket team upcoming fixtures"
+ },
+ {
+  "id": 348,
+  "kind": "next",
+  "question": "when does West Indies cricket team play next?"
+ },
+ {
+  "id": 349,
+  "kind": "next",
+  "question": "when is the next West Indies cricket team match?"
+ },
+ {
+  "id": 350,
+  "kind": "next",
+  "question": "Afghanistan cricket team upcoming fixtures"
+ },
+ {
+  "id": 351,
+  "kind": "next",
+  "question": "Afghanistan cricket team next game"
+ },
+ {
+  "id": 352,
+  "kind": "next",
+  "question": "when does Bangladesh cricket team play next?"
+ },
+ {
+  "id": 353,
+  "kind": "next",
+  "question": "when is the next Bangladesh cricket team match?"
+ },
+ {
+  "id": 354,
+  "kind": "next",
+  "question": "when is the next India women's cricket team match?"
+ },
+ {
+  "id": 355,
+  "kind": "next",
+  "question": "when does India women's cricket team play next?"
+ },
+ {
+  "id": 356,
+  "kind": "next",
+  "question": "when is the next Mumbai Indians match?"
+ },
+ {
+  "id": 357,
+  "kind": "next",
+  "question": "Mumbai Indians next game"
+ },
+ {
+  "id": 358,
+  "kind": "next",
+  "question": "Chennai Super Kings upcoming fixtures"
+ },
+ {
+  "id": 359,
+  "kind": "next",
+  "question": "Chennai Super Kings next game"
+ },
+ {
+  "id": 360,
+  "kind": "next",
+  "question": "when is the next Royal Challengers Bengaluru match?"
+ },
+ {
+  "id": 361,
+  "kind": "next",
+  "question": "Royal Challengers Bengaluru next game"
+ },
+ {
+  "id": 362,
+  "kind": "next",
+  "question": "Kolkata Knight Riders next game"
+ },
+ {
+  "id": 363,
+  "kind": "next",
+  "question": "Kolkata Knight Riders upcoming fixtures"
+ },
+ {
+  "id": 364,
+  "kind": "next",
+  "question": "when is the next Delhi Capitals match?"
+ },
+ {
+  "id": 365,
+  "kind": "next",
+  "question": "Delhi Capitals next game"
+ },
+ {
+  "id": 366,
+  "kind": "next",
+  "question": "when is the next Sunrisers Hyderabad match?"
+ },
+ {
+  "id": 367,
+  "kind": "next",
+  "question": "Sunrisers Hyderabad upcoming fixtures"
+ },
+ {
+  "id": 368,
+  "kind": "next",
+  "question": "Rajasthan Royals next game"
+ },
+ {
+  "id": 369,
+  "kind": "next",
+  "question": "when is the next Rajasthan Royals match?"
+ },
+ {
+  "id": 370,
+  "kind": "next",
+  "question": "when is the next Punjab Kings match?"
+ },
+ {
+  "id": 371,
+  "kind": "next",
+  "question": "when does Punjab Kings play next?"
+ },
+ {
+  "id": 372,
+  "kind": "next",
+  "question": "Gujarat Titans upcoming fixtures"
+ },
+ {
+  "id": 373,
+  "kind": "next",
+  "question": "when does Gujarat Titans play next?"
+ },
+ {
+  "id": 374,
+  "kind": "next",
+  "question": "when is the next Lucknow Super Giants match?"
+ },
+ {
+  "id": 375,
+  "kind": "next",
+  "question": "Lucknow Super Giants upcoming fixtures"
+ },
+ {
+  "id": 376,
+  "kind": "next",
+  "question": "Los Angeles Lakers upcoming fixtures"
+ },
+ {
+  "id": 377,
+  "kind": "next",
+  "question": "when does Los Angeles Lakers play next?"
+ },
+ {
+  "id": 378,
+  "kind": "next",
+  "question": "when does Golden State Warriors play next?"
+ },
+ {
+  "id": 379,
+  "kind": "next",
+  "question": "when does Boston Celtics play next?"
+ },
+ {
+  "id": 380,
+  "kind": "next",
+  "question": "when is the next Boston Celtics match?"
+ },
+ {
+  "id": 381,
+  "kind": "next",
+  "question": "Chicago Bulls upcoming fixtures"
+ },
+ {
+  "id": 382,
+  "kind": "next",
+  "question": "Chicago Bulls next game"
+ },
+ {
+  "id": 383,
+  "kind": "next",
+  "question": "when is the next Miami Heat match?"
+ },
+ {
+  "id": 384,
+  "kind": "next",
+  "question": "New York Knicks next game"
+ },
+ {
+  "id": 385,
+  "kind": "next",
+  "question": "when does New York Knicks play next?"
+ },
+ {
+  "id": 386,
+  "kind": "next",
+  "question": "when does Dallas Mavericks play next?"
+ },
+ {
+  "id": 387,
+  "kind": "next",
+  "question": "when is the next Dallas Mavericks match?"
+ },
+ {
+  "id": 388,
+  "kind": "next",
+  "question": "when does Denver Nuggets play next?"
+ },
+ {
+  "id": 389,
+  "kind": "next",
+  "question": "Milwaukee Bucks upcoming fixtures"
+ },
+ {
+  "id": 390,
+  "kind": "next",
+  "question": "Milwaukee Bucks next game"
+ },
+ {
+  "id": 391,
+  "kind": "next",
+  "question": "when is the next Phoenix Suns match?"
+ },
+ {
+  "id": 392,
+  "kind": "next",
+  "question": "when does Phoenix Suns play next?"
+ },
+ {
+  "id": 393,
+  "kind": "next",
+  "question": "when is the next Kansas City Chiefs match?"
+ },
+ {
+  "id": 394,
+  "kind": "next",
+  "question": "when does Kansas City Chiefs play next?"
+ },
+ {
+  "id": 395,
+  "kind": "next",
+  "question": "Dallas Cowboys upcoming fixtures"
+ },
+ {
+  "id": 396,
+  "kind": "next",
+  "question": "when is the next Dallas Cowboys match?"
+ },
+ {
+  "id": 397,
+  "kind": "next",
+  "question": "San Francisco 49ers next game"
+ },
+ {
+  "id": 398,
+  "kind": "next",
+  "question": "San Francisco 49ers upcoming fixtures"
+ },
+ {
+  "id": 399,
+  "kind": "next",
+  "question": "when does Philadelphia Eagles play next?"
+ },
+ {
+  "id": 400,
+  "kind": "next",
+  "question": "when does Green Bay Packers play next?"
+ },
+ {
+  "id": 401,
+  "kind": "next",
+  "question": "Green Bay Packers next game"
+ },
+ {
+  "id": 402,
+  "kind": "next",
+  "question": "when is the next New England Patriots match?"
+ },
+ {
+  "id": 403,
+  "kind": "next",
+  "question": "when does New England Patriots play next?"
+ },
+ {
+  "id": 404,
+  "kind": "next",
+  "question": "when is the next Buffalo Bills match?"
+ },
+ {
+  "id": 405,
+  "kind": "next",
+  "question": "Buffalo Bills next game"
+ },
+ {
+  "id": 406,
+  "kind": "next",
+  "question": "Baltimore Ravens upcoming fixtures"
+ },
+ {
+  "id": 407,
+  "kind": "next",
+  "question": "when is the next Baltimore Ravens match?"
+ },
+ {
+  "id": 408,
+  "kind": "next",
+  "question": "Detroit Lions next game"
+ },
+ {
+  "id": 409,
+  "kind": "next",
+  "question": "Detroit Lions upcoming fixtures"
+ },
+ {
+  "id": 410,
+  "kind": "next",
+  "question": "when is the next Pittsburgh Steelers match?"
+ },
+ {
+  "id": 411,
+  "kind": "next",
+  "question": "New York Yankees upcoming fixtures"
+ },
+ {
+  "id": 412,
+  "kind": "next",
+  "question": "New York Yankees next game"
+ },
+ {
+  "id": 413,
+  "kind": "next",
+  "question": "when is the next Los Angeles Dodgers match?"
+ },
+ {
+  "id": 414,
+  "kind": "next",
+  "question": "Los Angeles Dodgers next game"
+ },
+ {
+  "id": 415,
+  "kind": "next",
+  "question": "when is the next Boston Red Sox match?"
+ },
+ {
+  "id": 416,
+  "kind": "next",
+  "question": "Boston Red Sox next game"
+ },
+ {
+  "id": 417,
+  "kind": "next",
+  "question": "when is the next Chicago Cubs match?"
+ },
+ {
+  "id": 418,
+  "kind": "next",
+  "question": "when does Chicago Cubs play next?"
+ },
+ {
+  "id": 419,
+  "kind": "next",
+  "question": "when does Toronto Maple Leafs play next?"
+ },
+ {
+  "id": 420,
+  "kind": "next",
+  "question": "when is the next Montreal Canadiens match?"
+ },
+ {
+  "id": 421,
+  "kind": "next",
+  "question": "when does Montreal Canadiens play next?"
+ },
+ {
+  "id": 422,
+  "kind": "next",
+  "question": "Edmonton Oilers upcoming fixtures"
+ },
+ {
+  "id": 423,
+  "kind": "next",
+  "question": "when is the next Edmonton Oilers match?"
+ },
+ {
+  "id": 424,
+  "kind": "next",
+  "question": "New Zealand All Blacks upcoming fixtures"
+ },
+ {
+  "id": 425,
+  "kind": "next",
+  "question": "when is the next New Zealand All Blacks match?"
+ },
+ {
+  "id": 426,
+  "kind": "next",
+  "question": "Springboks upcoming fixtures"
+ },
+ {
+  "id": 427,
+  "kind": "next",
+  "question": "Springboks next game"
+ },
+ {
+  "id": 428,
+  "kind": "next",
+  "question": "when is the next England rugby team match?"
+ },
+ {
+  "id": 429,
+  "kind": "next",
+  "question": "when does England rugby team play next?"
+ },
+ {
+  "id": 430,
+  "kind": "next",
+  "question": "when is the next Ireland rugby team match?"
+ },
+ {
+  "id": 431,
+  "kind": "next",
+  "question": "France rugby team next game"
+ },
+ {
+  "id": 432,
+  "kind": "next",
+  "question": "France rugby team upcoming fixtures"
+ },
+ {
+  "id": 433,
+  "kind": "next",
+  "question": "when does Wales rugby team play next?"
+ },
+ {
+  "id": 434,
+  "kind": "next",
+  "question": "Wales rugby team next game"
+ },
+ {
+  "id": 435,
+  "kind": "next",
+  "question": "when does Australia Wallabies play next?"
+ },
+ {
+  "id": 436,
+  "kind": "next",
+  "question": "when is the next Australia Wallabies match?"
+ },
+ {
+  "id": 437,
+  "kind": "next",
+  "question": "when is the next Brazil national team match?"
+ },
+ {
+  "id": 438,
+  "kind": "next",
+  "question": "Argentina national team upcoming fixtures"
+ },
+ {
+  "id": 439,
+  "kind": "next",
+  "question": "Argentina national team next game"
+ },
+ {
+  "id": 440,
+  "kind": "next",
+  "question": "France national team next game"
+ },
+ {
+  "id": 441,
+  "kind": "next",
+  "question": "when does Germany national team play next?"
+ },
+ {
+  "id": 442,
+  "kind": "next",
+  "question": "Germany national team next game"
+ },
+ {
+  "id": 443,
+  "kind": "next",
+  "question": "when is the next Spain national team match?"
+ },
+ {
+  "id": 444,
+  "kind": "next",
+  "question": "Spain national team upcoming fixtures"
+ },
+ {
+  "id": 445,
+  "kind": "next",
+  "question": "England national team next game"
+ },
+ {
+  "id": 446,
+  "kind": "next",
+  "question": "when does England national team play next?"
+ },
+ {
+  "id": 447,
+  "kind": "next",
+  "question": "Portugal national team next game"
+ },
+ {
+  "id": 448,
+  "kind": "next",
+  "question": "Portugal national team upcoming fixtures"
+ },
+ {
+  "id": 449,
+  "kind": "next",
+  "question": "Italy national team upcoming fixtures"
+ },
+ {
+  "id": 450,
+  "kind": "next",
+  "question": "Italy national team next game"
+ },
+ {
+  "id": 451,
+  "kind": "next",
+  "question": "Netherlands national team upcoming fixtures"
+ },
+ {
+  "id": 452,
+  "kind": "next",
+  "question": "Netherlands national team next game"
+ },
+ {
+  "id": 453,
+  "kind": "next",
+  "question": "when does USMNT play next?"
+ },
+ {
+  "id": 454,
+  "kind": "next",
+  "question": "when is the next USMNT match?"
+ },
+ {
+  "id": 455,
+  "kind": "next",
+  "question": "Mexico national team next game"
+ },
+ {
+  "id": 456,
+  "kind": "next",
+  "question": "Japan national team next game"
+ },
+ {
+  "id": 457,
+  "kind": "next",
+  "question": "when does Japan national team play next?"
+ },
+ {
+  "id": 458,
+  "kind": "next",
+  "question": "Morocco national team upcoming fixtures"
+ },
+ {
+  "id": 459,
+  "kind": "next",
+  "question": "when does Morocco national team play next?"
+ },
+ {
+  "id": 460,
+  "kind": "next",
+  "question": "when does Virat Kohli compete next?"
+ },
+ {
+  "id": 461,
+  "kind": "next",
+  "question": "Rohit Sharma next event"
+ },
+ {
+  "id": 462,
+  "kind": "next",
+  "question": "Jasprit Bumrah next event"
+ },
+ {
+  "id": 463,
+  "kind": "next",
+  "question": "when does Shubman Gill compete next?"
+ },
+ {
+  "id": 464,
+  "kind": "next",
+  "question": "when does Lionel Messi compete next?"
+ },
+ {
+  "id": 465,
+  "kind": "next",
+  "question": "Cristiano Ronaldo next event"
+ },
+ {
+  "id": 466,
+  "kind": "next",
+  "question": "when does Kylian Mbappe compete next?"
+ },
+ {
+  "id": 467,
+  "kind": "next",
+  "question": "Erling Haaland next event"
+ },
+ {
+  "id": 468,
+  "kind": "next",
+  "question": "when does Neeraj Chopra compete next?"
+ },
+ {
+  "id": 469,
+  "kind": "next",
+  "question": "when does PV Sindhu compete next?"
+ },
+ {
+  "id": 470,
+  "kind": "next",
+  "question": "when is Carlos Alcaraz's next match?"
+ },
+ {
+  "id": 471,
+  "kind": "next",
+  "question": "when is Jannik Sinner's next match?"
+ },
+ {
+  "id": 472,
+  "kind": "next",
+  "question": "when is Novak Djokovic's next match?"
+ },
+ {
+  "id": 473,
+  "kind": "next",
+  "question": "when is Aryna Sabalenka's next match?"
+ },
+ {
+  "id": 474,
+  "kind": "next",
+  "question": "when does Iga Swiatek compete next?"
+ },
+ {
+  "id": 475,
+  "kind": "next",
+  "question": "when does Coco Gauff compete next?"
+ },
+ {
+  "id": 476,
+  "kind": "next",
+  "question": "when is Max Verstappen's next match?"
+ },
+ {
+  "id": 477,
+  "kind": "next",
+  "question": "when does Lewis Hamilton compete next?"
+ },
+ {
+  "id": 478,
+  "kind": "next",
+  "question": "when is Lando Norris's next match?"
+ },
+ {
+  "id": 479,
+  "kind": "next",
+  "question": "when does Charles Leclerc compete next?"
+ },
+ {
+  "id": 480,
+  "kind": "next",
+  "question": "when is LeBron James's next match?"
+ },
+ {
+  "id": 481,
+  "kind": "next",
+  "question": "Stephen Curry next event"
+ },
+ {
+  "id": 482,
+  "kind": "next",
+  "question": "when does Magnus Carlsen compete next?"
+ },
+ {
+  "id": 483,
+  "kind": "next",
+  "question": "when does Gukesh Dommaraju compete next?"
+ },
+ {
+  "id": 484,
+  "kind": "next",
+  "question": "when does Praggnanandhaa compete next?"
+ },
+ {
+  "id": 485,
+  "kind": "next",
+  "question": "Tiger Woods next event"
+ },
+ {
+  "id": 486,
+  "kind": "next",
+  "question": "when is Rory McIlroy's next match?"
+ },
+ {
+  "id": 487,
+  "kind": "next",
+  "question": "Scottie Scheffler next event"
+ },
+ {
+  "id": 488,
+  "kind": "next",
+  "question": "Canelo Alvarez next event"
+ },
+ {
+  "id": 489,
+  "kind": "next",
+  "question": "Tyson Fury next event"
+ },
+ {
+  "id": 490,
+  "kind": "next",
+  "question": "Oleksandr Usyk next event"
+ },
+ {
+  "id": 491,
+  "kind": "next",
+  "question": "Jake Paul next event"
+ },
+ {
+  "id": 492,
+  "kind": "next",
+  "question": "when is Conor McGregor's next match?"
+ },
+ {
+  "id": 493,
+  "kind": "next",
+  "question": "Islam Makhachev next event"
+ },
+ {
+  "id": 494,
+  "kind": "next",
+  "question": "when is Alex Pereira's next match?"
+ },
+ {
+  "id": 495,
+  "kind": "next",
+  "question": "Simone Biles next event"
+ },
+ {
+  "id": 496,
+  "kind": "next",
+  "question": "Mondo Duplantis next event"
+ },
+ {
+  "id": 497,
+  "kind": "next",
+  "question": "when does Noah Lyles compete next?"
+ },
+ {
+  "id": 498,
+  "kind": "next",
+  "question": "Sha'Carri Richardson next event"
+ },
+ {
+  "id": 499,
+  "kind": "next",
+  "question": "when is the next F1 race?"
+ },
+ {
+  "id": 500,
+  "kind": "next",
+  "question": "upcoming F1 race dates"
+ },
+ {
+  "id": 501,
+  "kind": "next",
+  "question": "when is the next MotoGP race?"
+ },
+ {
+  "id": 502,
+  "kind": "next",
+  "question": "upcoming MotoGP race dates"
+ },
+ {
+  "id": 503,
+  "kind": "next",
+  "question": "when is the next Wimbledon?"
+ },
+ {
+  "id": 504,
+  "kind": "next",
+  "question": "upcoming Wimbledon dates"
+ },
+ {
+  "id": 505,
+  "kind": "next",
+  "question": "upcoming US Open tennis dates"
+ },
+ {
+  "id": 506,
+  "kind": "next",
+  "question": "when is the next French Open?"
+ },
+ {
+  "id": 507,
+  "kind": "next",
+  "question": "upcoming French Open dates"
+ },
+ {
+  "id": 508,
+  "kind": "next",
+  "question": "when is the next Australian Open?"
+ },
+ {
+  "id": 509,
+  "kind": "next",
+  "question": "upcoming Australian Open dates"
+ },
+ {
+  "id": 510,
+  "kind": "next",
+  "question": "when is the next Olympics?"
+ },
+ {
+  "id": 511,
+  "kind": "next",
+  "question": "when is the next Winter Olympics?"
+ },
+ {
+  "id": 512,
+  "kind": "next",
+  "question": "upcoming Winter Olympics dates"
+ },
+ {
+  "id": 513,
+  "kind": "next",
+  "question": "when is the next FIFA World Cup?"
+ },
+ {
+  "id": 514,
+  "kind": "next",
+  "question": "upcoming FIFA World Cup dates"
+ },
+ {
+  "id": 515,
+  "kind": "next",
+  "question": "when is the next Cricket World Cup?"
+ },
+ {
+  "id": 516,
+  "kind": "next",
+  "question": "upcoming Cricket World Cup dates"
+ },
+ {
+  "id": 517,
+  "kind": "next",
+  "question": "when is the next T20 World Cup?"
+ },
+ {
+  "id": 518,
+  "kind": "next",
+  "question": "upcoming T20 World Cup dates"
+ },
+ {
+  "id": 519,
+  "kind": "next",
+  "question": "when is the next Champions Trophy?"
+ },
+ {
+  "id": 520,
+  "kind": "next",
+  "question": "upcoming Champions Trophy dates"
+ },
+ {
+  "id": 521,
+  "kind": "next",
+  "question": "upcoming IPL season dates"
+ },
+ {
+  "id": 522,
+  "kind": "next",
+  "question": "when is the next Asia Cup cricket?"
+ },
+ {
+  "id": 523,
+  "kind": "next",
+  "question": "when is the next Ashes series?"
+ },
+ {
+  "id": 524,
+  "kind": "next",
+  "question": "upcoming Ashes series dates"
+ },
+ {
+  "id": 525,
+  "kind": "next",
+  "question": "when is the next Champions League final?"
+ },
+ {
+  "id": 526,
+  "kind": "next",
+  "question": "upcoming Champions League final dates"
+ },
+ {
+  "id": 527,
+  "kind": "next",
+  "question": "when is the next Europa League final?"
+ },
+ {
+  "id": 528,
+  "kind": "next",
+  "question": "upcoming Europa League final dates"
+ },
+ {
+  "id": 529,
+  "kind": "next",
+  "question": "when is the next Euro championship?"
+ },
+ {
+  "id": 530,
+  "kind": "next",
+  "question": "upcoming Euro championship dates"
+ },
+ {
+  "id": 531,
+  "kind": "next",
+  "question": "when is the next Copa America?"
+ },
+ {
+  "id": 532,
+  "kind": "next",
+  "question": "upcoming Copa America dates"
+ },
+ {
+  "id": 533,
+  "kind": "next",
+  "question": "when is the next Super Bowl?"
+ },
+ {
+  "id": 534,
+  "kind": "next",
+  "question": "upcoming Super Bowl dates"
+ },
+ {
+  "id": 535,
+  "kind": "next",
+  "question": "when is the next NBA Finals?"
+ },
+ {
+  "id": 536,
+  "kind": "next",
+  "question": "upcoming NBA Finals dates"
+ },
+ {
+  "id": 537,
+  "kind": "next",
+  "question": "when is the next World Series?"
+ },
+ {
+  "id": 538,
+  "kind": "next",
+  "question": "upcoming World Series dates"
+ },
+ {
+  "id": 539,
+  "kind": "next",
+  "question": "when is the next Stanley Cup Final?"
+ },
+ {
+  "id": 540,
+  "kind": "next",
+  "question": "upcoming Stanley Cup Final dates"
+ },
+ {
+  "id": 541,
+  "kind": "next",
+  "question": "when is the next Tour de France?"
+ },
+ {
+  "id": 542,
+  "kind": "next",
+  "question": "upcoming Tour de France dates"
+ },
+ {
+  "id": 543,
+  "kind": "next",
+  "question": "when is the next Boston Marathon?"
+ },
+ {
+  "id": 544,
+  "kind": "next",
+  "question": "upcoming Boston Marathon dates"
+ },
+ {
+  "id": 545,
+  "kind": "next",
+  "question": "when is the next London Marathon?"
+ },
+ {
+  "id": 546,
+  "kind": "next",
+  "question": "upcoming London Marathon dates"
+ },
+ {
+  "id": 547,
+  "kind": "next",
+  "question": "when is the next Mumbai Marathon?"
+ },
+ {
+  "id": 548,
+  "kind": "next",
+  "question": "upcoming Mumbai Marathon dates"
+ },
+ {
+  "id": 549,
+  "kind": "next",
+  "question": "when is the next Tata Steel Chess?"
+ },
+ {
+  "id": 550,
+  "kind": "next",
+  "question": "upcoming Tata Steel Chess dates"
+ },
+ {
+  "id": 551,
+  "kind": "next",
+  "question": "when is the next Chess Olympiad?"
+ },
+ {
+  "id": 552,
+  "kind": "next",
+  "question": "upcoming Chess Olympiad dates"
+ },
+ {
+  "id": 553,
+  "kind": "next",
+  "question": "when is the next Commonwealth Games?"
+ },
+ {
+  "id": 554,
+  "kind": "next",
+  "question": "upcoming Commonwealth Games dates"
+ },
+ {
+  "id": 555,
+  "kind": "next",
+  "question": "when is the next Asian Games?"
+ },
+ {
+  "id": 556,
+  "kind": "next",
+  "question": "upcoming Asian Games dates"
+ },
+ {
+  "id": 557,
+  "kind": "next",
+  "question": "when is the next Ryder Cup?"
+ },
+ {
+  "id": 558,
+  "kind": "next",
+  "question": "upcoming Ryder Cup dates"
+ },
+ {
+  "id": 559,
+  "kind": "next",
+  "question": "when is the next The Masters golf?"
+ },
+ {
+  "id": 560,
+  "kind": "next",
+  "question": "upcoming The Masters golf dates"
+ },
+ {
+  "id": 561,
+  "kind": "next",
+  "question": "when is the next UFC event?"
+ },
+ {
+  "id": 562,
+  "kind": "next",
+  "question": "upcoming UFC event dates"
+ },
+ {
+  "id": 563,
+  "kind": "next",
+  "question": "when is the next WrestleMania?"
+ },
+ {
+  "id": 564,
+  "kind": "next",
+  "question": "upcoming WrestleMania dates"
+ },
+ {
+  "id": 565,
+  "kind": "next",
+  "question": "upcoming Pro Kabaddi season dates"
+ },
+ {
+  "id": 566,
+  "kind": "next",
+  "question": "when is the next ISL match?"
+ },
+ {
+  "id": 567,
+  "kind": "next",
+  "question": "upcoming ISL match dates"
+ },
+ {
+  "id": 568,
+  "kind": "next",
+  "question": "when is the next Hockey World Cup?"
+ },
+ {
+  "id": 569,
+  "kind": "next",
+  "question": "upcoming Hockey World Cup dates"
+ },
+ {
+  "id": 570,
+  "kind": "next",
+  "question": "when is the next Badminton World Championships?"
+ },
+ {
+  "id": 571,
+  "kind": "next",
+  "question": "upcoming Badminton World Championships dates"
+ },
+ {
+  "id": 572,
+  "kind": "next",
+  "question": "when is the next Diamond League meet?"
+ },
+ {
+  "id": 573,
+  "kind": "next",
+  "question": "upcoming Diamond League meet dates"
+ },
+ {
+  "id": 574,
+  "kind": "next",
+  "question": "upcoming iPhone launch date"
+ },
+ {
+  "id": 575,
+  "kind": "next",
+  "question": "when is the next Apple event coming out?"
+ },
+ {
+  "id": 576,
+  "kind": "next",
+  "question": "upcoming iPad Pro launch date"
+ },
+ {
+  "id": 577,
+  "kind": "next",
+  "question": "upcoming MacBook Pro launch date"
+ },
+ {
+  "id": 578,
+  "kind": "next",
+  "question": "next Apple Watch release date"
+ },
+ {
+  "id": 579,
+  "kind": "next",
+  "question": "when is the next AirPods coming out?"
+ },
+ {
+  "id": 580,
+  "kind": "next",
+  "question": "when is the next Vision Pro coming out?"
+ },
+ {
+  "id": 581,
+  "kind": "next",
+  "question": "when is the next Pixel phone coming out?"
+ },
+ {
+  "id": 582,
+  "kind": "next",
+  "question": "next Samsung Galaxy Unpacked release date"
+ },
+ {
+  "id": 583,
+  "kind": "next",
+  "question": "next Galaxy S phone release date"
+ },
+ {
+  "id": 584,
+  "kind": "next",
+  "question": "upcoming Galaxy Fold launch date"
+ },
+ {
+  "id": 585,
+  "kind": "next",
+  "question": "when is the next OnePlus phone coming out?"
+ },
+ {
+  "id": 586,
+  "kind": "next",
+  "question": "next Nothing Phone release date"
+ },
+ {
+  "id": 587,
+  "kind": "next",
+  "question": "when is the next Xiaomi flagship coming out?"
+ },
+ {
+  "id": 588,
+  "kind": "next",
+  "question": "next Nintendo Switch model release date"
+ },
+ {
+  "id": 589,
+  "kind": "next",
+  "question": "next PlayStation console release date"
+ },
+ {
+  "id": 590,
+  "kind": "next",
+  "question": "upcoming Xbox console launch date"
+ },
+ {
+  "id": 591,
+  "kind": "next",
+  "question": "upcoming GTA 6 trailer launch date"
+ },
+ {
+  "id": 592,
+  "kind": "next",
+  "question": "next Steam Deck release date"
+ },
+ {
+  "id": 593,
+  "kind": "next",
+  "question": "next Meta Quest headset release date"
+ },
+ {
+  "id": 594,
+  "kind": "next",
+  "question": "when is the next Tesla Model coming out?"
+ },
+ {
+  "id": 595,
+  "kind": "next",
+  "question": "next Cybertruck delivery release date"
+ },
+ {
+  "id": 596,
+  "kind": "next",
+  "question": "upcoming Royal Enfield launch launch date"
+ },
+ {
+  "id": 597,
+  "kind": "next",
+  "question": "next Tata Motors EV launch release date"
+ },
+ {
+  "id": 598,
+  "kind": "next",
+  "question": "next Mahindra SUV launch release date"
+ },
+ {
+  "id": 599,
+  "kind": "next",
+  "question": "upcoming Maruti launch launch date"
+ },
+ {
+  "id": 600,
+  "kind": "next",
+  "question": "upcoming macOS release launch date"
+ },
+ {
+  "id": 601,
+  "kind": "next",
+  "question": "upcoming iOS release launch date"
+ },
+ {
+  "id": 602,
+  "kind": "next",
+  "question": "when is the next Android release coming out?"
+ },
+ {
+  "id": 603,
+  "kind": "next",
+  "question": "next Windows release release date"
+ },
+ {
+  "id": 604,
+  "kind": "next",
+  "question": "next ChatGPT model release date"
+ },
+ {
+  "id": 605,
+  "kind": "next",
+  "question": "next Gemini model release date"
+ },
+ {
+  "id": 606,
+  "kind": "next",
+  "question": "next Claude model release date"
+ },
+ {
+  "id": 607,
+  "kind": "next",
+  "question": "upcoming Llama model launch date"
+ },
+ {
+  "id": 608,
+  "kind": "next",
+  "question": "upcoming Nvidia GPU launch date"
+ },
+ {
+  "id": 609,
+  "kind": "next",
+  "question": "next AMD Ryzen chip release date"
+ },
+ {
+  "id": 610,
+  "kind": "next",
+  "question": "upcoming Intel chip launch date"
+ },
+ {
+  "id": 611,
+  "kind": "next",
+  "question": "next Raspberry Pi release date"
+ },
+ {
+  "id": 612,
+  "kind": "next",
+  "question": "next Kindle release date"
+ },
+ {
+  "id": 613,
+  "kind": "next",
+  "question": "upcoming Garmin watch launch date"
+ },
+ {
+  "id": 614,
+  "kind": "next",
+  "question": "when is the next Avengers movie releasing?"
+ },
+ {
+  "id": 615,
+  "kind": "next",
+  "question": "when is the next Spider-Man movie releasing?"
+ },
+ {
+  "id": 616,
+  "kind": "next",
+  "question": "when is the next Batman movie releasing?"
+ },
+ {
+  "id": 617,
+  "kind": "next",
+  "question": "when is the next Superman movie releasing?"
+ },
+ {
+  "id": 618,
+  "kind": "next",
+  "question": "when is the next Star Wars movie releasing?"
+ },
+ {
+  "id": 619,
+  "kind": "next",
+  "question": "when is the next DC movie releasing?"
+ },
+ {
+  "id": 620,
+  "kind": "next",
+  "question": "when is the next Pixar movie releasing?"
+ },
+ {
+  "id": 621,
+  "kind": "next",
+  "question": "when is the next Disney animated movie releasing?"
+ },
+ {
+  "id": 622,
+  "kind": "next",
+  "question": "when is the next James Bond movie releasing?"
+ },
+ {
+  "id": 623,
+  "kind": "next",
+  "question": "when is the next Mission Impossible movie releasing?"
+ },
+ {
+  "id": 624,
+  "kind": "next",
+  "question": "when is the next Fast and Furious movie releasing?"
+ },
+ {
+  "id": 625,
+  "kind": "next",
+  "question": "when is the next Jurassic World movie releasing?"
+ },
+ {
+  "id": 626,
+  "kind": "next",
+  "question": "when is the next Harry Potter series episode releasing?"
+ },
+ {
+  "id": 627,
+  "kind": "next",
+  "question": "upcoming Stranger Things season release date"
+ },
+ {
+  "id": 628,
+  "kind": "next",
+  "question": "upcoming The Witcher season release date"
+ },
+ {
+  "id": 629,
+  "kind": "next",
+  "question": "upcoming House of the Dragon season release date"
+ },
+ {
+  "id": 630,
+  "kind": "next",
+  "question": "upcoming The Boys season release date"
+ },
+ {
+  "id": 631,
+  "kind": "next",
+  "question": "when is the next The Last of Us season releasing?"
+ },
+ {
+  "id": 632,
+  "kind": "next",
+  "question": "when is the next Squid Game season releasing?"
+ },
+ {
+  "id": 633,
+  "kind": "next",
+  "question": "when is the next Wednesday season releasing?"
+ },
+ {
+  "id": 634,
+  "kind": "next",
+  "question": "when is the next The Mandalorian season releasing?"
+ },
+ {
+  "id": 635,
+  "kind": "next",
+  "question": "upcoming Shah Rukh Khan movie release date"
+ },
+ {
+  "id": 636,
+  "kind": "next",
+  "question": "when is the next Salman Khan movie releasing?"
+ },
+ {
+  "id": 637,
+  "kind": "next",
+  "question": "upcoming Prabhas movie release date"
+ },
+ {
+  "id": 638,
+  "kind": "next",
+  "question": "when is the next Allu Arjun movie releasing?"
+ },
+ {
+  "id": 639,
+  "kind": "next",
+  "question": "when is the next Rajinikanth movie releasing?"
+ },
+ {
+  "id": 640,
+  "kind": "next",
+  "question": "when is the next Ranbir Kapoor movie releasing?"
+ },
+ {
+  "id": 641,
+  "kind": "next",
+  "question": "when is the next Christopher Nolan movie releasing?"
+ },
+ {
+  "id": 642,
+  "kind": "next",
+  "question": "upcoming Denis Villeneuve movie release date"
+ },
+ {
+  "id": 643,
+  "kind": "next",
+  "question": "upcoming Tom Cruise movie release date"
+ },
+ {
+  "id": 644,
+  "kind": "next",
+  "question": "upcoming Avatar movie release date"
+ },
+ {
+  "id": 645,
+  "kind": "next",
+  "question": "when is the next Dune movie releasing?"
+ },
+ {
+  "id": 646,
+  "kind": "next",
+  "question": "when is the next Toy Story movie releasing?"
+ },
+ {
+  "id": 647,
+  "kind": "next",
+  "question": "when is the next Shrek movie releasing?"
+ },
+ {
+  "id": 648,
+  "kind": "next",
+  "question": "upcoming Minecraft movie sequel release date"
+ },
+ {
+  "id": 649,
+  "kind": "next",
+  "question": "upcoming Mario movie release date"
+ },
+ {
+  "id": 650,
+  "kind": "next",
+  "question": "when is the next Zelda movie releasing?"
+ },
+ {
+  "id": 651,
+  "kind": "next",
+  "question": "when is the next Sonic movie releasing?"
+ },
+ {
+  "id": 652,
+  "kind": "next",
+  "question": "when is the next general election in India?"
+ },
+ {
+  "id": 653,
+  "kind": "next",
+  "question": "when is the next general election in United States?"
+ },
+ {
+  "id": 654,
+  "kind": "next",
+  "question": "when is the next general election in United Kingdom?"
+ },
+ {
+  "id": 655,
+  "kind": "next",
+  "question": "when is the next general election in Canada?"
+ },
+ {
+  "id": 656,
+  "kind": "next",
+  "question": "when is the next general election in Australia?"
+ },
+ {
+  "id": 657,
+  "kind": "next",
+  "question": "when is the next general election in Germany?"
+ },
+ {
+  "id": 658,
+  "kind": "next",
+  "question": "when is the next general election in France?"
+ },
+ {
+  "id": 659,
+  "kind": "next",
+  "question": "when is the next general election in Japan?"
+ },
+ {
+  "id": 660,
+  "kind": "next",
+  "question": "when is the next general election in Brazil?"
+ },
+ {
+  "id": 661,
+  "kind": "next",
+  "question": "when is the next general election in Mexico?"
+ },
+ {
+  "id": 662,
+  "kind": "next",
+  "question": "when is the next general election in South Africa?"
+ },
+ {
+  "id": 663,
+  "kind": "next",
+  "question": "when is the next general election in Nigeria?"
+ },
+ {
+  "id": 664,
+  "kind": "next",
+  "question": "when is the next general election in Kenya?"
+ },
+ {
+  "id": 665,
+  "kind": "next",
+  "question": "when is the next general election in Indonesia?"
+ },
+ {
+  "id": 666,
+  "kind": "next",
+  "question": "when is the next general election in Philippines?"
+ },
+ {
+  "id": 667,
+  "kind": "next",
+  "question": "when is the next general election in Pakistan?"
+ },
+ {
+  "id": 668,
+  "kind": "next",
+  "question": "when is the next general election in Bangladesh?"
+ },
+ {
+  "id": 669,
+  "kind": "next",
+  "question": "when is the next general election in Sri Lanka?"
+ },
+ {
+  "id": 670,
+  "kind": "next",
+  "question": "when is the next general election in Nepal?"
+ },
+ {
+  "id": 671,
+  "kind": "next",
+  "question": "when is the next general election in Italy?"
+ },
+ {
+  "id": 672,
+  "kind": "next",
+  "question": "when is the next general election in Spain?"
+ },
+ {
+  "id": 673,
+  "kind": "next",
+  "question": "when is the next general election in Netherlands?"
+ },
+ {
+  "id": 674,
+  "kind": "next",
+  "question": "when is the next general election in Sweden?"
+ },
+ {
+  "id": 675,
+  "kind": "next",
+  "question": "when is the next general election in Norway?"
+ },
+ {
+  "id": 676,
+  "kind": "next",
+  "question": "when is the next general election in Denmark?"
+ },
+ {
+  "id": 677,
+  "kind": "next",
+  "question": "when is the next general election in Poland?"
+ },
+ {
+  "id": 678,
+  "kind": "next",
+  "question": "when is the next general election in Ireland?"
+ },
+ {
+  "id": 679,
+  "kind": "next",
+  "question": "when is the next general election in New Zealand?"
+ },
+ {
+  "id": 680,
+  "kind": "next",
+  "question": "when is the next general election in Singapore?"
+ },
+ {
+  "id": 681,
+  "kind": "next",
+  "question": "when is the next general election in Malaysia?"
+ },
+ {
+  "id": 682,
+  "kind": "next",
+  "question": "when is the next general election in Thailand?"
+ },
+ {
+  "id": 683,
+  "kind": "next",
+  "question": "when is the next general election in South Korea?"
+ },
+ {
+  "id": 684,
+  "kind": "next",
+  "question": "when is the next general election in Taiwan?"
+ },
+ {
+  "id": 685,
+  "kind": "next",
+  "question": "when is the next general election in Israel?"
+ },
+ {
+  "id": 686,
+  "kind": "next",
+  "question": "when is the next general election in Turkey?"
+ },
+ {
+  "id": 687,
+  "kind": "next",
+  "question": "when is the next general election in Argentina?"
+ },
+ {
+  "id": 688,
+  "kind": "next",
+  "question": "when is the next general election in Chile?"
+ },
+ {
+  "id": 689,
+  "kind": "next",
+  "question": "when is the next general election in Colombia?"
+ },
+ {
+  "id": 690,
+  "kind": "next",
+  "question": "when is the next general election in Peru?"
+ },
+ {
+  "id": 691,
+  "kind": "next",
+  "question": "when is the next general election in Portugal?"
+ },
+ {
+  "id": 692,
+  "kind": "next",
+  "question": "when is the next Maharashtra assembly election?"
+ },
+ {
+  "id": 693,
+  "kind": "next",
+  "question": "when is the next Uttar Pradesh assembly election?"
+ },
+ {
+  "id": 694,
+  "kind": "next",
+  "question": "when is the next Bihar assembly election?"
+ },
+ {
+  "id": 695,
+  "kind": "next",
+  "question": "when is the next West Bengal assembly election?"
+ },
+ {
+  "id": 696,
+  "kind": "next",
+  "question": "when is the next Tamil Nadu assembly election?"
+ },
+ {
+  "id": 697,
+  "kind": "next",
+  "question": "when is the next Kerala assembly election?"
+ },
+ {
+  "id": 698,
+  "kind": "next",
+  "question": "when is the next Karnataka assembly election?"
+ },
+ {
+  "id": 699,
+  "kind": "next",
+  "question": "when is the next Gujarat assembly election?"
+ },
+ {
+  "id": 700,
+  "kind": "next",
+  "question": "when is the next Punjab assembly election?"
+ },
+ {
+  "id": 701,
+  "kind": "next",
+  "question": "when is the next Delhi assembly election?"
+ },
+ {
+  "id": 702,
+  "kind": "next",
+  "question": "when is the next Rajasthan assembly election?"
+ },
+ {
+  "id": 703,
+  "kind": "next",
+  "question": "when is the next Madhya Pradesh assembly election?"
+ },
+ {
+  "id": 704,
+  "kind": "next",
+  "question": "when is the next Telangana assembly election?"
+ },
+ {
+  "id": 705,
+  "kind": "next",
+  "question": "when is the next Andhra Pradesh assembly election?"
+ },
+ {
+  "id": 706,
+  "kind": "next",
+  "question": "when is the next Assam assembly election?"
+ },
+ {
+  "id": 707,
+  "kind": "next",
+  "question": "when is the next Odisha assembly election?"
+ },
+ {
+  "id": 708,
+  "kind": "next",
+  "question": "when is the next Haryana assembly election?"
+ },
+ {
+  "id": 709,
+  "kind": "next",
+  "question": "when is the next Goa assembly election?"
+ },
+ {
+  "id": 710,
+  "kind": "next",
+  "question": "when is the next Jharkhand assembly election?"
+ },
+ {
+  "id": 711,
+  "kind": "next",
+  "question": "when is the next Himachal Pradesh assembly election?"
+ },
+ {
+  "id": 712,
+  "kind": "next",
+  "question": "when is the next Diwali?"
+ },
+ {
+  "id": 713,
+  "kind": "next",
+  "question": "upcoming Diwali date"
+ },
+ {
+  "id": 714,
+  "kind": "next",
+  "question": "when is the next Holi?"
+ },
+ {
+  "id": 715,
+  "kind": "next",
+  "question": "upcoming Holi date"
+ },
+ {
+  "id": 716,
+  "kind": "next",
+  "question": "when is the next Eid al-Fitr?"
+ },
+ {
+  "id": 717,
+  "kind": "next",
+  "question": "upcoming Eid al-Fitr date"
+ },
+ {
+  "id": 718,
+  "kind": "next",
+  "question": "when is the next Eid al-Adha?"
+ },
+ {
+  "id": 719,
+  "kind": "next",
+  "question": "upcoming Eid al-Adha date"
+ },
+ {
+  "id": 720,
+  "kind": "next",
+  "question": "when is the next Christmas?"
+ },
+ {
+  "id": 721,
+  "kind": "next",
+  "question": "upcoming Christmas date"
+ },
+ {
+  "id": 722,
+  "kind": "next",
+  "question": "when is the next Easter?"
+ },
+ {
+  "id": 723,
+  "kind": "next",
+  "question": "upcoming Easter date"
+ },
+ {
+  "id": 724,
+  "kind": "next",
+  "question": "when is the next Chinese New Year?"
+ },
+ {
+  "id": 725,
+  "kind": "next",
+  "question": "upcoming Chinese New Year date"
+ },
+ {
+  "id": 726,
+  "kind": "next",
+  "question": "when is the next Navratri?"
+ },
+ {
+  "id": 727,
+  "kind": "next",
+  "question": "upcoming Navratri date"
+ },
+ {
+  "id": 728,
+  "kind": "next",
+  "question": "when is the next Durga Puja?"
+ },
+ {
+  "id": 729,
+  "kind": "next",
+  "question": "upcoming Durga Puja date"
+ },
+ {
+  "id": 730,
+  "kind": "next",
+  "question": "when is the next Ganesh Chaturthi?"
+ },
+ {
+  "id": 731,
+  "kind": "next",
+  "question": "upcoming Ganesh Chaturthi date"
+ },
+ {
+  "id": 732,
+  "kind": "next",
+  "question": "when is the next Raksha Bandhan?"
+ },
+ {
+  "id": 733,
+  "kind": "next",
+  "question": "upcoming Raksha Bandhan date"
+ },
+ {
+  "id": 734,
+  "kind": "next",
+  "question": "when is the next Janmashtami?"
+ },
+ {
+  "id": 735,
+  "kind": "next",
+  "question": "upcoming Janmashtami date"
+ },
+ {
+  "id": 736,
+  "kind": "next",
+  "question": "when is the next Onam?"
+ },
+ {
+  "id": 737,
+  "kind": "next",
+  "question": "upcoming Onam date"
+ },
+ {
+  "id": 738,
+  "kind": "next",
+  "question": "when is the next Pongal?"
+ },
+ {
+  "id": 739,
+  "kind": "next",
+  "question": "upcoming Pongal date"
+ },
+ {
+  "id": 740,
+  "kind": "next",
+  "question": "when is the next Makar Sankranti?"
+ },
+ {
+  "id": 741,
+  "kind": "next",
+  "question": "upcoming Makar Sankranti date"
+ },
+ {
+  "id": 742,
+  "kind": "next",
+  "question": "upcoming Baisakhi date"
+ },
+ {
+  "id": 743,
+  "kind": "next",
+  "question": "when is the next Guru Nanak Jayanti?"
+ },
+ {
+  "id": 744,
+  "kind": "next",
+  "question": "upcoming Guru Nanak Jayanti date"
+ },
+ {
+  "id": 745,
+  "kind": "next",
+  "question": "when is the next Maha Shivratri?"
+ },
+ {
+  "id": 746,
+  "kind": "next",
+  "question": "upcoming Maha Shivratri date"
+ },
+ {
+  "id": 747,
+  "kind": "next",
+  "question": "when is the next Ramadan?"
+ },
+ {
+  "id": 748,
+  "kind": "next",
+  "question": "upcoming Ramadan date"
+ },
+ {
+  "id": 749,
+  "kind": "next",
+  "question": "when is the next Hanukkah?"
+ },
+ {
+  "id": 750,
+  "kind": "next",
+  "question": "upcoming Hanukkah date"
+ },
+ {
+  "id": 751,
+  "kind": "next",
+  "question": "upcoming Rosh Hashanah date"
+ },
+ {
+  "id": 752,
+  "kind": "next",
+  "question": "upcoming Passover date"
+ },
+ {
+  "id": 753,
+  "kind": "next",
+  "question": "when is the next Thanksgiving?"
+ },
+ {
+  "id": 754,
+  "kind": "next",
+  "question": "upcoming Thanksgiving date"
+ },
+ {
+  "id": 755,
+  "kind": "next",
+  "question": "when is the next Halloween?"
+ },
+ {
+  "id": 756,
+  "kind": "next",
+  "question": "upcoming Halloween date"
+ },
+ {
+  "id": 757,
+  "kind": "next",
+  "question": "when is the next Oktoberfest?"
+ },
+ {
+  "id": 758,
+  "kind": "next",
+  "question": "upcoming Oktoberfest date"
+ },
+ {
+  "id": 759,
+  "kind": "next",
+  "question": "when is the next Mardi Gras?"
+ },
+ {
+  "id": 760,
+  "kind": "next",
+  "question": "upcoming Mardi Gras date"
+ },
+ {
+  "id": 761,
+  "kind": "next",
+  "question": "when is the next Carnival in Rio?"
+ },
+ {
+  "id": 762,
+  "kind": "next",
+  "question": "upcoming Carnival in Rio date"
+ },
+ {
+  "id": 763,
+  "kind": "next",
+  "question": "when is the next Kumbh Mela?"
+ },
+ {
+  "id": 764,
+  "kind": "next",
+  "question": "upcoming Kumbh Mela date"
+ },
+ {
+  "id": 765,
+  "kind": "next",
+  "question": "when is the next Pushkar Fair?"
+ },
+ {
+  "id": 766,
+  "kind": "next",
+  "question": "upcoming Pushkar Fair date"
+ },
+ {
+  "id": 767,
+  "kind": "next",
+  "question": "when is the next Hornbill Festival?"
+ },
+ {
+  "id": 768,
+  "kind": "next",
+  "question": "upcoming Hornbill Festival date"
+ },
+ {
+  "id": 769,
+  "kind": "next",
+  "question": "when is the next Sunburn Festival?"
+ },
+ {
+  "id": 770,
+  "kind": "next",
+  "question": "upcoming Sunburn Festival date"
+ },
+ {
+  "id": 771,
+  "kind": "next",
+  "question": "when is the next NH7 Weekender?"
+ },
+ {
+  "id": 772,
+  "kind": "next",
+  "question": "upcoming NH7 Weekender date"
+ },
+ {
+  "id": 773,
+  "kind": "next",
+  "question": "when is the next Lollapalooza India?"
+ },
+ {
+  "id": 774,
+  "kind": "next",
+  "question": "upcoming Lollapalooza India date"
+ },
+ {
+  "id": 775,
+  "kind": "next",
+  "question": "when is the next Glastonbury?"
+ },
+ {
+  "id": 776,
+  "kind": "next",
+  "question": "upcoming Glastonbury date"
+ },
+ {
+  "id": 777,
+  "kind": "next",
+  "question": "when is the next Coachella?"
+ },
+ {
+  "id": 778,
+  "kind": "next",
+  "question": "when is the next Tomorrowland?"
+ },
+ {
+  "id": 779,
+  "kind": "next",
+  "question": "when is the next Burning Man?"
+ },
+ {
+  "id": 780,
+  "kind": "next",
+  "question": "upcoming Burning Man date"
+ },
+ {
+  "id": 781,
+  "kind": "next",
+  "question": "when is the next Comic-Con?"
+ },
+ {
+  "id": 782,
+  "kind": "next",
+  "question": "upcoming Comic-Con date"
+ },
+ {
+  "id": 783,
+  "kind": "next",
+  "question": "when is the next Jaipur Literature Festival?"
+ },
+ {
+  "id": 784,
+  "kind": "next",
+  "question": "upcoming Jaipur Literature Festival date"
+ },
+ {
+  "id": 785,
+  "kind": "next",
+  "question": "when is the next Cannes Film Festival?"
+ },
+ {
+  "id": 786,
+  "kind": "next",
+  "question": "upcoming Cannes Film Festival date"
+ },
+ {
+  "id": 787,
+  "kind": "next",
+  "question": "next Google I/O dates"
+ },
+ {
+  "id": 788,
+  "kind": "next",
+  "question": "when is the next Microsoft Build?"
+ },
+ {
+  "id": 789,
+  "kind": "next",
+  "question": "when is the next CES?"
+ },
+ {
+  "id": 790,
+  "kind": "next",
+  "question": "upcoming MWC Barcelona date"
+ },
+ {
+  "id": 791,
+  "kind": "next",
+  "question": "upcoming Computex date"
+ },
+ {
+  "id": 792,
+  "kind": "next",
+  "question": "next Nvidia GTC dates"
+ },
+ {
+  "id": 793,
+  "kind": "next",
+  "question": "next AWS re:Invent dates"
+ },
+ {
+  "id": 794,
+  "kind": "next",
+  "question": "when is the next Meta Connect?"
+ },
+ {
+  "id": 795,
+  "kind": "next",
+  "question": "upcoming Tesla AI Day date"
+ },
+ {
+  "id": 796,
+  "kind": "next",
+  "question": "upcoming OpenAI DevDay date"
+ },
+ {
+  "id": 797,
+  "kind": "next",
+  "question": "upcoming Samsung developer conference date"
+ },
+ {
+  "id": 798,
+  "kind": "next",
+  "question": "when is the next India Mobile Congress?"
+ },
+ {
+  "id": 799,
+  "kind": "next",
+  "question": "next Auto Expo dates"
+ },
+ {
+  "id": 800,
+  "kind": "next",
+  "question": "when is the next Geneva Motor Show?"
+ },
+ {
+  "id": 801,
+  "kind": "next",
+  "question": "upcoming Gamescom date"
+ },
+ {
+  "id": 802,
+  "kind": "next",
+  "question": "next The Game Awards dates"
+ },
+ {
+  "id": 803,
+  "kind": "next",
+  "question": "next Nintendo Direct dates"
+ },
+ {
+  "id": 804,
+  "kind": "next",
+  "question": "upcoming PlayStation Showcase date"
+ },
+ {
+  "id": 805,
+  "kind": "next",
+  "question": "upcoming Xbox Games Showcase date"
+ },
+ {
+  "id": 806,
+  "kind": "next",
+  "question": "upcoming PyCon date"
+ },
+ {
+  "id": 807,
+  "kind": "next",
+  "question": "when is the next KubeCon?"
+ },
+ {
+  "id": 808,
+  "kind": "next",
+  "question": "when is the next Black Hat?"
+ },
+ {
+  "id": 809,
+  "kind": "next",
+  "question": "when is the next DEF CON?"
+ },
+ {
+  "id": 810,
+  "kind": "next",
+  "question": "next TED conference dates"
+ },
+ {
+  "id": 811,
+  "kind": "next",
+  "question": "upcoming Web Summit date"
+ },
+ {
+  "id": 812,
+  "kind": "next",
+  "question": "when is the next Davos World Economic Forum?"
+ },
+ {
+  "id": 813,
+  "kind": "next",
+  "question": "when is the next G20 summit?"
+ },
+ {
+  "id": 814,
+  "kind": "next",
+  "question": "next solar eclipse date"
+ },
+ {
+  "id": 815,
+  "kind": "next",
+  "question": "upcoming lunar eclipse"
+ },
+ {
+  "id": 816,
+  "kind": "next",
+  "question": "when is the next total solar eclipse in India?"
+ },
+ {
+  "id": 817,
+  "kind": "next",
+  "question": "upcoming Perseid meteor shower"
+ },
+ {
+  "id": 818,
+  "kind": "next",
+  "question": "when is the next Geminid meteor shower?"
+ },
+ {
+  "id": 819,
+  "kind": "next",
+  "question": "next supermoon date"
+ },
+ {
+  "id": 820,
+  "kind": "next",
+  "question": "upcoming blue moon"
+ },
+ {
+  "id": 821,
+  "kind": "next",
+  "question": "when is the next blood moon?"
+ },
+ {
+  "id": 822,
+  "kind": "next",
+  "question": "upcoming SpaceX Starship launch"
+ },
+ {
+  "id": 823,
+  "kind": "next",
+  "question": "when is the next Falcon Heavy launch?"
+ },
+ {
+  "id": 824,
+  "kind": "next",
+  "question": "next Artemis mission date"
+ },
+ {
+  "id": 825,
+  "kind": "next",
+  "question": "next ISRO launch date"
+ },
+ {
+  "id": 826,
+  "kind": "next",
+  "question": "upcoming Gaganyaan mission"
+ },
+ {
+  "id": 827,
+  "kind": "next",
+  "question": "next Chandrayaan mission date"
+ },
+ {
+  "id": 828,
+  "kind": "next",
+  "question": "upcoming Blue Origin launch"
+ },
+ {
+  "id": 829,
+  "kind": "next",
+  "question": "upcoming ISS spacewalk"
+ },
+ {
+  "id": 830,
+  "kind": "next",
+  "question": "upcoming Mars mission launch window"
+ },
+ {
+  "id": 831,
+  "kind": "next",
+  "question": "next comet visible date"
+ },
+ {
+  "id": 832,
+  "kind": "next",
+  "question": "when is the next RBI policy meeting?"
+ },
+ {
+  "id": 833,
+  "kind": "next",
+  "question": "next Fed meeting date"
+ },
+ {
+  "id": 834,
+  "kind": "next",
+  "question": "next FOMC meeting date"
+ },
+ {
+  "id": 835,
+  "kind": "next",
+  "question": "when is the next Union Budget?"
+ },
+ {
+  "id": 836,
+  "kind": "next",
+  "question": "next GST council meeting date"
+ },
+ {
+  "id": 837,
+  "kind": "next",
+  "question": "next Apple earnings date"
+ },
+ {
+  "id": 838,
+  "kind": "next",
+  "question": "next Nvidia earnings date"
+ },
+ {
+  "id": 839,
+  "kind": "next",
+  "question": "next Tesla earnings date"
+ },
+ {
+  "id": 840,
+  "kind": "next",
+  "question": "next Reliance AGM date"
+ },
+ {
+  "id": 841,
+  "kind": "next",
+  "question": "next Infosys results date"
+ },
+ {
+  "id": 842,
+  "kind": "next",
+  "question": "next TCS results date"
+ },
+ {
+  "id": 843,
+  "kind": "next",
+  "question": "when is the next HDFC Bank results?"
+ },
+ {
+  "id": 844,
+  "kind": "next",
+  "question": "when is the next Sensex holiday?"
+ },
+ {
+  "id": 845,
+  "kind": "next",
+  "question": "next NSE holiday date"
+ },
+ {
+  "id": 846,
+  "kind": "next",
+  "question": "next US market holiday date"
+ },
+ {
+  "id": 847,
+  "kind": "next",
+  "question": "when is the next Bitcoin halving?"
+ },
+ {
+  "id": 848,
+  "kind": "next",
+  "question": "when is the next IPO of Reliance Jio?"
+ },
+ {
+  "id": 849,
+  "kind": "next",
+  "question": "when is the next Swiggy results?"
+ },
+ {
+  "id": 850,
+  "kind": "next",
+  "question": "when is the next Microsoft earnings?"
+ },
+ {
+  "id": 851,
+  "kind": "control",
+  "question": "when did Arctic Monkeys release their first album?"
+ },
+ {
+  "id": 852,
+  "kind": "control",
+  "question": "when was the Golden State Warriors founded?"
+ },
+ {
+  "id": 853,
+  "kind": "control",
+  "question": "who won the last general election in Pakistan?"
+ },
+ {
+  "id": 854,
+  "kind": "control",
+  "question": "when did Pearl Jam release their first album?"
+ },
+ {
+  "id": 855,
+  "kind": "control",
+  "question": "when was the Afghanistan cricket team founded?"
+ },
+ {
+  "id": 856,
+  "kind": "control",
+  "question": "who won the last general election in United States?"
+ },
+ {
+  "id": 857,
+  "kind": "control",
+  "question": "when was Eid al-Adha last celebrated?"
+ },
+ {
+  "id": 858,
+  "kind": "control",
+  "question": "who did Inter Milan play in their last match?"
+ },
+ {
+  "id": 859,
+  "kind": "control",
+  "question": "who did Al Nassr play in their last match?"
+ },
+ {
+  "id": 860,
+  "kind": "control",
+  "question": "when did Karol G release their first album?"
+ },
+ {
+  "id": 861,
+  "kind": "control",
+  "question": "when did Imagine Dragons release their first album?"
+ },
+ {
+  "id": 862,
+  "kind": "control",
+  "question": "when was the Phoenix Suns founded?"
+ },
+ {
+  "id": 863,
+  "kind": "control",
+  "question": "who did Tottenham play in their last match?"
+ },
+ {
+  "id": 864,
+  "kind": "control",
+  "question": "when was Makar Sankranti last celebrated?"
+ },
+ {
+  "id": 865,
+  "kind": "control",
+  "question": "who won the last Tata Steel Chess?"
+ },
+ {
+  "id": 866,
+  "kind": "control",
+  "question": "who won the last general election in United Kingdom?"
+ },
+ {
+  "id": 867,
+  "kind": "control",
+  "question": "who did Manchester City play in their last match?"
+ },
+ {
+  "id": 868,
+  "kind": "control",
+  "question": "who did Borussia Dortmund play in their last match?"
+ },
+ {
+  "id": 869,
+  "kind": "control",
+  "question": "when was the Buffalo Bills founded?"
+ },
+ {
+  "id": 870,
+  "kind": "control",
+  "question": "who did Napoli play in their last match?"
+ },
+ {
+  "id": 871,
+  "kind": "control",
+  "question": "when was Ramadan last celebrated?"
+ },
+ {
+  "id": 872,
+  "kind": "control",
+  "question": "when did Bon Jovi release their first album?"
+ },
+ {
+  "id": 873,
+  "kind": "control",
+  "question": "when was the Sunrisers Hyderabad founded?"
+ },
+ {
+  "id": 874,
+  "kind": "control",
+  "question": "who won the last Asia Cup cricket?"
+ },
+ {
+  "id": 875,
+  "kind": "control",
+  "question": "who did Kerala Blasters play in their last match?"
+ },
+ {
+  "id": 876,
+  "kind": "control",
+  "question": "who won the last Mumbai Marathon?"
+ },
+ {
+  "id": 877,
+  "kind": "control",
+  "question": "who did Sri Lanka cricket team play in their last match?"
+ },
+ {
+  "id": 878,
+  "kind": "control",
+  "question": "who won the last Tour de France?"
+ },
+ {
+  "id": 879,
+  "kind": "control",
+  "question": "who did India cricket team play in their last match?"
+ },
+ {
+  "id": 880,
+  "kind": "control",
+  "question": "who did Pakistan cricket team play in their last match?"
+ },
+ {
+  "id": 881,
+  "kind": "control",
+  "question": "who won the last general election in Kenya?"
+ },
+ {
+  "id": 882,
+  "kind": "control",
+  "question": "who won the last Boston Marathon?"
+ },
+ {
+  "id": 883,
+  "kind": "control",
+  "question": "who won the last Australian Open?"
+ },
+ {
+  "id": 884,
+  "kind": "control",
+  "question": "who won the last Cricket World Cup?"
+ },
+ {
+  "id": 885,
+  "kind": "control",
+  "question": "when did Taylor Swift release their first album?"
+ },
+ {
+  "id": 886,
+  "kind": "control",
+  "question": "when did Diljit Dosanjh release their first album?"
+ },
+ {
+  "id": 887,
+  "kind": "control",
+  "question": "when was the Lucknow Super Giants founded?"
+ },
+ {
+  "id": 888,
+  "kind": "control",
+  "question": "who won the last general election in Mexico?"
+ },
+ {
+  "id": 889,
+  "kind": "control",
+  "question": "when did Linkin Park release their first album?"
+ },
+ {
+  "id": 890,
+  "kind": "control",
+  "question": "who won the last general election in Philippines?"
+ },
+ {
+  "id": 891,
+  "kind": "control",
+  "question": "who won the last The Masters golf?"
+ },
+ {
+  "id": 892,
+  "kind": "control",
+  "question": "when did Iron Maiden release their first album?"
+ },
+ {
+  "id": 893,
+  "kind": "control",
+  "question": "when was Raksha Bandhan last celebrated?"
+ },
+ {
+  "id": 894,
+  "kind": "control",
+  "question": "when did AP Dhillon release their first album?"
+ },
+ {
+  "id": 895,
+  "kind": "control",
+  "question": "who won the last Pro Kabaddi season?"
+ },
+ {
+  "id": 896,
+  "kind": "control",
+  "question": "who won the last general election in South Africa?"
+ },
+ {
+  "id": 897,
+  "kind": "control",
+  "question": "when did Kendrick Lamar release their first album?"
+ },
+ {
+  "id": 898,
+  "kind": "control",
+  "question": "when was the Royal Challengers Bengaluru founded?"
+ },
+ {
+  "id": 899,
+  "kind": "control",
+  "question": "when did Paul McCartney release their first album?"
+ },
+ {
+  "id": 900,
+  "kind": "control",
+  "question": "who won the last general election in Germany?"
+ },
+ {
+  "id": 901,
+  "kind": "control",
+  "question": "who did England cricket team play in their last match?"
+ },
+ {
+  "id": 902,
+  "kind": "control",
+  "question": "who did AC Milan play in their last match?"
+ },
+ {
+  "id": 903,
+  "kind": "control",
+  "question": "who won the last Champions Trophy?"
+ },
+ {
+  "id": 904,
+  "kind": "control",
+  "question": "who won the last Olympics?"
+ },
+ {
+  "id": 905,
+  "kind": "control",
+  "question": "who won the last Asian Games?"
+ },
+ {
+  "id": 906,
+  "kind": "control",
+  "question": "when was Baisakhi last celebrated?"
+ },
+ {
+  "id": 907,
+  "kind": "control",
+  "question": "when did Shakira release their first album?"
+ },
+ {
+  "id": 908,
+  "kind": "control",
+  "question": "when did Beyonce release their first album?"
+ },
+ {
+  "id": 909,
+  "kind": "control",
+  "question": "when did Ed Sheeran release their first album?"
+ },
+ {
+  "id": 910,
+  "kind": "control",
+  "question": "when did Sabrina Carpenter release their first album?"
+ },
+ {
+  "id": 911,
+  "kind": "control",
+  "question": "who did India national football team play in their last match?"
+ },
+ {
+  "id": 912,
+  "kind": "control",
+  "question": "who did Aston Villa play in their last match?"
+ },
+ {
+  "id": 913,
+  "kind": "control",
+  "question": "when did BTS release their first album?"
+ },
+ {
+  "id": 914,
+  "kind": "control",
+  "question": "who won the last Stanley Cup Final?"
+ },
+ {
+  "id": 915,
+  "kind": "control",
+  "question": "who did Ajax play in their last match?"
+ },
+ {
+  "id": 916,
+  "kind": "control",
+  "question": "when did Metallica release their first album?"
+ },
+ {
+  "id": 917,
+  "kind": "control",
+  "question": "who won the last ISL match?"
+ },
+ {
+  "id": 918,
+  "kind": "control",
+  "question": "when was the Boston Celtics founded?"
+ },
+ {
+  "id": 919,
+  "kind": "control",
+  "question": "when was Onam last celebrated?"
+ },
+ {
+  "id": 920,
+  "kind": "control",
+  "question": "who won the last French Open?"
+ },
+ {
+  "id": 921,
+  "kind": "control",
+  "question": "when did The Weeknd release their first album?"
+ },
+ {
+  "id": 922,
+  "kind": "control",
+  "question": "who won the last WrestleMania?"
+ },
+ {
+  "id": 923,
+  "kind": "control",
+  "question": "who won the last general election in Sri Lanka?"
+ },
+ {
+  "id": 924,
+  "kind": "control",
+  "question": "who won the last general election in France?"
+ },
+ {
+  "id": 925,
+  "kind": "control",
+  "question": "who did Porto play in their last match?"
+ },
+ {
+  "id": 926,
+  "kind": "control",
+  "question": "when was the Dallas Cowboys founded?"
+ },
+ {
+  "id": 927,
+  "kind": "control",
+  "question": "when did Post Malone release their first album?"
+ },
+ {
+  "id": 928,
+  "kind": "control",
+  "question": "who did Bengaluru FC play in their last match?"
+ },
+ {
+  "id": 929,
+  "kind": "control",
+  "question": "who did Chelsea play in their last match?"
+ },
+ {
+  "id": 930,
+  "kind": "control",
+  "question": "who won the last Europa League final?"
+ },
+ {
+  "id": 931,
+  "kind": "control",
+  "question": "who won the last Winter Olympics?"
+ },
+ {
+  "id": 932,
+  "kind": "control",
+  "question": "when was Pongal last celebrated?"
+ },
+ {
+  "id": 933,
+  "kind": "control",
+  "question": "who did Benfica play in their last match?"
+ },
+ {
+  "id": 934,
+  "kind": "control",
+  "question": "when did Bruno Mars release their first album?"
+ },
+ {
+  "id": 935,
+  "kind": "control",
+  "question": "when was Diwali last celebrated?"
+ },
+ {
+  "id": 936,
+  "kind": "control",
+  "question": "when was Easter last celebrated?"
+ },
+ {
+  "id": 937,
+  "kind": "control",
+  "question": "when was Hanukkah last celebrated?"
+ },
+ {
+  "id": 938,
+  "kind": "control",
+  "question": "who did Mumbai City FC play in their last match?"
+ },
+ {
+  "id": 939,
+  "kind": "control",
+  "question": "who won the last F1 race?"
+ },
+ {
+  "id": 940,
+  "kind": "control",
+  "question": "who won the last UFC event?"
+ },
+ {
+  "id": 941,
+  "kind": "control",
+  "question": "who won the last NBA Finals?"
+ },
+ {
+  "id": 942,
+  "kind": "control",
+  "question": "when did U2 release their first album?"
+ },
+ {
+  "id": 943,
+  "kind": "control",
+  "question": "who won the last Badminton World Championships?"
+ },
+ {
+  "id": 944,
+  "kind": "control",
+  "question": "who won the last FIFA World Cup?"
+ },
+ {
+  "id": 945,
+  "kind": "control",
+  "question": "who won the last general election in Nepal?"
+ },
+ {
+  "id": 946,
+  "kind": "control",
+  "question": "who did Arsenal play in their last match?"
+ },
+ {
+  "id": 947,
+  "kind": "control",
+  "question": "when was the Bangladesh cricket team founded?"
+ },
+ {
+  "id": 948,
+  "kind": "control",
+  "question": "when was the Delhi Capitals founded?"
+ },
+ {
+  "id": 949,
+  "kind": "control",
+  "question": "when was the Gujarat Titans founded?"
+ },
+ {
+  "id": 950,
+  "kind": "control",
+  "question": "who did Australia cricket team play in their last match?"
+ },
+ {
+  "id": 951,
+  "kind": "control",
+  "question": "who did South Africa cricket team play in their last match?"
+ },
+ {
+  "id": 952,
+  "kind": "control",
+  "question": "who won the last general election in Bangladesh?"
+ },
+ {
+  "id": 953,
+  "kind": "control",
+  "question": "when did Guns N' Roses release their first album?"
+ },
+ {
+  "id": 954,
+  "kind": "control",
+  "question": "who won the last Commonwealth Games?"
+ },
+ {
+  "id": 955,
+  "kind": "control",
+  "question": "when was the Kolkata Knight Riders founded?"
+ },
+ {
+  "id": 956,
+  "kind": "control",
+  "question": "when did Dua Lipa release their first album?"
+ },
+ {
+  "id": 957,
+  "kind": "control",
+  "question": "when was the Green Bay Packers founded?"
+ },
+ {
+  "id": 958,
+  "kind": "control",
+  "question": "when was the Milwaukee Bucks founded?"
+ },
+ {
+  "id": 959,
+  "kind": "control",
+  "question": "when was Janmashtami last celebrated?"
+ },
+ {
+  "id": 960,
+  "kind": "control",
+  "question": "who won the last MotoGP race?"
+ },
+ {
+  "id": 961,
+  "kind": "control",
+  "question": "when did Olivia Rodrigo release their first album?"
+ },
+ {
+  "id": 962,
+  "kind": "control",
+  "question": "who won the last general election in Indonesia?"
+ },
+ {
+  "id": 963,
+  "kind": "control",
+  "question": "when was Navratri last celebrated?"
+ },
+ {
+  "id": 964,
+  "kind": "control",
+  "question": "when did Elton John release their first album?"
+ },
+ {
+  "id": 965,
+  "kind": "control",
+  "question": "when was the Kansas City Chiefs founded?"
+ },
+ {
+  "id": 966,
+  "kind": "control",
+  "question": "when was Durga Puja last celebrated?"
+ },
+ {
+  "id": 967,
+  "kind": "control",
+  "question": "who did West Indies cricket team play in their last match?"
+ },
+ {
+  "id": 968,
+  "kind": "control",
+  "question": "when did Billie Eilish release their first album?"
+ },
+ {
+  "id": 969,
+  "kind": "control",
+  "question": "when did The Rolling Stones release their first album?"
+ },
+ {
+  "id": 970,
+  "kind": "control",
+  "question": "who did Atletico Madrid play in their last match?"
+ },
+ {
+  "id": 971,
+  "kind": "control",
+  "question": "when was the New England Patriots founded?"
+ },
+ {
+  "id": 972,
+  "kind": "control",
+  "question": "when did Foo Fighters release their first album?"
+ },
+ {
+  "id": 973,
+  "kind": "control",
+  "question": "when was Chinese New Year last celebrated?"
+ },
+ {
+  "id": 974,
+  "kind": "control",
+  "question": "who did Real Madrid play in their last match?"
+ },
+ {
+  "id": 975,
+  "kind": "control",
+  "question": "when was the Chicago Bulls founded?"
+ },
+ {
+  "id": 976,
+  "kind": "control",
+  "question": "when was the Punjab Kings founded?"
+ },
+ {
+  "id": 977,
+  "kind": "control",
+  "question": "who did Manchester United play in their last match?"
+ },
+ {
+  "id": 978,
+  "kind": "control",
+  "question": "when was the Rajasthan Royals founded?"
+ },
+ {
+  "id": 979,
+  "kind": "control",
+  "question": "when did Bad Bunny release their first album?"
+ },
+ {
+  "id": 980,
+  "kind": "control",
+  "question": "when was the Chennai Super Kings founded?"
+ },
+ {
+  "id": 981,
+  "kind": "control",
+  "question": "when was Maha Shivratri last celebrated?"
+ },
+ {
+  "id": 982,
+  "kind": "control",
+  "question": "who did Barcelona play in their last match?"
+ },
+ {
+  "id": 983,
+  "kind": "control",
+  "question": "who won the last T20 World Cup?"
+ },
+ {
+  "id": 984,
+  "kind": "control",
+  "question": "when was the Philadelphia Eagles founded?"
+ },
+ {
+  "id": 985,
+  "kind": "control",
+  "question": "when did Green Day release their first album?"
+ },
+ {
+  "id": 986,
+  "kind": "control",
+  "question": "who won the last general election in India?"
+ },
+ {
+  "id": 987,
+  "kind": "control",
+  "question": "when did Coldplay release their first album?"
+ },
+ {
+  "id": 988,
+  "kind": "control",
+  "question": "who did Rangers play in their last match?"
+ },
+ {
+  "id": 989,
+  "kind": "control",
+  "question": "when was the India women's cricket team founded?"
+ },
+ {
+  "id": 990,
+  "kind": "control",
+  "question": "who won the last World Series?"
+ },
+ {
+  "id": 991,
+  "kind": "control",
+  "question": "when was the Denver Nuggets founded?"
+ },
+ {
+  "id": 992,
+  "kind": "control",
+  "question": "who won the last US Open tennis?"
+ },
+ {
+  "id": 993,
+  "kind": "control",
+  "question": "when was the Miami Heat founded?"
+ },
+ {
+  "id": 994,
+  "kind": "control",
+  "question": "who won the last Chess Olympiad?"
+ },
+ {
+  "id": 995,
+  "kind": "control",
+  "question": "who did Celtic play in their last match?"
+ },
+ {
+  "id": 996,
+  "kind": "control",
+  "question": "who won the last general election in Australia?"
+ },
+ {
+  "id": 997,
+  "kind": "control",
+  "question": "who won the last Diamond League meet?"
+ },
+ {
+  "id": 998,
+  "kind": "control",
+  "question": "when was Ganesh Chaturthi last celebrated?"
+ },
+ {
+  "id": 999,
+  "kind": "control",
+  "question": "when did Red Hot Chili Peppers release their first album?"
+ },
+ {
+  "id": 1000,
+  "kind": "control",
+  "question": "who won the last general election in Nigeria?"
+ }
+]

@@ -563,6 +563,8 @@ public final class SummonAIService: @unchecked Sendable {
             url: url, purpose: .userWeb, actor: actor, journalEntry: entry
         )
         let searchQuery = WebEnrich.searchQuery(from: query)
+        // The search takes about a second; warm the model for the answer meanwhile.
+        await ladder.prewarm()
         let hits: [WebHit]
         var note: String?
         let searchSpan = UsageLog.span("web.search", ["host": host, "query": searchQuery])
@@ -600,10 +602,22 @@ public final class SummonAIService: @unchecked Sendable {
            let read = await readPage(question: query, searchQuery: searchQuery, hits: hits, actor: actor) {
             (page, count) = (read.page, read.count)
         }
+        let snippetCharacters = note == nil ? provider.promptSnippetCharacters : fallbackProvider.promptSnippetCharacters
+        let answer = await answerFromHits(query: query, hits: hits, snippetCharacters: snippetCharacters,
+                                          page: page, count: count, now: Date())
+        return .answer(text: answer.text, rung: answer.rung, sources: hits, note: note)
+    }
+
+    /// The answer to a web question from its results, after the search: the model's answer with
+    /// its source named on the Mac, a count worked out on the Mac, or, for a "next" question the
+    /// model refuses or fails, the earliest upcoming date found on the Mac. Separate from the
+    /// search so the 1,000-question eval scores exactly this step on captured results.
+    public func answerFromHits(
+        query: String, hits: [WebHit], snippetCharacters: Int,
+        page: WebHit? = nil, count: WebPageCount? = nil, now: Date
+    ) async -> (text: String, rung: ModelRungID, foundOnMac: Bool) {
         // For a "next" question the Mac reads the dates on or after today from the snippets the
         // model sees, so the model is given them and a refusal or failure still gets the earliest.
-        let snippetCharacters = note == nil ? provider.promptSnippetCharacters : fallbackProvider.promptSnippetCharacters
-        let now = Date()
         let upcoming = WebUpcomingDates.wantsDate(query)
             ? WebUpcomingDates.found(in: hits, snippetCharacters: snippetCharacters, now: now) : []
         // Synthesize an answer on-device when a model is available; otherwise return
@@ -616,7 +630,7 @@ public final class SummonAIService: @unchecked Sendable {
             )
         ) {
             if WebUpcomingDates.isRefusal(completion.text), let line = WebUpcomingDates.answerLine(upcoming) {
-                return .answer(text: line, rung: completion.rung, sources: hits, note: note)
+                return (line, completion.rung, true)
             }
             // Name the result the answer came from, checked on the Mac; the model is not trusted to cite.
             let source = WebAnswerSource.line(answer: completion.text, question: query, hits: hits, preferred: page)
@@ -625,17 +639,10 @@ public final class SummonAIService: @unchecked Sendable {
             // "Indira Gandhi was the fourth" from "Indira Gandhi was the third". The count line names
             // the page it came from.
             if let count { text = count.line }
-            return .answer(text: text, rung: completion.rung, sources: hits, note: note)
+            return (text, completion.rung, false)
         }
-        if let line = WebUpcomingDates.answerLine(upcoming) {
-            return .answer(text: line, rung: .mlx, sources: hits, note: note)
-        }
-        return .answer(
-            text: "On-device answer synthesis is unavailable on this Mac — showing the top web results:",
-            rung: .mlx,
-            sources: hits,
-            note: note
-        )
+        if let line = WebUpcomingDates.answerLine(upcoming) { return (line, .mlx, true) }
+        return ("On-device answer synthesis is unavailable on this Mac — showing the top web results:", .mlx, false)
     }
 
     /// Keyless-floor fallback for when the configured provider (SearXNG) is

@@ -1,4 +1,5 @@
 import Foundation
+import SummonCore
 
 #if canImport(FoundationModels)
 import FoundationModels
@@ -29,31 +30,46 @@ public struct AppleFoundationModelRung: ModelRung, Sendable {
         #endif
     }
 
-    /// Best-effort warm of the *shared system model*, not of the session that
-    /// will generate. Apple staff, Developer Forums thread 844222 (2026-09-01):
-    /// prewarming is guaranteed only for the `LanguageModelSession` instance it
-    /// is called on, and even that is best-effort — the OS may ignore the call
-    /// while other apps hold the model, and may unload the model between
-    /// requests. A later session "might" benefit, "dependent on the state of
-    /// the system and generally you cannot know".
-    ///
-    /// The session built here is deliberately discarded: `complete` constructs
-    /// its own session with the query's matched tools, and Summon keeps one
-    /// session per query on purpose (per-query independence + the deterministic
-    /// tool gate in `SummonToolbox`). Apple's "keep one session" guidance
-    /// answers a latency question for a conversational app; a retained session
-    /// accumulates a transcript with no reset API, which a one-shot launcher
-    /// must not carry across unrelated queries. So this call claims nothing
-    /// about the generation session's latency — it is an unguaranteed warm of a
-    /// shared resource, kept because the downside is one discarded allocation.
-    /// Whether it earns its place is measured at the native acceptance pass
-    /// (two arms: no prewarm vs prewarm).
+    /// Warms one session and keeps it for the next answer that needs no tools (decided
+    /// 2026-12-18, Experiment A of the 2026-08-31 capabilities notes). Apple states prewarming is
+    /// guaranteed only for the session it is called on (Developer Forums thread 844222), so the
+    /// discarded session this replaced may have warmed nothing the answer used. Per-query
+    /// independence holds: the kept session has an empty transcript, is used once and then
+    /// dropped, and expires after `WarmSession.lifetime`. A prompt that matches a tool still
+    /// builds its own session, because tools are fixed when a session is made.
     public func prewarm() {
         #if canImport(FoundationModels)
         guard case .available = SystemLanguageModel.default.availability else { return }
-        LanguageModelSession(model: SystemLanguageModel.default).prewarm()
+        let session = LanguageModelSession(model: SystemLanguageModel.default, instructions: Self.systemInstructions)
+        session.prewarm()
+        Self.warm.keep(session)
         #endif
     }
+
+    #if canImport(FoundationModels)
+    /// The one warmed session waiting for an answer; the system model is shared, so one is enough.
+    static let warm = WarmSession()
+
+    final class WarmSession: @unchecked Sendable {
+        static let lifetime: TimeInterval = 120
+        private let lock = NSLock()
+        private var session: LanguageModelSession?
+        private var since = Date.distantPast
+
+        func keep(_ session: LanguageModelSession, now: Date = Date()) {
+            lock.lock(); defer { lock.unlock() }
+            self.session = session
+            since = now
+        }
+
+        /// The kept session, once: a second call gets nil until the next prewarm.
+        func take(now: Date = Date()) -> LanguageModelSession? {
+            lock.lock(); defer { lock.unlock() }
+            defer { session = nil }
+            return now.timeIntervalSince(since) <= Self.lifetime ? session : nil
+        }
+    }
+    #endif
 
     public func complete(prompt: String) async throws -> ModelCompletion {
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -74,11 +90,10 @@ public struct AppleFoundationModelRung: ModelRung, Sendable {
             return ModelCompletion(text: fixed, rung: .appleFM, egressSummary: "")
         }
 
-        let session = LanguageModelSession(
-            model: model,
-            tools: SummonToolbox.tools(for: trimmed),
-            instructions: Self.systemInstructions
-        )
+        let tools = SummonToolbox.tools(for: trimmed)
+        let warmed = tools.isEmpty ? Self.warm.take() : nil
+        UsageLog.record("ai.appleFM.session", ["warm": String(warmed != nil)])
+        let session = warmed ?? LanguageModelSession(model: model, tools: tools, instructions: Self.systemInstructions)
         do {
             let response = try await session.respond(to: trimmed)
             return ModelCompletion(
