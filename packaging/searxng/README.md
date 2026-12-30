@@ -83,7 +83,7 @@ restart; Remove reclaims the container's disk, and `--purge-image` the rest.
 ## Files
 
 - `settings.yml` — minimal override (JSON on, `use_default_settings: true`); a
-  template — the real secret is generated into `runtime/settings.yml` (gitignored).
+  template — the real secret is generated into `~/.config/summon/searxng/runtime/settings.yml`.
 - `searxng-up.sh` / `searxng-down.sh` — set up or restore / disable or remove.
   The Docker path uses plain `docker run` (loopback bind, read-only settings
   mount, all capabilities dropped but CHOWN/SETGID/SETUID, bounded logs,

@@ -18,6 +18,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 DISCOVERY="$HOME/.config/summon/searxng.url"
+# The live settings stay in the home folder, never beside this script: the script
+# may sit on a removable drive or inside the signed app bundle.
+RUNTIME_DIR="$HOME/.config/summon/searxng/runtime"
 CONTAINER="summon-searxng"
 IMAGE="docker.io/searxng/searxng:latest"
 RECREATE="${SUMMON_SEARXNG_RECREATE:-0}"
@@ -32,10 +35,10 @@ record() {
 }
 
 ensure_settings() {
-  mkdir -p runtime
-  if [ ! -f runtime/settings.yml ]; then
+  mkdir -p "$RUNTIME_DIR"
+  if [ ! -f "$RUNTIME_DIR/settings.yml" ]; then
     secret="$( (command -v openssl >/dev/null && openssl rand -hex 32) || head -c32 /dev/urandom | xxd -p -c 64 )"
-    sed "s/__SUMMON_SEARXNG_SECRET__/${secret}/" settings.yml > runtime/settings.yml
+    sed "s/__SUMMON_SEARXNG_SECRET__/${secret}/" settings.yml > "$RUNTIME_DIR/settings.yml"
   fi
 }
 
@@ -168,7 +171,7 @@ if [ "$RUNTIME" = "container" ]; then
   # hardening isn't needed here — VM isolation substitutes for it.
   if ! create_out="$(container run -d --name "$CONTAINER" \
       -p "127.0.0.1:${PORT}:8080" \
-      -v "$(pwd)/runtime/settings.yml:/etc/searxng/settings.yml" \
+      -v "$RUNTIME_DIR/settings.yml:/etc/searxng/settings.yml" \
       -e "SEARXNG_BASE_URL=http://127.0.0.1:${PORT}/" \
       "$IMAGE" 2>&1)"; then
     # Two invocations can race to create the same name; the loser sees a name
@@ -286,7 +289,7 @@ if ! create_out="$(docker run -d --name "$CONTAINER" \
     --cap-drop ALL --cap-add CHOWN --cap-add SETGID --cap-add SETUID \
     --log-driver json-file --log-opt max-size=1m --log-opt max-file=1 \
     -p "127.0.0.1:${PORT}:8080" \
-    -v "$(pwd)/runtime/settings.yml:/etc/searxng/settings.yml:ro" \
+    -v "$RUNTIME_DIR/settings.yml:/etc/searxng/settings.yml:ro" \
     -e "SEARXNG_BASE_URL=http://127.0.0.1:${PORT}/" \
     "$IMAGE" 2>&1)"; then
   # Two invocations can race to create the same name; the loser sees a name
